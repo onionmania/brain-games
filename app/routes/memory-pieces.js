@@ -227,7 +227,7 @@ function MemoryPiecesGame() {
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "장소" }),
-          /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-7", children: [
+          /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-4 gap-2 md:grid-cols-7", children: [
             /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setPlaceKey("random"), className: optionClass(placeKey === "random"), children: [
               /* @__PURE__ */ jsx("div", { children: "🎲" }),
               /* @__PURE__ */ jsx("div", { children: "무작위" })

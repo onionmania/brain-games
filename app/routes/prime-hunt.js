@@ -1,5 +1,6 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
+import { ToggleRow } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
 import { Eye, Play, SkipForward, Timer, X } from "../shims/lucide.js";
@@ -345,51 +346,9 @@ function PrimeHuntGame() {
           }) }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "선택한 배수는 숫자판에서 처음부터 제거되고, 빈칸 없이 다음 숫자들로 채워집니다." })
         ] }),
-        /* @__PURE__ */ jsxs("div", { className: "space-y-3", children: [
-          /* @__PURE__ */ jsxs(
-            "button",
-            {
-              onClick: () => setShowRemaining((v) => !v),
-              className: "flex w-full cursor-pointer items-center justify-between rounded-xl border-2 border-border bg-background/40 px-4 py-3 text-sm font-bold transition-all hover:bg-background/60",
-              children: [
-                /* @__PURE__ */ jsx("span", { children: "남은 소수 개수 표시" }),
-                /* @__PURE__ */ jsx(
-                  "span",
-                  {
-                    className: "relative flex h-6 w-12 shrink-0 items-center rounded-full border px-0.5 transition-all " + (showRemaining ? "justify-end border-primary bg-primary/30" : "justify-start border-border bg-secondary"),
-                    children: /* @__PURE__ */ jsx(
-                      "span",
-                      {
-                        className: "block h-5 w-5 rounded-full shadow transition-all " + (showRemaining ? "bg-primary" : "bg-muted-foreground/60")
-                      }
-                    )
-                  }
-                )
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsxs(
-            "button",
-            {
-              onClick: () => setHintEnabled((v) => !v),
-              className: "flex w-full cursor-pointer items-center justify-between rounded-xl border-2 border-border bg-background/40 px-4 py-3 text-sm font-bold transition-all hover:bg-background/60",
-              children: [
-                /* @__PURE__ */ jsx("span", { children: "배수 힌트 사용" }),
-                /* @__PURE__ */ jsx(
-                  "span",
-                  {
-                    className: "relative flex h-6 w-12 shrink-0 items-center rounded-full border px-0.5 transition-all " + (hintEnabled ? "justify-end border-primary bg-primary/30" : "justify-start border-border bg-secondary"),
-                    children: /* @__PURE__ */ jsx(
-                      "span",
-                      {
-                        className: "block h-5 w-5 rounded-full shadow transition-all " + (hintEnabled ? "bg-primary" : "bg-muted-foreground/60")
-                      }
-                    )
-                  }
-                )
-              ]
-            }
-          )
+        /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
+          /* @__PURE__ */ jsx(ToggleRow, { label: "남은 소수 개수 표시", desc: "찾은 소수와 전체 소수 개수를 보여 줍니다.", checked: showRemaining, onChange: setShowRemaining }),
+          /* @__PURE__ */ jsx(ToggleRow, { label: "배수 힌트 사용", desc: "2·3·5·7의 배수를 점이나 색으로 알려 줍니다.", checked: hintEnabled, onChange: setHintEnabled })
         ] }),
         /* @__PURE__ */ jsxs(
           "button",

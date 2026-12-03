@@ -1,0 +1,392 @@
+import { Fragment, jsx, jsxs } from "../../vendor/react.js";
+import { Scoreboard } from "../components/Scoreboard.js";
+import { StartButton, optionClass, sectionLabelClass, PLAYER_HINT, CountPicker } from "../components/SetupUI.js";
+import { createFileRoute } from "../shims/router.js";
+import { useEffect, useRef, useState } from "../../vendor/react.js";
+import { Check, ChevronRight, Timer, X } from "../shims/lucide.js";
+import { ResultScreen } from "../components/ResultScreen.js";
+import { GameTopBar } from "../components/GameTopBar.js";
+import { HowToPlay } from "../components/HowToPlay.js";
+import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
+import { SmartImg } from "../components/SmartImg.js";
+import { FLAG_REGIONS, FLAG_NAMES } from "../lib/dobble-flags.js";
+import { GARLAND_DIFFICULTIES, makeRound, marksFor, poolFor, scoreMarks } from "../lib/flag-garland.js";
+export const Route = createFileRoute("/flag-garland")({
+  head: () => ({
+    meta: [
+      { title: "만국기 — 두뇌 활동 게임" },
+      { name: "description", content: "차례로 나오는 국기를 외운 뒤, 많은 국기 속에서 찾아 보세요." },
+      { property: "og:title", content: "만국기 — 두뇌 활동 게임" },
+      { property: "og:description", content: "국기를 외우고 기억만으로 찾는 기억력 게임." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" }
+    ]
+  }),
+  component: FlagGarlandGame
+});
+const flagSrc = (key) => `https://flagcdn.com/w320/${key.replace("flag:", "")}.png`;
+const flagName = (key) => FLAG_NAMES[key] ?? key;
+const TIMING = {
+  intro: { interval: 2, repeats: 2, wait: 5 },
+  easy: { interval: 2, repeats: 3, wait: 10 },
+  normal: { interval: 1, repeats: 3, wait: 10 },
+  hard: { interval: 1, repeats: 3, wait: 10 }
+};
+function FlagImg({ k, className }) {
+  return /* @__PURE__ */ jsx(SmartImg, { src: flagSrc(k), alt: flagName(k), draggable: false, className });
+}
+function useCountdown(active, seconds, onDone, resetKey) {
+  const [left, setLeft] = useState(seconds);
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    setLeft(seconds);
+    if (!active || seconds <= 0) return;
+    const end = Date.now() + seconds * 1e3;
+    const t = setInterval(() => {
+      const l = Math.max(0, Math.ceil((end - Date.now()) / 1e3));
+      setLeft(l);
+      if (l <= 0) {
+        clearInterval(t);
+        done.current();
+      }
+    }, 200);
+    return () => clearInterval(t);
+  }, [active, seconds, resetKey]);
+  return left;
+}
+function FlagGarlandGame() {
+  const [phase, setPhase] = useState("setup");
+  const [mode, setMode] = useState("together");
+  const [numPlayers, setNumPlayers] = useState(1);
+  const [playerNames, setPlayerNames] = useState([""]);
+  const [rounds, setRounds] = useState(3);
+  const [region, setRegion] = useState("major");
+  const [diffId, setDiffId] = useState("hard");
+  const base = GARLAND_DIFFICULTIES.find((d) => d.id === diffId);
+  const [showN, setShowN] = useState(base.show);
+  const [optionsN, setOptionsN] = useState(base.options);
+  const [interval, setIntervalSec] = useState(TIMING.hard.interval);
+  const [repeats, setRepeats] = useState(TIMING.hard.repeats);
+  const [waitSec, setWaitSec] = useState(TIMING.hard.wait);
+  const pickDifficulty = (d) => {
+    setDiffId(d.id);
+    setShowN(d.show);
+    setOptionsN(d.options);
+    const t = TIMING[d.id];
+    setIntervalSec(t.interval);
+    setRepeats(t.repeats);
+    setWaitSec(t.wait);
+  };
+  useEffect(() => {
+    setPlayerNames((prev) => {
+      const next = [...prev];
+      while (next.length < numPlayers) next.push("");
+      next.length = numPlayers;
+      return next;
+    });
+  }, [numPlayers]);
+  const solo = mode === "solo";
+  const players = solo ? 1 : numPlayers;
+  const displayName = (i) => solo ? "나" : playerNames[i]?.trim() || `참가자 ${i + 1}`;
+  const poolSize = poolFor(region).length;
+  const effOptions = Math.min(optionsN, poolSize);
+  const effShow = Math.min(showN, effOptions);
+  const marks = marksFor(effShow);
+  const [round, setRound] = useState(1);
+  const [data, setData] = useState(null);
+  const [step, setStep] = useState(0);
+  const [marked, setMarked] = useState([]);
+  const [scores, setScores] = useState([]);
+  const [roundPts, setRoundPts] = useState([]);
+  const [revealed, setRevealed] = useState(false);
+  const lastTargets = useRef(/* @__PURE__ */ new Set());
+  const total = (data?.targets.length ?? 0) * repeats;
+  const prepareRound = () => {
+    const r = makeRound(region, effShow, effOptions, lastTargets.current);
+    lastTargets.current = new Set(r.targets);
+    setData(r);
+    setStep(0);
+    setMarked([]);
+    setRevealed(false);
+    setRoundPts(Array(players).fill(0));
+    setPhase("ready");
+  };
+  const startGame = () => {
+    setScores(Array(players).fill(0));
+    setRound(1);
+    prepareRound();
+  };
+  useEffect(() => {
+    if (phase !== "show") return;
+    const t = setTimeout(() => {
+      if (step + 1 >= total) setPhase("wait");
+      else setStep((s) => s + 1);
+    }, interval * 1e3);
+    return () => clearTimeout(t);
+  }, [phase, step, total, interval]);
+  const waitLeft = useCountdown(phase === "wait", waitSec, () => setPhase("pick"), data);
+  const toggleMark = (k) => {
+    if (revealed) return;
+    setMarked((m) => m.includes(k) ? m.filter((x) => x !== k) : m.length >= marks ? m : [...m, k]);
+  };
+  const reveal = () => {
+    if (!data || revealed) return;
+    setRevealed(true);
+    if (solo) {
+      const pts = scoreMarks(data.targets, marked);
+      setRoundPts([pts]);
+    }
+    setPhase("review");
+  };
+  const adjustPts = (i, d) => setRoundPts((p) => p.map((v, j) => j === i ? Math.max(0, Math.min(marks, v + d)) : v));
+  const finishRound = () => {
+    const next = scores.map((s, i) => s + (roundPts[i] ?? 0));
+    setScores(next);
+    if (round >= rounds) {
+      setPhase("finished");
+      return;
+    }
+    setRound((r) => r + 1);
+    prepareRound();
+  };
+  if (phase === "setup") {
+    return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
+      /* @__PURE__ */ jsx(GameTopBar, { title: "만국기", setup: true }),
+      /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
+        /* @__PURE__ */ jsxs(HowToPlay, { children: [
+          "화면에 ",
+          /* @__PURE__ */ jsx("b", { children: "국기가 차례로" }),
+          " 나타나요. 같은 순서로 여러 번 보여 준 뒤, 잠시 기다렸다가 ",
+          /* @__PURE__ */ jsx("b", { children: "많은 국기 속에서 본 국기를 찾아" }),
+          " 표시해요. 표시할 수 있는 개수는 외운 국기 수의 절반이고, 맞힌 국기 1개당 1점이에요."
+        ] }),
+        /* @__PURE__ */ jsx("div", { children: !solo ? /* @__PURE__ */ jsxs(Fragment, { children: [
+          /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+          /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: PLAYER_HINT }),
+          /* @__PURE__ */ jsx(PlayerNameInputs, { count: numPlayers, names: playerNames, onChange: setPlayerNames })
+        ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "참가자 수" }),
+          /* @__PURE__ */ jsx("p", { className: "rounded-xl border border-border bg-background/40 px-3 py-3 text-sm text-muted-foreground", children: "혼자 풀기 모드는 1명이 직접 국기를 눌러 표시해요." })
+        ] }) }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "게임 모드" }),
+          /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
+            /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setMode("together"), className: optionClass(mode === "together"), children: [
+              /* @__PURE__ */ jsx("div", { children: "함께 보기" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: "TV로 다 같이 · 종이에 표시 · 선생님이 점수 입력" })
+            ] }),
+            /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setMode("solo"), className: optionClass(mode === "solo"), children: [
+              /* @__PURE__ */ jsx("div", { children: "혼자 풀기" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: "태블릿에서 직접 국기 누르기 · 1인" })
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(CountPicker, { label: "라운드 수", unit: "라운드", value: rounds, onChange: setRounds, presets: [3, 5, 10], showInfinite: false, max: 30, customStart: 4 }) }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "국기 범위" }),
+          /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-1.5", children: FLAG_REGIONS.map((r) => /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => setRegion(r.id),
+              className: "cursor-pointer whitespace-nowrap rounded-full border-2 px-3 py-1.5 text-sm font-bold transition-all " + (region === r.id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"),
+              children: [
+                r.label,
+                /* @__PURE__ */ jsx("span", { className: "ml-1.5 text-[11px] font-semibold opacity-70", children: poolFor(r.id).length })
+              ]
+            },
+            r.id
+          )) }),
+          /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "‘전세계(주요국가)’는 익숙한 나라의 국기만 나와요." })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "난이도" }),
+          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 md:grid-cols-4", children: GARLAND_DIFFICULTIES.map((d) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => pickDifficulty(d), className: optionClass(diffId === d.id), children: [
+            /* @__PURE__ */ jsx("div", { children: d.label }),
+            /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: d.desc })
+          ] }, d.id)) })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "세부 옵션 (직접 바꿀 수 있어요)" }),
+          /* @__PURE__ */ jsxs("div", { className: "grid gap-3 rounded-2xl border border-border bg-background/40 p-3 sm:grid-cols-2", children: [
+            /* @__PURE__ */ jsx(Counter, { label: "보기 속 국기 수", value: optionsN, min: 6, max: 40, onChange: (v) => {
+              setOptionsN(v);
+              if (showN > v) setShowN(v);
+            } }),
+            /* @__PURE__ */ jsx(Counter, { label: "외울 국기 수", value: showN, min: 2, max: Math.min(optionsN, 15), onChange: setShowN }),
+            /* @__PURE__ */ jsx(Counter, { label: "한 국기 보여 주는 시간(초)", value: interval, min: 1, max: 5, onChange: setIntervalSec }),
+            /* @__PURE__ */ jsx(Counter, { label: "반복 횟수", value: repeats, min: 1, max: 5, onChange: setRepeats }),
+            /* @__PURE__ */ jsx(Counter, { label: "기다리는 시간(초)", value: waitSec, min: 0, max: 30, onChange: setWaitSec })
+          ] }),
+          /* @__PURE__ */ jsxs("p", { className: "mt-2 text-xs text-muted-foreground", children: [
+            effOptions,
+            "개 중 ",
+            effShow,
+            "개를 외우고, 최대 ",
+            marks,
+            "개까지 표시해요. 비슷하게 생긴 국기(인도네시아·모나코 등)는 한 문제에 같이 나오지 않아요."
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
+      ] })
+    ] }) });
+  }
+  if (phase === "finished") {
+    return /* @__PURE__ */ jsx(
+      ResultScreen,
+      {
+        title: "만국기",
+        scores,
+        displayName,
+        onNewGame: () => setPhase("setup"),
+        detail: solo ? () => `${rounds}라운드 · 총 ${scores[0] ?? 0}점 (라운드당 최대 ${marks}점)` : void 0
+      }
+    );
+  }
+  if (!data) return null;
+  const end = () => setPhase("finished");
+  const progress = `${round} / ${rounds} 라운드`;
+  const bar = /* @__PURE__ */ jsx(GameTopBar, { title: "만국기", onBack: () => setPhase("setup"), onEnd: end });
+  if (phase === "ready") {
+    return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
+      bar,
+      /* @__PURE__ */ jsxs("div", { className: "mt-8 rounded-3xl border border-border bg-card p-8 text-center shadow-[var(--shadow-card)]", children: [
+        /* @__PURE__ */ jsx("div", { className: "text-sm font-bold text-muted-foreground", children: progress }),
+        /* @__PURE__ */ jsxs("h2", { className: "mt-2 text-3xl font-extrabold", children: [
+          "국기 ",
+          effShow,
+          "개를 외워요"
+        ] }),
+        /* @__PURE__ */ jsxs("p", { className: "mt-3 text-muted-foreground", children: [
+          interval,
+          "초마다 한 개씩, ",
+          repeats,
+          "번 반복해서 보여 줘요. 순서는 상관없어요."
+        ] }),
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => {
+              setStep(0);
+              setPhase("show");
+            },
+            className: "mt-6 inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-primary px-8 py-4 text-lg font-extrabold text-primary-foreground shadow-md transition-transform hover:scale-105",
+            children: [
+              "시작 ",
+              /* @__PURE__ */ jsx(ChevronRight, { className: "h-5 w-5" })
+            ]
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsx("div", { className: "hidden", children: data.targets.map((k) => /* @__PURE__ */ jsx(FlagImg, { k }, k)) })
+    ] }) });
+  }
+  if (phase === "show") {
+    const key = data.targets[step % data.targets.length];
+    const turn = Math.floor(step / data.targets.length) + 1;
+    return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6", children: [
+      bar,
+      /* @__PURE__ */ jsxs("div", { className: "mt-6 flex flex-col items-center rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]", children: [
+        /* @__PURE__ */ jsxs("div", { className: "mb-4 text-sm font-bold text-muted-foreground", children: [
+          progress,
+          " · ",
+          turn,
+          " / ",
+          repeats,
+          "번째 · ",
+          step % data.targets.length + 1,
+          " / ",
+          data.targets.length
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "flex h-[min(52vh,420px)] w-full items-center justify-center", children: /* @__PURE__ */ jsx(FlagImg, { k: key, className: "max-h-full max-w-full rounded-lg object-contain shadow-lg" }, step) })
+      ] })
+    ] }) });
+  }
+  if (phase === "wait") {
+    return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6", children: [
+      bar,
+      /* @__PURE__ */ jsxs("div", { className: "mt-8 flex flex-col items-center gap-4 rounded-3xl border border-border bg-card p-10 text-center shadow-[var(--shadow-card)]", children: [
+        /* @__PURE__ */ jsx(Timer, { className: "h-8 w-8 text-primary" }),
+        /* @__PURE__ */ jsx("div", { className: "text-lg font-bold", children: "잠깐 기다려요… 본 국기를 떠올려 보세요" }),
+        /* @__PURE__ */ jsx("div", { className: "text-7xl font-extrabold tabular-nums text-primary", children: waitLeft }),
+        /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setPhase("pick"), className: "cursor-pointer rounded-xl border border-border px-4 py-2 text-sm font-bold text-muted-foreground hover:border-primary/50", children: "바로 고르기" })
+      ] })
+    ] }) });
+  }
+  const isReview = phase === "review";
+  const targetSet = new Set(data.targets);
+  const cols = data.options.length <= 10 ? "grid-cols-5" : data.options.length <= 20 ? "grid-cols-4 sm:grid-cols-5" : "grid-cols-4 sm:grid-cols-5 md:grid-cols-5";
+  const shownScores = scores.map((s, i) => s + (isReview ? roundPts[i] ?? 0 : 0));
+  return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-[1400px] px-3 py-4 md:py-6", children: [
+    bar,
+    /* @__PURE__ */ jsxs("div", { className: "mt-4 grid gap-4 " + (solo ? "" : "lg:grid-cols-[1fr_340px]"), children: [
+      /* @__PURE__ */ jsxs("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
+        /* @__PURE__ */ jsxs("div", { className: "mb-3 flex flex-wrap items-center justify-between gap-2", children: [
+          /* @__PURE__ */ jsx("h2", { className: "text-lg font-extrabold", children: isReview ? "정답 확인" : `본 국기를 ${marks}개까지 골라요` }),
+          /* @__PURE__ */ jsxs("span", { className: "rounded-full bg-secondary px-3 py-1 text-sm font-bold", children: [
+            progress,
+            solo && !isReview ? ` · 표시 ${marked.length} / ${marks}` : ""
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "grid gap-2 " + cols, children: data.options.map((k) => {
+          const isT = targetSet.has(k);
+          const isM = marked.includes(k);
+          let cls = "border-border bg-background/40 hover:border-primary/50";
+          if (!isReview && isM) cls = "border-primary bg-primary/15 ring-2 ring-primary";
+          if (isReview && isT) cls = "border-success bg-success/15 ring-2 ring-success";
+          if (isReview && solo && isM && !isT) cls = "border-destructive bg-destructive/10 ring-2 ring-destructive";
+          return /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => solo ? toggleMark(k) : void 0,
+              disabled: isReview || !solo,
+              "aria-pressed": isM,
+              className: "relative flex flex-col items-center gap-1 rounded-xl border-2 p-2 transition-all " + (solo && !isReview ? "cursor-pointer " : "cursor-default ") + cls,
+              children: [
+                /* @__PURE__ */ jsx(FlagImg, { k, className: "h-16 w-full select-none object-contain sm:h-20 md:h-24" }),
+                isReview && /* @__PURE__ */ jsx("span", { className: "text-xs font-bold", children: flagName(k) }),
+                isReview && isT && /* @__PURE__ */ jsx(Check, { className: "absolute right-1 top-1 h-4 w-4 text-success" }),
+                isReview && solo && isM && !isT && /* @__PURE__ */ jsx(X, { className: "absolute right-1 top-1 h-4 w-4 text-destructive" })
+              ]
+            },
+            k
+          );
+        }) }),
+        /* @__PURE__ */ jsx("div", { className: "mt-4 flex justify-end", children: !isReview ? /* @__PURE__ */ jsx("button", { type: "button", onClick: reveal, className: "cursor-pointer rounded-2xl bg-primary px-6 py-3 font-extrabold text-primary-foreground shadow-md hover:scale-105", children: solo ? "제출하고 정답 보기" : "정답 공개" }) : /* @__PURE__ */ jsxs("button", { type: "button", onClick: finishRound, className: "inline-flex cursor-pointer items-center gap-1 rounded-2xl bg-primary px-6 py-3 font-extrabold text-primary-foreground shadow-md hover:scale-105", children: [
+          round >= rounds ? "결과 보기" : "다음 라운드",
+          " ",
+          /* @__PURE__ */ jsx(ChevronRight, { className: "h-5 w-5" })
+        ] }) }),
+        isReview && solo && /* @__PURE__ */ jsxs("p", { className: "mt-3 text-sm font-bold", children: [
+          "이번 라운드 ",
+          roundPts[0],
+          "점 / ",
+          marks,
+          "점"
+        ] })
+      ] }),
+      !solo && /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-4", children: [
+        /* @__PURE__ */ jsx("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: /* @__PURE__ */ jsx(Scoreboard, { scores: shownScores, displayName, progress }) }),
+        /* @__PURE__ */ jsxs("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
+          /* @__PURE__ */ jsx("h3", { className: "mb-2 text-sm font-bold uppercase tracking-wider text-muted-foreground", children: "이번 라운드 점수 입력" }),
+          /* @__PURE__ */ jsxs("p", { className: "mb-3 text-xs text-muted-foreground", children: [
+            "정답을 공개한 뒤, 참가자(모둠)가 맞힌 국기 수를 눌러 입력해요. (최대 ",
+            marks,
+            "점)"
+          ] }),
+          /* @__PURE__ */ jsx("div", { className: "space-y-2", children: Array.from({ length: players }).map((_, i) => /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 rounded-xl border border-border bg-background/40 px-3 py-2", children: [
+            /* @__PURE__ */ jsx("span", { className: "truncate text-sm font-bold", children: displayName(i) }),
+            /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsx("button", { type: "button", disabled: !isReview, onClick: () => adjustPts(i, -1), "aria-label": "1점 빼기", className: "h-8 w-8 cursor-pointer rounded-lg border border-border font-extrabold disabled:cursor-not-allowed disabled:opacity-40", children: "−" }),
+              /* @__PURE__ */ jsx("span", { className: "w-6 text-center font-extrabold tabular-nums", children: roundPts[i] ?? 0 }),
+              /* @__PURE__ */ jsx("button", { type: "button", disabled: !isReview, onClick: () => adjustPts(i, 1), "aria-label": "1점 더하기", className: "h-8 w-8 cursor-pointer rounded-lg border border-border font-extrabold disabled:cursor-not-allowed disabled:opacity-40", children: "+" })
+            ] })
+          ] }, i)) })
+        ] })
+      ] })
+    ] })
+  ] }) });
+}

@@ -1,6 +1,6 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard, ProgressChip } from "../components/Scoreboard.js";
-import { StartButton, Toggle, optionClass, sectionLabelClass, PLAYER_HINT, CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
+import { StartButton, ToggleRow, optionClass, sectionLabelClass, PLAYER_HINT, CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useCallback, useEffect, useRef, useState } from "../../vendor/react.js";
 import { Check, Delete, Eye, Minus, Plus, SkipForward, Timer } from "../shims/lucide.js";
@@ -30,16 +30,7 @@ const SPEEDS = [
   { label: "보통", v: 0.6 },
   { label: "빠르게", v: 1 }
 ];
-const RESULT_TEXT = { correct: "정답", wrong: "오답", timeout: "시간 초과", revealed: "공개" };
-function ToggleRow({ label, desc, checked, onChange }) {
-  return /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-3", children: [
-    /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
-      /* @__PURE__ */ jsx("div", { className: "text-sm font-semibold", children: label }),
-      /* @__PURE__ */ jsx("p", { className: "mt-0.5 text-xs text-muted-foreground", children: desc })
-    ] }),
-    /* @__PURE__ */ jsx(Toggle, { label, checked, onChange })
-  ] });
-}
+const RESULT_TEXT = { correct: "정답", wrong: "오답", timeout: "시간 초과", revealed: "공개", skipped: "건너뜀" };
 function CubeCountGame() {
   const { theme } = useTheme();
   const [phase, setPhase] = useState("setup");
@@ -92,9 +83,12 @@ function CubeCountGame() {
     setTurnTick((t) => t + 1);
   };
   const record = (entry) => setHistory((h) => [...h, { ...entry, problem }]);
+  const puzzlesRef = useRef([]);
   const newPuzzle = useCallback(
-    (avoid) => {
-      setPuzzle(makePuzzle(difficulty, avoid));
+    () => {
+      const next = makePuzzle(difficulty, puzzlesRef.current);
+      puzzlesRef.current = [...puzzlesRef.current, next].slice(-60);
+      setPuzzle(next);
       setInput("");
       setOutcome(null);
       setPhase("playing");
@@ -107,16 +101,18 @@ function CubeCountGame() {
     setHistory([]);
     setCurrentPlayer(0);
     setProblem(1);
+    puzzlesRef.current = [];
     newPuzzle();
   };
   const goNext = () => {
+    if (phase === "playing") record({ player: currentPlayer, input: "—", result: "skipped", delta: 0 });
     if (problem >= numProblems) {
       setPhase("finished");
       return;
     }
     setProblem((p) => p + 1);
     if (numPlayers > 1) setCurrentPlayer((p) => (p + 1) % numPlayers);
-    newPuzzle(puzzle?.pattern);
+    newPuzzle();
   };
   const reveal = (result) => {
     setOutcome(result);
@@ -275,6 +271,9 @@ function CubeCountGame() {
   const layers = layerCounts(puzzle.heights);
   const info = PATTERN_INFO[puzzle.pattern];
   const revealed = phase === "reveal";
+  const carved = puzzle.removed > 0;
+  const patternName = carved ? `${info.name}에서 빼기` : info.name;
+  const tip = carved && puzzle.pattern !== "box" ? `빠진 곳이 없다면 ${puzzle.full}개짜리 ${info.name} 모양이에요. 꽉 채워 세고, 빠진 큐브 ${puzzle.removed}개를 빼세요.` : carved ? `꽉 찬 직육면체(가로 × 세로 × 높이)를 먼저 계산하고, 빠진 큐브를 모두 빼세요. 어려움에서는 몇 군데가 더 빠져 있어요.` : info.tip;
   return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-7xl px-4 py-6 md:py-8", children: [
     /* @__PURE__ */ jsx(GameTopBar, { title: "큐브 세기", onBack: () => setPhase("setup"), onEnd: () => setPhase("finished") }),
     /* @__PURE__ */ jsxs("div", { className: "mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]", children: [
@@ -365,7 +364,7 @@ function CubeCountGame() {
           ] }, i)) })
         ] }),
         interactive && phase === "playing" && /* @__PURE__ */ jsx("p", { className: "mt-2 text-center text-xs text-muted-foreground", children: "끌어서 돌려 보세요. 위아래로 끌면 보는 높이가 바뀌어요." }),
-        revealed && outcome && /* @__PURE__ */ jsx(RevealPanel, { puzzle, layers, outcome, patternName: info.name, tip: info.tip })
+        revealed && outcome && /* @__PURE__ */ jsx(RevealPanel, { puzzle, layers, outcome, patternName, tip })
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col gap-4", children: [
         /* @__PURE__ */ jsxs("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
@@ -513,7 +512,6 @@ function CubeCountGame() {
               {
                 type: "button",
                 onClick: goNext,
-                disabled: phase !== "reveal",
                 className: "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40",
                 children: [
                   problem >= numProblems ? "결과 보기" : "다음 문제",

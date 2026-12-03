@@ -363,6 +363,22 @@ export function MemoryPiecesIcon({ className }) {
     /* @__PURE__ */ jsx("rect", { x: "72", y: "76", width: "12", height: "12", rx: "3", fill: "#60a5fa", stroke: "#334155", strokeWidth: "3", transform: "rotate(24 78 82)" })
   ] });
 }
+export function FlagGarlandIcon({ className }) {
+  const flags = [
+    { x: 12, c: "#ef4444" },
+    { x: 30, c: "#3b82f6" },
+    { x: 48, c: "#facc15" },
+    { x: 66, c: "#22c55e" }
+  ];
+  return /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 100 100", className, "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsx("path", { d: "M6 24 Q50 52 94 24", fill: "none", stroke: "currentColor", strokeOpacity: "0.7", strokeWidth: "3", strokeLinecap: "round" }),
+    flags.map((f, i) => {
+      const y = 24 + 22 * Math.sin((f.x + 9) / 100 * Math.PI) * 0.9;
+      return /* @__PURE__ */ jsx("path", { d: `M${f.x} ${y - 2} L${f.x + 18} ${y - 2} L${f.x + 9} ${y + 20} Z`, fill: f.c, stroke: "#334155", strokeWidth: "2.5", strokeLinejoin: "round" }, i);
+    }),
+    /* @__PURE__ */ jsx("path", { d: "M78 36 L94 36 L86 56 Z", fill: "#a855f7", stroke: "#334155", strokeWidth: "2.5", strokeLinejoin: "round" })
+  ] });
+}
 const GAME_ICONS = {
   "칠교": TangramIcon,
   "결! 합!": GyulHapIcon,
@@ -381,7 +397,8 @@ const GAME_ICONS = {
   "영어 숫자 탐험": NumberNamesIcon,
   "큐브 세기": CubeCountIcon,
   "구슬 퍼즐": MarblePuzzleIcon,
-  "기억의 조각": MemoryPiecesIcon
+  "기억의 조각": MemoryPiecesIcon,
+  "만국기": FlagGarlandIcon
 };
 export function GameTitleIcon({ title, className }) {
   const Icon = GAME_ICONS[title];

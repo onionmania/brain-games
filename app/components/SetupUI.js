@@ -19,6 +19,15 @@ export function Toggle({ checked, onChange, label, disabled }) {
     }
   );
 }
+export function ToggleRow({ label, desc, checked, onChange }) {
+  return /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-3", children: [
+    /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+      /* @__PURE__ */ jsx("div", { className: "text-sm font-semibold", children: label }),
+      /* @__PURE__ */ jsx("p", { className: "mt-0.5 text-xs text-muted-foreground", children: desc })
+    ] }),
+    /* @__PURE__ */ jsx(Toggle, { label, checked, onChange })
+  ] });
+}
 export function StartButton({ onClick, disabled, children = "게임 시작" }) {
   return /* @__PURE__ */ jsxs(
     "button",

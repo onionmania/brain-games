@@ -7,6 +7,7 @@ const ROUTES = {
   "/": () => import("./routes/index.js"),
   "/tangram": () => import("./routes/tangram.js"),
   "/memory-pieces": () => import("./routes/memory-pieces.js"),
+  "/flag-garland": () => import("./routes/flag-garland.js"),
   "/marble-puzzle": () => import("./routes/marble-puzzle.js"),
   "/gyul-hap": () => import("./routes/gyul-hap.js"),
   "/memory-math": () => import("./routes/memory-math.js"),

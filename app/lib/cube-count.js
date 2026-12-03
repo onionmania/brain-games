@@ -4,6 +4,7 @@ export const DIFFICULTIES = [
   { v: 3, label: "보통", size: 5, maxHeight: 5, min: 25, max: 50, patterns: ["stairs", "corner", "pyramid", "box", "symmetric", "stripes", "cross"] },
   { v: 4, label: "어려움", size: 6, maxHeight: 6, min: 45, max: 90, patterns: ["stairs", "corner", "pyramid", "box", "symmetric", "stripes", "cross"] }
 ];
+const CARVE_FROM = 4;
 export const PATTERN_INFO = {
   stairs: { name: "계단", tip: "옆에서 본 한 줄을 먼저 세고, 똑같은 줄이 몇 개인지 곱하세요." },
   corner: { name: "모서리 계단", tip: "높은 모서리에서 멀어질수록 낮아져요. 줄마다 기둥 높이를 더한 뒤 모두 합하세요." },
@@ -206,23 +207,127 @@ export function hiddenCells(h, elevation = DEFAULT_ELEVATION) {
   }
   return hidden;
 }
-export function makePuzzle(difficulty, avoid) {
-  const spec = DIFFICULTIES.find((d) => d.v === difficulty) ?? DIFFICULTIES[0];
-  const order = shuffle(spec.patterns.filter((p) => p !== avoid));
-  if (avoid && spec.patterns.includes(avoid)) order.push(avoid);
-  for (const pattern of order) {
-    for (let attempt = 0; attempt < 120; attempt++) {
-      const heights2 = GENERATORS[pattern](spec.size, spec.maxHeight);
-      const total = totalOf(heights2);
-      if (total < spec.min || total > spec.max) continue;
-      if (maxOf(heights2) > spec.maxHeight) continue;
-      if (hiddenCells(heights2).length) continue;
-      return { heights: heights2, size: spec.size, total, maxHeight: maxOf(heights2), pattern };
+const rotate = (h) => h[0].map((_, x) => h.map((row) => row[x]).reverse());
+const mirror = (h) => h.map((r) => [...r].reverse());
+export function shapeKey(h) {
+  let best = "";
+  let cur = h;
+  for (let f = 0; f < 2; f++) {
+    for (let r = 0; r < 4; r++) {
+      const key = cur.map((row) => row.join(",")).join("/");
+      if (best === "" || key < best) best = key;
+      cur = rotate(cur);
+    }
+    cur = mirror(cur);
+  }
+  return best;
+}
+export function isExtruded(h) {
+  return h.every((r) => r.join() === h[0].join()) || h[0].every((_, x) => h.every((row) => row[x] === h[0][x]));
+}
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function carve(base) {
+  const n = base.length;
+  const h = base.map((r) => [...r]);
+  const touched = /* @__PURE__ */ new Set();
+  const key = (z, x) => `${z},${x}`;
+  const occ = (z, x) => z >= 0 && x >= 0 && z < n && x < n && h[z][x] > 0;
+  const all = [];
+  for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) if (h[z][x] > 0) all.push([z, x]);
+  if (all.length < 6) return null;
+  const want = rnd(2, 3);
+  const kinds = shuffle(["edge", "notch", "pit", "top"]);
+  let done = 0;
+  let removed = 0;
+  for (let t = 0; t < 40 && done < want; t++) {
+    const kind = kinds[t % kinds.length];
+    const free = all.filter(([z, x]) => !touched.has(key(z, x)) && h[z][x] > 0);
+    if (kind === "edge") {
+      const c = free.filter(([z2, x2]) => DIRS.some(([dz, dx]) => !occ(z2 + dz, x2 + dx)) && h[z2][x2] >= 2);
+      if (!c.length) continue;
+      const [z, x] = pick(c);
+      const r = rnd(1, Math.min(2, h[z][x]));
+      h[z][x] -= r;
+      removed += r;
+      touched.add(key(z, x));
+      done++;
+    } else if (kind === "notch") {
+      const pairs = [];
+      for (const [z3, x3] of free) {
+        for (const [dz, dx] of [[1, 0], [0, 1]]) {
+          const z22 = z3 + dz;
+          const x22 = x3 + dx;
+          if (occ(z22, x22) && !touched.has(key(z22, x22)) && h[z3][x3] >= 2 && h[z22][x22] >= 2) pairs.push([[z3, x3], [z22, x22]]);
+        }
+      }
+      if (!pairs.length) continue;
+      const [[z, x], [z2, x2]] = pick(pairs);
+      const r = rnd(1, Math.min(2, h[z][x], h[z2][x2]));
+      h[z][x] -= r;
+      h[z2][x2] -= r;
+      removed += 2 * r;
+      touched.add(key(z, x));
+      touched.add(key(z2, x2));
+      done++;
+    } else if (kind === "pit") {
+      const c = free.filter(([z2, x2]) => DIRS.every(([dz, dx]) => occ(z2 + dz, x2 + dx)) && h[z2][x2] >= 2);
+      if (!c.length) continue;
+      const [z, x] = pick(c);
+      const r = h[z][x] >= 4 ? rnd(1, 2) : 1;
+      h[z][x] -= r;
+      removed += r;
+      touched.add(key(z, x));
+      done++;
+    } else {
+      const top = Math.max(...free.map(([z2, x2]) => h[z2][x2]));
+      const c = free.filter(([z2, x2]) => h[z2][x2] === top && top >= 2);
+      if (!c.length) continue;
+      const [z, x] = pick(c);
+      h[z][x] -= 1;
+      removed += 1;
+      touched.add(key(z, x));
+      done++;
     }
   }
+  if (done < 2 || removed < 3) return null;
+  return { heights: h, removed };
+}
+export function makePuzzle(difficulty, history = []) {
+  const spec = DIFFICULTIES.find((d) => d.v === difficulty) ?? DIFFICULTIES[0];
+  const seen = new Set(history.map((p) => shapeKey(p.heights)));
+  const window = Math.max(4, Math.floor((spec.max - spec.min + 1) / 2));
+  const recentTotals = new Set(history.slice(-window).map((p) => p.total));
+  const used = (id) => history.filter((p) => p.pattern === id).length;
+  const order = shuffle(spec.patterns).sort((a, b) => used(a) - used(b));
+  const last = history[history.length - 1]?.pattern;
+  if (last && order.length > 1 && order[0] === last) order.push(order.shift());
+  const ATTEMPTS = 120;
+  for (const pattern of order) {
+    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+      const base = GENERATORS[pattern](spec.size, spec.maxHeight);
+      let heights2 = base;
+      let removed = 0;
+      if (spec.v >= CARVE_FROM) {
+        const cut = carve(base);
+        if (!cut) continue;
+        heights2 = cut.heights;
+        removed = cut.removed;
+        if (isExtruded(heights2)) continue;
+      }
+      const total2 = totalOf(heights2);
+      if (total2 < spec.min || total2 > spec.max) continue;
+      if (maxOf(heights2) > spec.maxHeight) continue;
+      if (hiddenCells(heights2).length) continue;
+      if (seen.has(shapeKey(heights2))) continue;
+      if (attempt < 60 && recentTotals.has(total2)) continue;
+      return { heights: heights2, size: spec.size, total: total2, maxHeight: maxOf(heights2), pattern, full: total2 + removed, removed };
+    }
+  }
+  if (history.length) return makePuzzle(difficulty, []);
   const c = Math.min(spec.maxHeight, Math.max(1, Math.ceil(spec.min / (spec.size * spec.size))));
   const heights = Array.from({ length: spec.size }, () => Array(spec.size).fill(c));
-  return { heights, size: spec.size, total: totalOf(heights), maxHeight: c, pattern: "box" };
+  const total = totalOf(heights);
+  return { heights, size: spec.size, total, maxHeight: c, pattern: "box", full: total, removed: 0 };
 }
 function shuffle(arr) {
   const a = [...arr];

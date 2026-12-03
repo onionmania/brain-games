@@ -351,6 +351,25 @@ export const PLACES = [
     ],
     wall: ["clock", "window", "poster", "tv", "numberSign"],
     floor: ["bench", "vending", "trash", "plant", "cart", "chair"]
+  },
+  {
+    key: "bakery",
+    name: "빵집",
+    emoji: "🥐",
+    rooms: [
+      { name: "진열대", wall: "#f4e8d6" },
+      { name: "주방", wall: "#eef0ea" },
+      { name: "계산대", wall: "#f2e6e0" },
+      { name: "카페 자리", wall: "#eee9e0" }
+    ],
+    roles: [
+      { role: "제빵사", outfit: "chef", gender: "any", hat: "toque", items: ["bread", "tray", "ladle"] },
+      { role: "빵집 사장님", outfit: "apron", gender: "any", items: ["bread", "key", "clipboard", "phone"] },
+      { role: "점원", outfit: "apron", gender: "any", hats: ["cap", "beret"], items: ["tray", "bread", "cup"] },
+      { role: "빵 사러 온 손님", outfit: "casual", gender: "any", hats: ["beret", "cap", "straw"], items: ["bread", "bag", "basket", "phone"] }
+    ],
+    wall: ["clock", "window", "poster", "frame", "numberSign"],
+    floor: ["table", "chair", "plant", "cart", "cat", "trash"]
   }
 ];
 export const PLACE_BY_KEY = Object.fromEntries(PLACES.map((p) => [p.key, p]));

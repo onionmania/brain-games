@@ -2,7 +2,7 @@ import { jsx, jsxs } from "../../vendor/react.js";
 import { createFileRoute, Link } from "../shims/router.js";
 import { Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
 import { useTheme } from "../hooks/use-theme.js";
-import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon } from "../components/GameIcons.js";
+import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
 const TV_SHOWS = {
   "cube-count": {
@@ -10,6 +10,12 @@ const TV_SHOWS = {
     iconType: "devil",
     // 방송 영상 주소를 알게 되면 url에 넣어 주세요.
     episodes: [{ title: "데블스 플랜 시즌3", url: null }]
+  },
+  "flag-garland": {
+    show: "데블스 플랜",
+    iconType: "devil",
+    // 방송 영상 주소를 알게 되면 url에 넣어 주세요.
+    episodes: [{ title: "데블스 플랜 시즌3 5일차", url: null }]
   },
   "memory-pieces": {
     show: "데블스 플랜",
@@ -134,6 +140,7 @@ const categories = [
     games: [
       { kind: "picture-match", to: "/picture-match", label: "짝 맞추기", Icon: PictureMatchIcon, tone: "primary" },
       { kind: "memory-pieces", to: "/memory-pieces", label: "기억의 조각", Icon: MemoryPiecesIcon, tone: "accent", gradient: "from-teal-300/20 via-transparent to-violet-400/15" },
+      { kind: "flag-garland", to: "/flag-garland", label: "만국기", Icon: FlagGarlandIcon, tone: "accent", gradient: "from-rose-400/20 via-transparent to-sky-400/15" },
       { kind: "korea", to: "/korea-explorer", label: "대한민국 탐험", Icon: KoreaIcon, tone: "primary", gradient: "from-sky-400/20 via-transparent to-rose-400/15" },
       { kind: "globe", to: "/globe-explorer", label: "지구본 탐험", Icon: GlobeGameIcon, tone: "accent", gradient: "from-sky-400/20 via-transparent to-emerald-400/15" }
     ]
