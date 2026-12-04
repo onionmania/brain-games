@@ -3,7 +3,7 @@ import { Scoreboard } from "../components/Scoreboard.js";
 import { StartButton, optionClass, sectionLabelClass, PLAYER_HINT, CountPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useEffect, useRef, useState } from "../../vendor/react.js";
-import { Check, ChevronRight, Timer, X } from "../shims/lucide.js";
+import { Check, ChevronRight, Timer } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
@@ -100,8 +100,9 @@ function FlagGarlandGame() {
   const [step, setStep] = useState(0);
   const [marked, setMarked] = useState([]);
   const [scores, setScores] = useState([]);
-  const [roundPts, setRoundPts] = useState([]);
   const [revealed, setRevealed] = useState(false);
+  const [team, setTeam] = useState(null);
+  const [notice, setNotice] = useState(null);
   const lastTargets = useRef(/* @__PURE__ */ new Set());
   const total = (data?.targets.length ?? 0) * repeats;
   const prepareRound = () => {
@@ -111,7 +112,8 @@ function FlagGarlandGame() {
     setStep(0);
     setMarked([]);
     setRevealed(false);
-    setRoundPts(Array(players).fill(0));
+    setTeam(players === 1 ? 0 : null);
+    setNotice(null);
     setPhase("ready");
   };
   const startGame = () => {
@@ -133,19 +135,28 @@ function FlagGarlandGame() {
     setMarked((m) => m.includes(k) ? m.filter((x) => x !== k) : m.length >= marks ? m : [...m, k]);
   };
   const reveal = () => {
-    if (!data || revealed) return;
     setRevealed(true);
-    if (solo) {
-      setRoundPts([scoreMarks(data.answers, marked)]);
-    } else if (players === 1) {
-      setRoundPts([scoreMarks(data.answers, marked)]);
-    }
+    setMarked([]);
     setPhase("review");
   };
-  const adjustPts = (i, d) => setRoundPts((p) => p.map((v, j) => j === i ? Math.max(0, Math.min(marks, v + d)) : v));
-  const finishRound = () => {
-    const next = scores.map((s, i) => s + (roundPts[i] ?? 0));
-    setScores(next);
+  const submit = () => {
+    if (!data || revealed || team === null || marked.length !== marks) return;
+    const right = scoreMarks(data.answers, marked);
+    const wrong = marks - right;
+    const delta = right - wrong;
+    setScores((sc) => sc.map((v, i) => i === team ? v + delta : v));
+    const sign = delta > 0 ? `+${delta}` : `${delta}`;
+    if (wrong === 0) {
+      setNotice({ ok: true, text: `${displayName(team)}: ${right}개 모두 정답! ${sign}점` });
+      reveal();
+      return;
+    }
+    setNotice({ ok: false, text: `${displayName(team)}: ${right}개 맞고 ${wrong}개 틀렸어요 (${sign}점). 다시 도전할 수 있어요!` });
+    setMarked([]);
+    if (players > 1) setTeam(null);
+  };
+  const adjustScore = (i, d) => setScores((sc) => sc.map((v, j) => j === i ? v + d : v));
+  const nextRound = () => {
     if (round >= rounds) {
       setPhase("finished");
       return;
@@ -166,7 +177,7 @@ function FlagGarlandGame() {
           /* @__PURE__ */ jsx("b", { children: "일부만" }),
           " 들어 있어요. 정답이라고 생각하는 국기를 누른 뒤 ",
           /* @__PURE__ */ jsx("b", { children: "정답 제출" }),
-          "을 누르세요. 맞힌 국기 1개당 1점이에요."
+          "을 누르세요. 맞힌 국기 1개마다 +1점, 틀린 국기 1개마다 −1점이에요."
         ] }),
         /* @__PURE__ */ jsx("div", { children: !solo ? /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
@@ -181,7 +192,7 @@ function FlagGarlandGame() {
           /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
             /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setMode("together"), className: optionClass(mode === "together"), children: [
               /* @__PURE__ */ jsx("div", { children: "함께 보기" }),
-              /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: "TV로 다 같이 · 국기를 눌러 표시 · 선생님이 점수 입력" })
+              /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: "TV로 다 같이 · 모둠을 누르고 국기 선택 · 자동 채점" })
             ] }),
             /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setMode("solo"), className: optionClass(mode === "solo"), children: [
               /* @__PURE__ */ jsx("div", { children: "혼자 풀기" }),
@@ -248,7 +259,7 @@ function FlagGarlandGame() {
         scores,
         displayName,
         onNewGame: () => setPhase("setup"),
-        detail: solo ? () => `${rounds}라운드 · 총 ${scores[0] ?? 0}점 (라운드당 최대 ${marks}점)` : void 0
+        detail: solo ? () => `${rounds}라운드 · 총 ${scores[0] ?? 0}점 (라운드당 최대 +${marks}점)` : void 0
       }
     );
   }
@@ -325,7 +336,9 @@ function FlagGarlandGame() {
   }
   const isReview = phase === "review";
   const answerSet = new Set(data.answers);
-  const shownScores = scores.map((s, i) => s + (isReview ? roundPts[i] ?? 0 : 0));
+  const colName = (c) => String.fromCharCode(65 + c);
+  const canSubmit = !isReview && team !== null && marked.length === marks;
+  const labelCls = "flex items-center justify-center text-lg font-extrabold text-muted-foreground";
   return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-[1400px] px-3 py-4 md:py-6", children: [
     bar,
     /* @__PURE__ */ jsxs("div", { className: "mt-4 grid gap-4 " + (solo ? "" : "lg:grid-cols-[1fr_340px]"), children: [
@@ -334,35 +347,58 @@ function FlagGarlandGame() {
           /* @__PURE__ */ jsx("h2", { className: "text-lg font-extrabold", children: isReview ? "정답 확인" : `본 국기 ${marks}개를 찾아 눌러요` }),
           /* @__PURE__ */ jsxs("span", { className: "rounded-full bg-secondary px-3 py-1 text-sm font-bold", children: [
             progress,
-            !isReview ? ` · 선택 ${marked.length} / ${marks}` : ""
+            !isReview ? ` · 선택 ${marked.length} / ${marks}` : "",
+            solo ? ` · ${scores[0] ?? 0}점` : ""
           ] })
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "mx-auto grid max-w-[760px] gap-2", style: { gridTemplateColumns: `repeat(${gridN}, minmax(0, 1fr))` }, children: data.options.map((k) => {
-          const isT = answerSet.has(k);
-          const isM = marked.includes(k);
-          let cls = "border-border bg-background/40 hover:border-primary/50";
-          if (!isReview && isM) cls = "border-primary bg-primary/15 ring-2 ring-primary";
-          if (isReview && isT) cls = "border-success bg-success/15 ring-2 ring-success";
-          if (isReview && isM && !isT) cls = "border-destructive bg-destructive/10 ring-2 ring-destructive";
-          return /* @__PURE__ */ jsxs(
+        notice && /* @__PURE__ */ jsx("div", { className: "mb-3 rounded-xl border px-3 py-2 text-sm font-bold " + (notice.ok ? "border-success bg-success/10 text-success" : "border-destructive bg-destructive/10 text-destructive"), children: notice.text }),
+        /* @__PURE__ */ jsxs("div", { className: "mx-auto grid max-w-[800px] gap-2", style: { gridTemplateColumns: `32px repeat(${gridN}, minmax(0, 1fr))` }, children: [
+          /* @__PURE__ */ jsx("div", {}),
+          Array.from({ length: gridN }).map((_, c) => /* @__PURE__ */ jsx("div", { className: labelCls, children: colName(c) }, c)),
+          Array.from({ length: gridN }).map((_, r) => [
+            /* @__PURE__ */ jsx("div", { className: labelCls, children: r + 1 }, `r${r}`),
+            ...Array.from({ length: gridN }).map((_2, c) => {
+              const k = data.options[r * gridN + c];
+              if (!k) return /* @__PURE__ */ jsx("div", {}, `${r}-${c}`);
+              const isT = answerSet.has(k);
+              const isM = marked.includes(k);
+              let cls = "border-border bg-background/40 hover:border-primary/50";
+              if (!isReview && isM) cls = "border-primary bg-primary/15 ring-2 ring-primary";
+              if (isReview && isT) cls = "border-success bg-success/15 ring-2 ring-success";
+              return /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => toggleMark(k),
+                  disabled: isReview,
+                  "aria-pressed": isM,
+                  "aria-label": `${colName(c)}${r + 1}`,
+                  className: "relative flex flex-col items-center gap-1 rounded-xl border-2 p-2 transition-all " + (!isReview ? "cursor-pointer " : "cursor-default ") + cls,
+                  children: [
+                    /* @__PURE__ */ jsx(FlagImg, { k, className: "h-14 w-full select-none object-contain sm:h-[72px] md:h-20" }),
+                    isReview && /* @__PURE__ */ jsx("span", { className: "text-xs font-bold", children: flagName(k) }),
+                    isReview && isT && /* @__PURE__ */ jsx(Check, { className: "absolute right-1 top-1 h-4 w-4 text-success" })
+                  ]
+                },
+                `${r}-${c}`
+              );
+            })
+          ])
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "mt-4 flex flex-wrap items-center justify-end gap-2", children: !isReview ? /* @__PURE__ */ jsxs(Fragment, { children: [
+          !solo && team === null && /* @__PURE__ */ jsx("span", { className: "mr-auto text-sm font-bold text-muted-foreground", children: "오른쪽에서 답을 낼 참가자(모둠)를 먼저 눌러요." }),
+          /* @__PURE__ */ jsx("button", { type: "button", onClick: reveal, className: "cursor-pointer rounded-2xl border border-border px-4 py-3 text-sm font-bold text-muted-foreground hover:border-primary/50", children: "정답 공개" }),
+          /* @__PURE__ */ jsx(
             "button",
             {
               type: "button",
-              onClick: () => toggleMark(k),
-              disabled: isReview,
-              "aria-pressed": isM,
-              className: "relative flex flex-col items-center gap-1 rounded-xl border-2 p-2 transition-all " + (!isReview ? "cursor-pointer " : "cursor-default ") + cls,
-              children: [
-                /* @__PURE__ */ jsx(FlagImg, { k, className: "h-16 w-full select-none object-contain sm:h-20 md:h-24" }),
-                isReview && /* @__PURE__ */ jsx("span", { className: "text-xs font-bold", children: flagName(k) }),
-                isReview && isT && /* @__PURE__ */ jsx(Check, { className: "absolute right-1 top-1 h-4 w-4 text-success" }),
-                isReview && isM && !isT && /* @__PURE__ */ jsx(X, { className: "absolute right-1 top-1 h-4 w-4 text-destructive" })
-              ]
-            },
-            k
-          );
-        }) }),
-        /* @__PURE__ */ jsx("div", { className: "mt-4 flex justify-end", children: !isReview ? /* @__PURE__ */ jsx("button", { type: "button", onClick: reveal, className: "cursor-pointer rounded-2xl bg-primary px-6 py-3 font-extrabold text-primary-foreground shadow-md hover:scale-105", children: "정답 제출" }) : /* @__PURE__ */ jsxs("button", { type: "button", onClick: finishRound, className: "inline-flex cursor-pointer items-center gap-1 rounded-2xl bg-primary px-6 py-3 font-extrabold text-primary-foreground shadow-md hover:scale-105", children: [
+              onClick: submit,
+              disabled: !canSubmit,
+              className: "cursor-pointer rounded-2xl bg-primary px-6 py-3 font-extrabold text-primary-foreground shadow-md hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100",
+              children: "정답 제출"
+            }
+          )
+        ] }) : /* @__PURE__ */ jsxs("button", { type: "button", onClick: nextRound, className: "inline-flex cursor-pointer items-center gap-1 rounded-2xl bg-primary px-6 py-3 font-extrabold text-primary-foreground shadow-md hover:scale-105", children: [
           round >= rounds ? "결과 보기" : "다음 라운드",
           " ",
           /* @__PURE__ */ jsx(ChevronRight, { className: "h-5 w-5" })
@@ -371,8 +407,7 @@ function FlagGarlandGame() {
           /* @__PURE__ */ jsxs("p", { className: "mb-2 text-sm font-bold", children: [
             "처음에 보여 준 국기 ",
             data.targets.length,
-            "개",
-            solo || players === 1 ? ` · 이번 라운드 ${roundPts[0] ?? 0}점 / ${marks}점` : ""
+            "개"
           ] }),
           /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-2", children: data.targets.map((k) => /* @__PURE__ */ jsxs("div", { className: "flex w-[72px] flex-col items-center gap-0.5 rounded-lg border p-1 text-[10px] font-bold " + (answerSet.has(k) ? "border-success bg-success/10" : "border-border opacity-70"), children: [
             /* @__PURE__ */ jsx(FlagImg, { k, className: "h-9 w-full object-contain" }),
@@ -381,23 +416,24 @@ function FlagGarlandGame() {
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "초록색이 보기판에 들어 있던 정답이에요." })
         ] })
       ] }),
-      !solo && /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-4", children: [
-        /* @__PURE__ */ jsx("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: /* @__PURE__ */ jsx(Scoreboard, { scores: shownScores, displayName, progress }) }),
-        /* @__PURE__ */ jsxs("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
-          /* @__PURE__ */ jsx("h3", { className: "mb-2 text-sm font-bold uppercase tracking-wider text-muted-foreground", children: "이번 라운드 점수 입력" }),
-          /* @__PURE__ */ jsxs("p", { className: "mb-3 text-xs text-muted-foreground", children: [
-            "정답을 공개한 뒤, 참가자(모둠)가 맞힌 국기 수를 눌러 입력해요. (최대 ",
-            marks,
-            "점)"
-          ] }),
-          /* @__PURE__ */ jsx("div", { className: "space-y-2", children: Array.from({ length: players }).map((_, i) => /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 rounded-xl border border-border bg-background/40 px-3 py-2", children: [
-            /* @__PURE__ */ jsx("span", { className: "truncate text-sm font-bold", children: displayName(i) }),
-            /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ jsx("button", { type: "button", disabled: !isReview, onClick: () => adjustPts(i, -1), "aria-label": "1점 빼기", className: "h-8 w-8 cursor-pointer rounded-lg border border-border font-extrabold disabled:cursor-not-allowed disabled:opacity-40", children: "−" }),
-              /* @__PURE__ */ jsx("span", { className: "w-6 text-center font-extrabold tabular-nums", children: roundPts[i] ?? 0 }),
-              /* @__PURE__ */ jsx("button", { type: "button", disabled: !isReview, onClick: () => adjustPts(i, 1), "aria-label": "1점 더하기", className: "h-8 w-8 cursor-pointer rounded-lg border border-border font-extrabold disabled:cursor-not-allowed disabled:opacity-40", children: "+" })
-            ] })
-          ] }, i)) })
+      !solo && /* @__PURE__ */ jsxs("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
+        /* @__PURE__ */ jsx(
+          Scoreboard,
+          {
+            scores,
+            displayName,
+            progress,
+            current: isReview ? null : team,
+            onSelect: (i) => {
+              if (!isReview) setTeam(i);
+            },
+            onAdjust: adjustScore
+          }
+        ),
+        /* @__PURE__ */ jsxs("p", { className: "mt-3 text-xs text-muted-foreground", children: [
+          "답을 낼 참가자를 누른 뒤 국기를 고르고 ",
+          /* @__PURE__ */ jsx("b", { children: "정답 제출" }),
+          ". 맞힌 국기 +1점, 틀린 국기 −1점이에요. 점수는 +/− 버튼으로 직접 고칠 수 있어요."
         ] })
       ] })
     ] })

@@ -37,6 +37,25 @@ export function Scoreboard({
           "점"
         ] })
       ] });
+      if (onSelect && onAdjust) {
+        const btn = "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-border bg-background/60 transition-all hover:scale-105";
+        return /* @__PURE__ */ jsxs("div", { className: rowClass.replace(" cursor-pointer hover:bg-secondary/60", ""), children: [
+          /* @__PURE__ */ jsxs("button", { type: "button", "aria-pressed": isCurrent, onClick: () => onSelect(r.player), className: "flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left", children: [
+            /* @__PURE__ */ jsx("span", { className: "inline-flex h-7 w-8 shrink-0 items-center justify-center text-base font-black tabular-nums", children: allTied ? /* @__PURE__ */ jsx("span", { className: "text-xs text-muted-foreground", children: "–" }) : MEDALS[rank] ?? /* @__PURE__ */ jsxs("span", { className: "text-xs text-muted-foreground", children: [
+              rank + 1,
+              "등"
+            ] }) }),
+            dotColor && /* @__PURE__ */ jsx("span", { className: "h-2.5 w-2.5 shrink-0 rounded-full", style: { background: dotColor(r.player) } }),
+            /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate font-semibold", children: displayName(r.player) })
+          ] }),
+          /* @__PURE__ */ jsx("button", { type: "button", onClick: () => onAdjust(r.player, -1), "aria-label": "점수 감소", className: btn + " hover:bg-destructive/20", children: /* @__PURE__ */ jsx(Minus, { className: "h-3.5 w-3.5" }) }),
+          /* @__PURE__ */ jsxs("span", { className: "w-12 shrink-0 text-center font-bold tabular-nums text-primary", children: [
+            r.score,
+            "점"
+          ] }),
+          /* @__PURE__ */ jsx("button", { type: "button", onClick: () => onAdjust(r.player, 1), "aria-label": "점수 증가", className: btn + " hover:bg-success/20", children: /* @__PURE__ */ jsx(Plus, { className: "h-3.5 w-3.5" }) })
+        ] }, r.player);
+      }
       if (onSelect) {
         return /* @__PURE__ */ jsx("button", { type: "button", "aria-pressed": isCurrent, onClick: () => onSelect(r.player), className: rowClass, children: body }, r.player);
       }
