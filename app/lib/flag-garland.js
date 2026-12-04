@@ -1,13 +1,10 @@
 import { FLAGS_BY_REGION } from "./dobble-flags.js";
 export const GARLAND_DIFFICULTIES = [
-  { id: "intro", label: "입문", desc: "10개 중 4개 찾기", options: 10, show: 4 },
-  { id: "easy", label: "쉬움", desc: "15개 중 6개 찾기", options: 15, show: 6 },
-  { id: "normal", label: "보통", desc: "20개 중 8개 찾기", options: 20, show: 8 },
-  { id: "hard", label: "어려움", desc: "25개 중 10개 찾기 (방송 규칙)", options: 25, show: 10 }
+  { id: "intro", label: "입문", desc: "4×4 · 4개 제시 · 2개 찾기", grid: 4, show: 4, marks: 2 },
+  { id: "easy", label: "쉬움", desc: "4×4 · 6개 제시 · 3개 찾기", grid: 4, show: 6, marks: 3 },
+  { id: "normal", label: "보통", desc: "5×5 · 8개 제시 · 4개 찾기", grid: 5, show: 8, marks: 4 },
+  { id: "hard", label: "어려움", desc: "5×5 · 10개 제시 · 5개 찾기 (방송 규칙)", grid: 5, show: 10, marks: 5 }
 ];
-export function marksFor(show) {
-  return Math.max(1, Math.ceil(show / 2));
-}
 const LOOKALIKES = [
   ["id", "mc", "pl"],
   ["td", "ro", "ad", "md"],
@@ -43,35 +40,37 @@ export function shuffle(arr, rng = Math.random) {
 export function poolFor(region) {
   return FLAGS_BY_REGION[region];
 }
-export function makeRound(region, show, options, exclude = /* @__PURE__ */ new Set(), rng = Math.random) {
+export function makeRound(region, show, grid, marks, exclude = /* @__PURE__ */ new Set(), rng = Math.random) {
   const pool = poolFor(region);
-  const total = Math.min(options, pool.length);
-  const want = Math.min(show, total);
+  const cells = Math.min(grid * grid, pool.length);
+  const m = Math.min(marks, show, cells);
+  const distract = cells - m;
+  const showN = Math.min(show, pool.length - distract);
   const used = /* @__PURE__ */ new Set();
-  const picked = [];
-  const take = (list, limit) => {
+  const taken = /* @__PURE__ */ new Set();
+  const targets = [];
+  const decoys = [];
+  const take = (list, out, limit, strict) => {
     for (const k of list) {
-      if (picked.length >= limit) break;
-      if (picked.includes(k)) continue;
+      if (out.length >= limit) break;
+      if (taken.has(k)) continue;
       const gs = groupsOf(k);
-      if (gs.some((g) => used.has(g))) continue;
-      picked.push(k);
+      if (strict && gs.some((g) => used.has(g))) continue;
+      out.push(k);
+      taken.add(k);
       gs.forEach((g) => used.add(g));
     }
   };
   const shuffled = shuffle(pool, rng);
-  const fresh = shuffled.filter((k) => !exclude.has(k));
-  const stale = shuffled.filter((k) => exclude.has(k));
-  take([...fresh, ...stale], want);
-  const targets = [...picked];
-  take([...shuffle(pool, rng)], total);
-  for (const k of shuffle(pool, rng)) {
-    if (picked.length >= total) break;
-    if (!picked.includes(k)) picked.push(k);
-  }
-  return { targets, options: shuffle(picked, rng) };
+  const ordered = [...shuffled.filter((k) => !exclude.has(k)), ...shuffled.filter((k) => exclude.has(k))];
+  take(ordered, targets, showN, true);
+  take(shuffle(pool, rng), decoys, distract, true);
+  take(shuffle(pool, rng), targets, showN, false);
+  take(shuffle(pool, rng), decoys, distract, false);
+  const answers = shuffle(targets, rng).slice(0, m);
+  return { targets, answers, options: shuffle([...answers, ...decoys], rng) };
 }
-export function scoreMarks(targets, marked) {
-  const t = new Set(targets);
+export function scoreMarks(answers, marked) {
+  const t = new Set(answers);
   return marked.filter((m) => t.has(m)).length;
 }
