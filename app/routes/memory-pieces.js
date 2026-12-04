@@ -1,5 +1,6 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard, ProgressChip } from "../components/Scoreboard.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
 import { StartButton, optionClass, sectionLabelClass, PLAYER_HINT, CountPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useEffect, useRef, useState } from "../../vendor/react.js";
@@ -155,12 +156,14 @@ function MemoryPiecesGame() {
     if (!q || revealed || removed.includes(c)) return;
     setChosen(c);
     if (c === q.answer) {
+      playCorrect();
       setScores((s) => [s[0] + 1]);
       setPicCorrect((n) => n + 1);
       setTotalCorrect((n) => n + 1);
       reveal();
       return;
     }
+    playWrong();
     if (heartsSetting > 0) {
       const left = hearts - 1;
       setHearts(left);

@@ -1,5 +1,7 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
+import { FeedbackPopup, FEEDBACK_MS } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { Counter as Slider, nameGridCls } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
@@ -135,8 +137,10 @@ function MemoryMathGame() {
     setPhase("memorize");
   };
   const showBig = (title, sub, kind) => {
+    if (kind === "ok") playCorrect();
+    else if (kind === "bad") playWrong();
     setBigFlash({ title, sub, kind });
-    setTimeout(() => setBigFlash(null), 1500);
+    setTimeout(() => setBigFlash(null), FEEDBACK_MS);
   };
   const appendHistory = (h) => setHistory((prev) => [...prev, h]);
   const advanceTurn = () => {
@@ -605,17 +609,7 @@ function MemoryMathGame() {
             ] })
           ] }),
           /* @__PURE__ */ jsxs("div", { className: "relative rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
-            bigFlash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-3xl px-4", children: /* @__PURE__ */ jsxs(
-              "div",
-              {
-                className: "animate-in fade-in zoom-in-95 rounded-3xl border border-white/50 bg-white/90 px-14 py-14 text-center shadow-[0_25px_80px_-10px_rgba(0,0,0,0.6)]",
-                style: { backdropFilter: "blur(14px) saturate(160%)" },
-                children: [
-                  /* @__PURE__ */ jsx("div", { className: "text-5xl font-black tracking-tight text-slate-900 md:text-6xl", children: bigFlash.title }),
-                  /* @__PURE__ */ jsx("div", { className: "mt-4 whitespace-pre-line text-3xl font-extrabold md:text-4xl " + (bigFlash.kind === "ok" ? "text-emerald-600" : bigFlash.kind === "bad" ? "text-rose-600" : "text-primary"), children: bigFlash.sub })
-                ]
-              }
-            ) }),
+            /* @__PURE__ */ jsx(FeedbackPopup, { flash: bigFlash }),
             /* @__PURE__ */ jsx(Scoreboard, { scores, displayName, current: currentPlayer, progress: progressLabel(problem, numProblems, "문제") }),
             /* @__PURE__ */ jsx("h3", { className: "mb-2 mt-4 text-sm font-bold uppercase tracking-wider text-muted-foreground", children: "기록" }),
             /* @__PURE__ */ jsxs("div", { ref: historyRef, className: "max-h-28 overflow-y-auto pr-1", children: [

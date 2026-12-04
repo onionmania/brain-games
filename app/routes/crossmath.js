@@ -1,5 +1,7 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
+import { playCorrect, playWrong, playTick } from "../lib/sfx.js";
+import { FeedbackPopup } from "../components/FeedbackPopup.js";
 import { StartButton, optionClass, PLAYER_HINT, CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
 import { CrossmathSettings } from "../components/CrossmathSettings.js";
 import { CrossmathStats } from "../components/CrossmathStats.js";
@@ -57,35 +59,6 @@ export const Route = createFileRoute("/crossmath")({
   }),
   component: CrossmathGame
 });
-let audioCtx = null;
-function tone(freqs, type, gain) {
-  try {
-    if (typeof window === "undefined") return;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) audioCtx = new Ctx();
-    const ctx = audioCtx;
-    if (ctx.state === "suspended") void ctx.resume();
-    freqs.forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = type;
-      osc.frequency.value = f;
-      const start = ctx.currentTime + i * 0.09;
-      g.gain.setValueAtTime(1e-4, start);
-      g.gain.exponentialRampToValueAtTime(gain, start + 0.02);
-      g.gain.exponentialRampToValueAtTime(1e-4, start + 0.28);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.3);
-    });
-  } catch {
-  }
-}
-const playDing = () => tone([880, 1320], "triangle", 0.18);
-const playBuzz = () => tone([180, 120], "sawtooth", 0.12);
-const playTick = () => tone([620], "sine", 0.08);
 const PLAYER_COLORS = ["#3b82f6", "#22c55e", "#f97316", "#a855f7", "#ec4899", "#14b8a6", "#eab308", "#64748b"];
 function CrossmathGame() {
   const [phase, setPhase] = useState("setup");
@@ -240,7 +213,7 @@ function CrossmathGame() {
   const handleTimeout = useCallback(() => {
     if (timeoutGuard.current || locked) return;
     timeoutGuard.current = true;
-    playBuzz();
+    playWrong();
     appendHistory({ round, player: currentPlayer, type: "timeout", delta: 0 });
     showBig("시간 초과", "턴이 넘어갑니다", "bad");
     advanceTurn();
@@ -488,7 +461,7 @@ function CrossmathGame() {
       });
       const summary = deltas.map((d, i) => d ? `${displayName(i)} ${d > 0 ? "+" : ""}${d}` : null).filter(Boolean).join("\n");
       if (result.ok) {
-        playDing();
+        playCorrect();
         setSolved(true);
         setLocked(true);
         showBig("정답!", summary || "완성!", "ok");
@@ -496,7 +469,7 @@ function CrossmathGame() {
           if (phaseRef.current === "playing") nextRound(true);
         }, 1300);
       } else {
-        playBuzz();
+        playWrong();
         setShake(true);
         setTimeout(() => setShake(false), 550);
         showBig("오답", summary || "빈칸을 채워 주세요", "bad");
@@ -505,7 +478,7 @@ function CrossmathGame() {
       return;
     }
     if (result.ok) {
-      playDing();
+      playCorrect();
       setSolved(true);
       setLocked(true);
       setStats((s) => ({ ...s, solved: s.solved + credited.current.length }));
@@ -517,7 +490,7 @@ function CrossmathGame() {
       }, 1100);
       return;
     }
-    playBuzz();
+    playWrong();
     setShake(true);
     setTimeout(() => setShake(false), 550);
     setStats((s) => ({ ...s, failed: s.failed + 1 }));
@@ -600,7 +573,6 @@ function CrossmathGame() {
             },
             d.id
           )) }),
-          custom && /* @__PURE__ */ jsx("p", { className: "mt-3 text-sm font-semibold text-primary", children: "사용자 정의" }),
           /* @__PURE__ */ jsx(CrossmathSettings, { value: options, onChange: (next) => {
             setOptions(next);
             setCustom(true);
@@ -826,23 +798,7 @@ function CrossmathGame() {
             }) })
           }
         ),
-        bigFlash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsxs(
-          "div",
-          {
-            className: "animate-in fade-in zoom-in-95 rounded-3xl border border-white/50 bg-white/85 px-14 py-10 text-center shadow-[0_20px_60px_-10px_rgba(0,0,0,0.55)]",
-            style: { backdropFilter: "blur(14px) saturate(160%)" },
-            children: [
-              /* @__PURE__ */ jsx("div", { className: "text-5xl font-black tracking-tight text-slate-900 md:text-6xl", children: bigFlash.title }),
-              /* @__PURE__ */ jsx(
-                "div",
-                {
-                  className: "mt-4 whitespace-pre-line text-2xl font-extrabold leading-[1.5] md:text-3xl " + (bigFlash.kind === "ok" ? "text-emerald-600" : "text-rose-600"),
-                  children: bigFlash.sub
-                }
-              )
-            ]
-          }
-        ) })
+        /* @__PURE__ */ jsx(FeedbackPopup, { flash: bigFlash })
       ] }) }),
       /* @__PURE__ */ jsxs("div", { className: "flex w-full shrink-0 flex-col gap-4 lg:w-80", children: [
         /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-3 rounded-2xl border border-border bg-card px-4 py-2.5 text-base font-semibold shadow-[var(--shadow-card)]", children: [

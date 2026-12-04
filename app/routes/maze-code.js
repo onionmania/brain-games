@@ -1,5 +1,7 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { CountPicker } from "../components/SetupUI.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
+import { FeedbackPopup } from "../components/FeedbackPopup.js";
 import { ProgressChip } from "../components/Scoreboard.js";
 import { createFileRoute } from "../shims/router.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
@@ -45,33 +47,8 @@ const LEVELS = [
   { v: "l3", label: "보통", desc: "17 × 17" },
   { v: "l4", label: "어려움", desc: "23 × 23" }
 ];
-function useBeep() {
-  const ctxRef = useRef(null);
-  return useCallback((kind) => {
-    try {
-      const AC = window.AudioContext ?? window.webkitAudioContext;
-      const ctx = ctxRef.current ??= new AC();
-      if (ctx.state === "suspended") void ctx.resume();
-      const notes = kind === "ok" ? [660, 880, 1170] : [300, 200];
-      notes.forEach((f, i) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = kind === "ok" ? "triangle" : "sawtooth";
-        o.frequency.value = f;
-        const t = ctx.currentTime + i * 0.1;
-        g.gain.setValueAtTime(1e-4, t);
-        g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(1e-4, t + 0.16);
-        o.connect(g).connect(ctx.destination);
-        o.start(t);
-        o.stop(t + 0.2);
-      });
-    } catch {
-    }
-  }, []);
-}
 function MazeCodeGame() {
-  const beep = useBeep();
+  const beep = (k) => k === "ok" ? playCorrect() : playWrong();
   const [phase, setPhase] = useState("setup");
   const [numPlayers, setNumPlayers] = useState(1);
   const [playerNames, setPlayerNames] = useState(["", ""]);
@@ -343,16 +320,7 @@ function MazeCodeGame() {
         ] })
       ] })
     ] }),
-    flash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none fixed inset-0 z-50 flex items-center justify-center", children: /* @__PURE__ */ jsxs(
-      "div",
-      {
-        className: "rounded-3xl border-4 px-10 py-7 text-center shadow-2xl backdrop-blur " + (flash.kind === "ok" ? "border-success bg-success/20" : "border-destructive bg-destructive/20"),
-        children: [
-          /* @__PURE__ */ jsx("div", { className: "text-5xl font-black " + (flash.kind === "ok" ? "text-success" : "text-destructive"), children: flash.title }),
-          /* @__PURE__ */ jsx("div", { className: "mt-2 text-base font-semibold text-foreground", children: flash.sub })
-        ]
-      }
-    ) })
+    /* @__PURE__ */ jsx(FeedbackPopup, { flash, fixed: true })
   ] });
 }
 function MazeMap2D({

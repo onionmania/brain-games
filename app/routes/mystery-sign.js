@@ -1,5 +1,7 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { CountPicker } from "../components/SetupUI.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
+import { FeedbackPopup, FEEDBACK_MS } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { Counter, nameGridCls } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
@@ -94,8 +96,10 @@ function MysterySign() {
     setPhase("playing");
   };
   const showBig = (title, sub, kind) => {
+    if (kind === "ok") playCorrect();
+    else if (kind === "bad") playWrong();
     setFlash({ title, sub, kind });
-    setTimeout(() => setFlash(null), 1500);
+    setTimeout(() => setFlash(null), FEEDBACK_MS);
   };
   const addHint = () => {
     if (!rule) return;
@@ -104,7 +108,7 @@ function MysterySign() {
     if (Number.isNaN(a) || Number.isNaN(b)) return;
     const result = rule.fn(a, b);
     if (result === null || !Number.isFinite(result)) {
-      showBig("힌트 불가", "이 조합은 규칙 적용 불가", "bad");
+      showBig("힌트 불가", "이 조합은 규칙 적용 불가", "info");
       return;
     }
     setHints((h) => [...h, { a, b, result }]);
@@ -120,6 +124,7 @@ function MysterySign() {
     if (guess === correct) {
       setSolved(true);
       setFlash(null);
+      playCorrect();
       setExplainModal({ open: true, kind: "correct" });
       if (scoreMode === "auto") {
         const pts = potentialPoints;
@@ -321,10 +326,7 @@ function MysterySign() {
               /* @__PURE__ */ jsx("span", { className: "text-primary", children: h.result })
             ] }, i)) })
           ] }),
-          flash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsxs("div", { className: "animate-in fade-in zoom-in-95 rounded-3xl border border-white/50 bg-white/85 px-14 py-10 text-center shadow-[0_20px_60px_-10px_rgba(0,0,0,0.55)]", style: { backdropFilter: "blur(14px)" }, children: [
-            /* @__PURE__ */ jsx("div", { className: "text-5xl font-black text-slate-900 md:text-6xl", children: flash.title }),
-            /* @__PURE__ */ jsx("div", { className: "mt-3 whitespace-pre-line text-2xl font-extrabold md:text-3xl " + (flash.kind === "ok" ? "text-emerald-600" : "text-rose-600"), children: flash.sub })
-          ] }) })
+          /* @__PURE__ */ jsx(FeedbackPopup, { flash })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-4", children: [
           /* @__PURE__ */ jsx("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: /* @__PURE__ */ jsx(Scoreboard, { scores, displayName, progress: progressLabel(problem, numProblems, "문제") }) }),

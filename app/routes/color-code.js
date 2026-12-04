@@ -1,5 +1,6 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
+import { playCorrect as playSuccess, playWrong as playError } from "../lib/sfx.js";
 import { StartButton, Toggle, sectionLabelClass, CountPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { Fragment as Fragment2, useCallback, useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
@@ -14,9 +15,7 @@ import {
   generateBoardWithUniqueTarget,
   matchesAnyRotation,
   pickUniqueTarget,
-  originalCard,
-  playError,
-  playSuccess
+  originalCard
 } from "../lib/color-code.js";
 export const Route = createFileRoute("/color-code")({
   head: () => ({

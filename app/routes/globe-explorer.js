@@ -1,5 +1,7 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { TimeLimitPicker } from "../components/SetupUI.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
+import { FeedbackPopup } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { Counter, nameGridCls } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
@@ -237,6 +239,8 @@ function GlobeExplorer() {
     return () => clearInterval(id);
   }, [phase, passMode, timeLimit, currentPlayer, turnTick, target]);
   const flashFeedback = (fb, ms = 1200) => {
+    if (fb?.kind === "ok") playCorrect();
+    else if (fb?.kind === "bad") playWrong();
     setFeedback(fb);
     window.setTimeout(() => setFeedback(null), ms);
   };
@@ -616,10 +620,7 @@ function GlobeExplorer() {
           /* @__PURE__ */ jsx("span", { className: "mx-2 text-muted-foreground", children: "·" }),
           /* @__PURE__ */ jsx("span", { children: DIFFICULTIES.find((d) => d.v === difficulty)?.label })
         ] }) }),
-        feedback && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsxs("div", { className: "animate-in fade-in zoom-in-95 rounded-3xl border border-white/50 bg-white/90 px-14 py-12 text-center shadow-[0_25px_80px_-10px_rgba(0,0,0,0.6)]", style: { backdropFilter: "blur(14px)" }, children: [
-          /* @__PURE__ */ jsx("div", { className: "text-5xl font-black md:text-6xl " + (feedback.kind === "ok" ? "text-emerald-600" : feedback.kind === "bad" ? "text-rose-600" : "text-primary"), children: feedback.title }),
-          /* @__PURE__ */ jsx("div", { className: "mt-3 text-2xl font-extrabold text-slate-900 md:text-3xl", children: feedback.sub })
-        ] }) })
+        /* @__PURE__ */ jsx(FeedbackPopup, { flash: feedback })
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-4", children: [
         /* @__PURE__ */ jsx("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)]", children: /* @__PURE__ */ jsx(Scoreboard, { scores, displayName, current: currentPlayer }) }),

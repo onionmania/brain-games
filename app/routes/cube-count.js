@@ -1,5 +1,6 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard, ProgressChip } from "../components/Scoreboard.js";
+import { FeedbackPopup, useFeedback } from "../components/FeedbackPopup.js";
 import { StartButton, ToggleRow, optionClass, sectionLabelClass, PLAYER_HINT, CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useCallback, useEffect, useRef, useState } from "../../vendor/react.js";
@@ -61,20 +62,12 @@ function CubeCountGame() {
   const [input, setInput] = useState("");
   const [speedIndex, setSpeedIndex] = useState(2);
   const [timeLeft, setTimeLeft] = useState(0);
-  const [notice, setNotice] = useState(null);
   const [outcome, setOutcome] = useState(null);
   const [history, setHistory] = useState([]);
-  const noticeTimer = useRef(null);
   const historyRef = useRef(null);
   const spec = DIFFICULTIES.find((d) => d.v === difficulty) ?? DIFFICULTIES[0];
-  const flash = (text) => {
-    setNotice(text);
-    if (noticeTimer.current) clearTimeout(noticeTimer.current);
-    noticeTimer.current = setTimeout(() => setNotice(null), 1100);
-  };
-  useEffect(() => () => {
-    if (noticeTimer.current) clearTimeout(noticeTimer.current);
-  }, []);
+  const fb = useFeedback();
+  const flash = (title, sub, kind) => fb.show(title, sub, kind);
   useEffect(() => {
     historyRef.current?.scrollTo({ top: historyRef.current.scrollHeight });
   }, [history]);
@@ -125,15 +118,17 @@ function CubeCountGame() {
     setScores((s) => s.map((v, i) => i === currentPlayer ? v + delta : v));
     record({ player: currentPlayer, input, result: ok ? "correct" : "wrong", delta });
     if (ok) {
+      flash("정답!", `+1점 · ${puzzle.total}개`, "ok");
       reveal("correct");
       return;
     }
     setInput("");
     if (wrongMode === "reveal") {
+      flash("오답", "−1점", "bad");
       reveal("wrong");
       return;
     }
-    flash(numPlayers > 1 ? `오답 · ${displayName((currentPlayer + 1) % numPlayers)} 차례` : "오답 · 다시 세어 보세요");
+    flash("오답", numPlayers > 1 ? `−1점 · ${displayName((currentPlayer + 1) % numPlayers)} 차례` : "−1점 · 다시 세어 보세요", "bad");
     passTurn();
   };
   const showAnswer = () => {
@@ -152,7 +147,7 @@ function CubeCountGame() {
     record({ player: currentPlayer, input: "—", result: "timeout", delta: 0 });
     setInput("");
     if (numPlayers > 1) {
-      flash(`시간 초과 · ${displayName((currentPlayer + 1) % numPlayers)} 차례`);
+      flash("시간 초과", `${displayName((currentPlayer + 1) % numPlayers)} 차례`, "info");
       passTurn();
     } else {
       reveal("timeout");
@@ -341,15 +336,7 @@ function CubeCountGame() {
               dark: theme === "dark"
             }
           ),
-          notice && /* @__PURE__ */ jsx(
-            "div",
-            {
-              role: "status",
-              "aria-live": "polite",
-              className: "pointer-events-none absolute left-1/2 top-6 z-10 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-destructive/50 bg-card px-6 py-2.5 text-lg font-black text-destructive shadow-lg",
-              children: notice
-            }
-          ),
+          /* @__PURE__ */ jsx(FeedbackPopup, { flash: fb.flash }),
           layerColor && !revealed && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute left-3 top-3 flex flex-col gap-1 rounded-xl border border-border bg-card/90 px-2.5 py-2 text-xs font-bold shadow-sm backdrop-blur", children: layers.map((_, i) => i).reverse().map((i) => /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-1.5 tabular-nums", children: [
             /* @__PURE__ */ jsx("span", { className: "h-3 w-3 rounded-sm border border-black/20", style: { background: LAYER_COLORS[i % LAYER_COLORS.length] } }),
             i + 1,

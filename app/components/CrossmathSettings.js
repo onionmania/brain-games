@@ -15,7 +15,7 @@ function ToggleCard({ label, sub, checked, onChange }) {
 export function CrossmathSettings({ value, onChange }) {
   const update = (patch) => onChange({ ...value, ...patch });
   return /* @__PURE__ */ jsx(Accordion, { type: "single", collapsible: true, className: "mt-4 rounded-2xl border border-border px-4", children: /* @__PURE__ */ jsxs(AccordionItem, { value: "advanced", className: "border-b-0", children: [
-    /* @__PURE__ */ jsx(AccordionTrigger, { className: "text-sm font-semibold", children: "⚙️ 고급 설정" }),
+    /* @__PURE__ */ jsx(AccordionTrigger, { className: "text-sm font-semibold", children: "⚙️ 사용자 정의" }),
     /* @__PURE__ */ jsxs(AccordionContent, { className: "space-y-5 px-1.5 pt-1", children: [
       /* @__PURE__ */ jsxs("fieldset", { children: [
         /* @__PURE__ */ jsx("legend", { className: "mb-2 text-sm font-semibold", children: "숫자 범위" }),

@@ -1,5 +1,7 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
+import { FeedbackPopup, FEEDBACK_MS } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { Counter, nameGridCls } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
@@ -106,8 +108,10 @@ function GyulHapGame() {
     setTimeLeft(timeLimit);
   };
   const showBig = (title, sub, kind) => {
+    if (kind === "ok") playCorrect();
+    else if (kind === "bad") playWrong();
     setBigFlash({ title, sub, kind });
-    setTimeout(() => setBigFlash(null), 1500);
+    setTimeout(() => setBigFlash(null), FEEDBACK_MS);
   };
   const appendHistory = (h) => setHistory((prev) => [...prev, h]);
   const advanceTurn = () => {
@@ -120,7 +124,7 @@ function GyulHapGame() {
     if (timeoutGuard.current) return;
     timeoutGuard.current = true;
     appendHistory({ round, player: currentPlayer, type: "timeout", delta: 0 });
-    showBig("시간 초과", "턴이 넘어갑니다", "bad");
+    showBig("시간 초과", "턴이 넘어갑니다", "info");
     advanceTurn();
     setTimeout(() => {
       timeoutGuard.current = false;
@@ -129,7 +133,7 @@ function GyulHapGame() {
   const passTurn = () => {
     if (roundOver) return;
     appendHistory({ round, player: currentPlayer, type: "pass", delta: 0 });
-    showBig("패스", "다음 차례", "ok");
+    showBig("패스", "다음 차례", "info");
     advanceTurn();
   };
   const toggleCard = (id) => {
@@ -401,17 +405,7 @@ function GyulHapGame() {
           },
           c.id
         )) }),
-        bigFlash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsxs(
-          "div",
-          {
-            className: "animate-in fade-in zoom-in-95 rounded-3xl border border-white/50 bg-white/85 px-16 py-12 text-center shadow-[0_20px_60px_-10px_rgba(0,0,0,0.55),0_8px_20px_-4px_rgba(0,0,0,0.35)]",
-            style: { backdropFilter: "blur(14px) saturate(160%)" },
-            children: [
-              /* @__PURE__ */ jsx("div", { className: "text-6xl font-black tracking-tight text-slate-900 md:text-7xl", style: { fontFamily: "ui-sans-serif, system-ui, -apple-system" }, children: bigFlash.title }),
-              /* @__PURE__ */ jsx("div", { className: "mt-5 whitespace-pre-line text-3xl font-extrabold leading-[1.6] md:text-4xl " + (bigFlash.kind === "ok" ? "text-emerald-600" : "text-rose-600"), children: bigFlash.sub })
-            ]
-          }
-        ) })
+        /* @__PURE__ */ jsx(FeedbackPopup, { flash: bigFlash })
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-4", children: [
         passMode === "timed" && /* @__PURE__ */ jsxs(

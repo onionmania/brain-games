@@ -9,6 +9,8 @@ import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
 import { SmartImg } from "../components/SmartImg.js";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion.js";
+import { FeedbackPopup, useFeedback } from "../components/FeedbackPopup.js";
 import { FLAG_REGIONS, FLAG_NAMES } from "../lib/dobble-flags.js";
 import { GARLAND_DIFFICULTIES, makeRound, poolFor, scoreMarks } from "../lib/flag-garland.js";
 export const Route = createFileRoute("/flag-garland")({
@@ -70,7 +72,13 @@ function FlagGarlandGame() {
   const [interval, setIntervalSec] = useState(TIMING.hard.interval);
   const [repeats, setRepeats] = useState(TIMING.hard.repeats);
   const [waitSec, setWaitSec] = useState(TIMING.hard.wait);
+  const [custom, setCustom] = useState(false);
+  const tweak = (set) => (v) => {
+    set(v);
+    setCustom(true);
+  };
   const pickDifficulty = (d) => {
+    setCustom(false);
     setDiffId(d.id);
     setShowN(d.show);
     setGridN(d.grid);
@@ -101,6 +109,7 @@ function FlagGarlandGame() {
   const [marked, setMarked] = useState([]);
   const [scores, setScores] = useState([]);
   const [revealed, setRevealed] = useState(false);
+  const fb = useFeedback();
   const [team, setTeam] = useState(null);
   const [notice, setNotice] = useState(null);
   const lastTargets = useRef(/* @__PURE__ */ new Set());
@@ -147,10 +156,13 @@ function FlagGarlandGame() {
     setScores((sc) => sc.map((v, i) => i === team ? v + delta : v));
     const sign = delta > 0 ? `+${delta}` : `${delta}`;
     if (wrong === 0) {
+      fb.show("정답!", `${displayName(team)} ${sign}점`, "ok");
       setNotice({ ok: true, text: `${displayName(team)}: ${right}개 모두 정답! ${sign}점` });
       reveal();
       return;
     }
+    fb.show("오답", `${displayName(team)} · ${right}개 맞고 ${wrong}개 틀림
+${sign}점`, "bad");
     setNotice({ ok: false, text: `${displayName(team)}: ${right}개 맞고 ${wrong}개 틀렸어요 (${sign}점). 다시 도전할 수 있어요!` });
     setMarked([]);
     if (players > 1) setTeam(null);
@@ -220,31 +232,40 @@ function FlagGarlandGame() {
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "난이도" }),
-          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 md:grid-cols-4", children: GARLAND_DIFFICULTIES.map((d) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => pickDifficulty(d), className: optionClass(diffId === d.id), children: [
+          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 md:grid-cols-4", children: GARLAND_DIFFICULTIES.map((d) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => pickDifficulty(d), className: optionClass(!custom && diffId === d.id), children: [
             /* @__PURE__ */ jsx("div", { children: d.label }),
             /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: d.desc })
-          ] }, d.id)) })
-        ] }),
-        /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "세부 옵션 (직접 바꿀 수 있어요)" }),
-          /* @__PURE__ */ jsxs("div", { className: "grid gap-3 rounded-2xl border border-border bg-background/40 p-3 sm:grid-cols-2", children: [
-            /* @__PURE__ */ jsx(Counter, { label: "보기판 한 변 (4 → 4×4)", value: gridN, min: 3, max: 6, onChange: setGridN }),
-            /* @__PURE__ */ jsx(Counter, { label: "외울 국기 수", value: showN, min: 2, max: 15, onChange: (v) => {
-              setShowN(v);
-              if (marksN > v) setMarksN(v);
-            } }),
-            /* @__PURE__ */ jsx(Counter, { label: "찾을 국기 수", value: marksN, min: 1, max: showN, onChange: setMarksN }),
-            /* @__PURE__ */ jsx(Counter, { label: "한 국기 보여 주는 시간(초)", value: interval, min: 1, max: 5, onChange: setIntervalSec }),
-            /* @__PURE__ */ jsx(Counter, { label: "반복 횟수", value: repeats, min: 1, max: 5, onChange: setRepeats }),
-            /* @__PURE__ */ jsx(Counter, { label: "기다리는 시간(초)", value: waitSec, min: 0, max: 30, onChange: setWaitSec })
-          ] }),
+          ] }, d.id)) }),
+          /* @__PURE__ */ jsx(Accordion, { type: "single", collapsible: true, className: "mt-4 rounded-2xl border border-border px-4", children: /* @__PURE__ */ jsxs(AccordionItem, { value: "custom", className: "border-b-0", children: [
+            /* @__PURE__ */ jsx(AccordionTrigger, { className: "text-sm font-semibold", children: "⚙️ 사용자 정의" }),
+            /* @__PURE__ */ jsx(AccordionContent, { className: "px-1.5 pt-1", children: /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
+              /* @__PURE__ */ jsx(Counter, { label: "보기판 한 변 (4 → 4×4)", value: gridN, min: 3, max: 6, onChange: tweak(setGridN) }),
+              /* @__PURE__ */ jsx(Counter, { label: "외울 국기 수", value: showN, min: 2, max: 15, onChange: tweak((v) => {
+                setShowN(v);
+                if (marksN > v) setMarksN(v);
+              }) }),
+              /* @__PURE__ */ jsx(Counter, { label: "찾을 국기 수", value: marksN, min: 1, max: showN, onChange: tweak(setMarksN) }),
+              /* @__PURE__ */ jsx(Counter, { label: "한 국기 보여 주는 시간(초)", value: interval, min: 1, max: 5, onChange: tweak(setIntervalSec) }),
+              /* @__PURE__ */ jsx(Counter, { label: "반복 횟수", value: repeats, min: 1, max: 5, onChange: tweak(setRepeats) }),
+              /* @__PURE__ */ jsx(Counter, { label: "기다리는 시간(초)", value: waitSec, min: 0, max: 30, onChange: tweak(setWaitSec) })
+            ] }) })
+          ] }) }),
           /* @__PURE__ */ jsxs("p", { className: "mt-2 text-xs text-muted-foreground", children: [
+            custom ? "사용자 정의 · " : "",
+            gridN,
+            "×",
+            gridN,
+            " 보기판 · ",
             effShow,
-            "개를 외우고, ",
-            effCells,
-            "칸 보기판에서 ",
+            "개 외우고 ",
             marks,
-            "개를 찾아요. 비슷하게 생긴 국기(인도네시아·모나코 등)는 한 문제에 같이 나오지 않아요."
+            "개 찾기 · ",
+            interval,
+            "초씩 ",
+            repeats,
+            "번 · ",
+            waitSec,
+            "초 대기. 비슷하게 생긴 국기(인도네시아·모나코 등)는 한 문제에 같이 나오지 않아요."
           ] })
         ] }),
         /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
@@ -341,8 +362,9 @@ function FlagGarlandGame() {
   const labelCls = "flex items-center justify-center text-lg font-extrabold text-muted-foreground";
   return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-[1400px] px-3 py-4 md:py-6", children: [
     bar,
-    /* @__PURE__ */ jsxs("div", { className: "mt-4 grid gap-4 " + (solo ? "" : "lg:grid-cols-[1fr_340px]"), children: [
-      /* @__PURE__ */ jsxs("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
+    /* @__PURE__ */ jsxs("div", { className: "mt-3 grid gap-4 " + (solo ? "" : "lg:grid-cols-[1fr_300px]"), children: [
+      /* @__PURE__ */ jsxs("div", { className: "relative rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
+        /* @__PURE__ */ jsx(FeedbackPopup, { flash: fb.flash }),
         /* @__PURE__ */ jsxs("div", { className: "mb-3 flex flex-wrap items-center justify-between gap-2", children: [
           /* @__PURE__ */ jsx("h2", { className: "text-lg font-extrabold", children: isReview ? "정답 확인" : `본 국기 ${marks}개를 찾아 눌러요` }),
           /* @__PURE__ */ jsxs("span", { className: "rounded-full bg-secondary px-3 py-1 text-sm font-bold", children: [
@@ -352,39 +374,46 @@ function FlagGarlandGame() {
           ] })
         ] }),
         notice && /* @__PURE__ */ jsx("div", { className: "mb-3 rounded-xl border px-3 py-2 text-sm font-bold " + (notice.ok ? "border-success bg-success/10 text-success" : "border-destructive bg-destructive/10 text-destructive"), children: notice.text }),
-        /* @__PURE__ */ jsxs("div", { className: "mx-auto grid max-w-[800px] gap-2", style: { gridTemplateColumns: `32px repeat(${gridN}, minmax(0, 1fr))` }, children: [
-          /* @__PURE__ */ jsx("div", {}),
-          Array.from({ length: gridN }).map((_, c) => /* @__PURE__ */ jsx("div", { className: labelCls, children: colName(c) }, c)),
-          Array.from({ length: gridN }).map((_, r) => [
-            /* @__PURE__ */ jsx("div", { className: labelCls, children: r + 1 }, `r${r}`),
-            ...Array.from({ length: gridN }).map((_2, c) => {
-              const k = data.options[r * gridN + c];
-              if (!k) return /* @__PURE__ */ jsx("div", {}, `${r}-${c}`);
-              const isT = answerSet.has(k);
-              const isM = marked.includes(k);
-              let cls = "border-border bg-background/40 hover:border-primary/50";
-              if (!isReview && isM) cls = "border-primary bg-primary/15 ring-2 ring-primary";
-              if (isReview && isT) cls = "border-success bg-success/15 ring-2 ring-success";
-              return /* @__PURE__ */ jsxs(
-                "button",
-                {
-                  type: "button",
-                  onClick: () => toggleMark(k),
-                  disabled: isReview,
-                  "aria-pressed": isM,
-                  "aria-label": `${colName(c)}${r + 1}`,
-                  className: "relative flex flex-col items-center gap-1 rounded-xl border-2 p-2 transition-all " + (!isReview ? "cursor-pointer " : "cursor-default ") + cls,
-                  children: [
-                    /* @__PURE__ */ jsx(FlagImg, { k, className: "h-14 w-full select-none object-contain sm:h-[72px] md:h-20" }),
-                    isReview && /* @__PURE__ */ jsx("span", { className: "text-xs font-bold", children: flagName(k) }),
-                    isReview && isT && /* @__PURE__ */ jsx(Check, { className: "absolute right-1 top-1 h-4 w-4 text-success" })
-                  ]
-                },
-                `${r}-${c}`
-              );
-            })
-          ])
-        ] }),
+        /* @__PURE__ */ jsxs(
+          "div",
+          {
+            className: "mx-auto grid w-full gap-2",
+            style: { gridTemplateColumns: `32px repeat(${gridN}, minmax(0, 1fr))`, maxWidth: `max(420px, calc((100dvh - 380px) * 1.5 + ${32 + 8 * gridN}px))` },
+            children: [
+              /* @__PURE__ */ jsx("div", {}),
+              Array.from({ length: gridN }).map((_, c) => /* @__PURE__ */ jsx("div", { className: labelCls, children: colName(c) }, c)),
+              Array.from({ length: gridN }).map((_, r) => [
+                /* @__PURE__ */ jsx("div", { className: labelCls, children: r + 1 }, `r${r}`),
+                ...Array.from({ length: gridN }).map((_2, c) => {
+                  const k = data.options[r * gridN + c];
+                  if (!k) return /* @__PURE__ */ jsx("div", {}, `${r}-${c}`);
+                  const isT = answerSet.has(k);
+                  const isM = marked.includes(k);
+                  let cls = "border-border bg-background/40 hover:border-primary/50";
+                  if (!isReview && isM) cls = "border-primary bg-primary/15 ring-2 ring-primary";
+                  if (isReview && isT) cls = "border-success bg-success/15 ring-2 ring-success";
+                  return /* @__PURE__ */ jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => toggleMark(k),
+                      disabled: isReview,
+                      "aria-pressed": isM,
+                      "aria-label": `${colName(c)}${r + 1}`,
+                      className: "relative flex aspect-[3/2] items-center justify-center overflow-hidden rounded-xl border-2 p-1.5 transition-all " + (!isReview ? "cursor-pointer " : "cursor-default ") + cls,
+                      children: [
+                        /* @__PURE__ */ jsx(FlagImg, { k, className: "h-full w-full select-none object-contain text-5xl" }),
+                        isReview && /* @__PURE__ */ jsx("span", { className: "absolute inset-x-0 bottom-0 truncate bg-white/85 px-1 py-0.5 text-center text-xs font-bold text-slate-900", children: flagName(k) }),
+                        isReview && isT && /* @__PURE__ */ jsx(Check, { className: "absolute right-1 top-1 h-4 w-4 text-success" })
+                      ]
+                    },
+                    `${r}-${c}`
+                  );
+                })
+              ])
+            ]
+          }
+        ),
         /* @__PURE__ */ jsx("div", { className: "mt-4 flex flex-wrap items-center justify-end gap-2", children: !isReview ? /* @__PURE__ */ jsxs(Fragment, { children: [
           !solo && team === null && /* @__PURE__ */ jsx("span", { className: "mr-auto text-sm font-bold text-muted-foreground", children: "오른쪽에서 답을 낼 참가자(모둠)를 먼저 눌러요." }),
           /* @__PURE__ */ jsx("button", { type: "button", onClick: reveal, className: "cursor-pointer rounded-2xl border border-border px-4 py-3 text-sm font-bold text-muted-foreground hover:border-primary/50", children: "정답 공개" }),

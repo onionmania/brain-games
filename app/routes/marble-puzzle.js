@@ -1,5 +1,6 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard, ProgressChip } from "../components/Scoreboard.js";
+import { playCorrect } from "../lib/sfx.js";
 import { StartButton, optionClass, sectionLabelClass, PLAYER_HINT, CountPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useEffect, useId, useMemo, useRef, useState } from "../../vendor/react.js";
@@ -275,6 +276,7 @@ function MarblePuzzleGame() {
     if (remaining.length > 0 && remaining.every((p) => placed[p.id])) {
       setLastPoints(potential);
       setSolved(true);
+      playCorrect();
       setClears((c) => c + 1);
       setScores((s) => s.map((v, i) => i === 0 ? v + potential : v));
     }

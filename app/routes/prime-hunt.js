@@ -1,5 +1,6 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
 import { ToggleRow } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
@@ -34,31 +35,6 @@ export const Route = createFileRoute("/prime-hunt")({
   }),
   component: PrimeHuntGame
 });
-function useBeep() {
-  const ctxRef = useRef(null);
-  return useCallback((kind) => {
-    try {
-      const AC = window.AudioContext ?? window.webkitAudioContext;
-      const ctx = ctxRef.current ??= new AC();
-      if (ctx.state === "suspended") void ctx.resume();
-      const notes = kind === "ok" ? [660, 880, 1170] : [300, 200];
-      notes.forEach((f, i) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = kind === "ok" ? "triangle" : "sawtooth";
-        o.frequency.value = f;
-        const t = ctx.currentTime + i * 0.1;
-        g.gain.setValueAtTime(1e-4, t);
-        g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(1e-4, t + 0.16);
-        o.connect(g).connect(ctx.destination);
-        o.start(t);
-        o.stop(t + 0.2);
-      });
-    } catch {
-    }
-  }, []);
-}
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const HINT_COLORS = {
   2: "oklch(0.72 0.18 55)",
@@ -76,7 +52,7 @@ function stripeBackground(bases) {
   return `linear-gradient(135deg, ${stops.join(", ")})`;
 }
 function PrimeHuntGame() {
-  const beep = useBeep();
+  const beep = (k) => k === "ok" ? playCorrect() : playWrong();
   const [phase, setPhase] = useState("setup");
   const [numPlayers, setNumPlayers] = useState(1);
   const [playerNames, setPlayerNames] = useState(["", ""]);

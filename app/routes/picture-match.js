@@ -1,5 +1,6 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
 import { StartButton, Toggle, optionClass, sectionLabelClass, CountPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useEffect, useRef, useState } from "../../vendor/react.js";
@@ -249,6 +250,7 @@ function MemoryPairs() {
     setOpen([]);
     setLocked(true);
     if (nextDeck[a].pairId === nextDeck[b].pairId && (matchingMode === "identical" || nextDeck[a].kind !== nextDeck[b].kind)) {
+      playCorrect();
       setFlash({ ids: [a, b], ok: true });
       timer.current = setTimeout(() => {
         setDeck((d) => d.map((x, i) => i === a || i === b ? { ...x, matched: true } : x));
@@ -257,6 +259,7 @@ function MemoryPairs() {
         setLocked(false);
       }, 900);
     } else {
+      playWrong();
       setFlash({ ids: [a, b], ok: false });
       timer.current = setTimeout(() => {
         setFlash(null);

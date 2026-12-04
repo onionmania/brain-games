@@ -10,7 +10,7 @@ import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
 import { applyQuizAnswer, createNumberNameQuestion, randomQuizExp } from "../lib/number-names-quiz.js";
-import { playQuizCorrect, playQuizWrong } from "../lib/number-names-sounds.js";
+import { playCorrect as playQuizCorrect, playWrong as playQuizWrong } from "../lib/sfx.js";
 import {
   REFERENCE_COLUMNS,
   illionParts,

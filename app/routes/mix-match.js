@@ -1,5 +1,6 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
+import { FeedbackPopup, useFeedback } from "../components/FeedbackPopup.js";
 import { PLAYER_HINT, CountPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useCallback, useEffect, useRef, useState } from "../../vendor/react.js";
@@ -84,7 +85,7 @@ function MixMatchGame() {
   const [numberSizeIndex, setNumberSizeIndex] = useState(2);
   const [blinkSpeedIndex, setBlinkSpeedIndex] = useState(2);
   const [turnTick, setTurnTick] = useState(0);
-  const [showWrongNotice, setShowWrongNotice] = useState(false);
+  const fb = useFeedback();
   const [lastResult, setLastResult] = useState(null);
   const displayRef = useRef(null);
   const wrongNoticeTimerRef = useRef(null);
@@ -156,12 +157,11 @@ function MixMatchGame() {
       setInput("");
       setCurrentPlayer((p) => (p + 1) % numPlayers);
       setTurnTick((tick) => tick + 1);
-      setShowWrongNotice(true);
-      if (wrongNoticeTimerRef.current) clearTimeout(wrongNoticeTimerRef.current);
-      wrongNoticeTimerRef.current = setTimeout(() => setShowWrongNotice(false), 1e3);
+      fb.show("오답", numPlayers > 1 ? `−1점 · ${displayName((currentPlayer + 1) % numPlayers)} 차례` : "−1점 · 다시 도전해요", "bad");
       return;
     }
     setScores((s) => s.map((v, i) => i === currentPlayer ? v + 1 : v));
+    fb.show("정답!", "+1점", "ok");
     setLastResult({ ok, revealed: false, given: input, answer, value: question.value });
     setPhase("reveal");
   };
@@ -305,15 +305,7 @@ function MixMatchGame() {
         className: `mt-6 grid gap-5 ${difficulty >= 3 ? "lg:grid-cols-[minmax(0,1fr)_360px]" : "lg:grid-cols-[1.6fr_1fr]"}`,
         children: [
           /* @__PURE__ */ jsxs("div", { className: "relative min-w-0 rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-6", children: [
-            showWrongNotice && /* @__PURE__ */ jsx(
-              "div",
-              {
-                role: "status",
-                "aria-live": "polite",
-                className: "pointer-events-none absolute left-1/2 top-28 z-10 -translate-x-1/2 rounded-xl border-2 border-destructive/50 bg-card px-7 py-3 text-xl font-black text-destructive shadow-lg",
-                children: "오답"
-              }
-            ),
+            /* @__PURE__ */ jsx(FeedbackPopup, { flash: fb.flash }),
             /* @__PURE__ */ jsxs("div", { className: "mb-4 grid min-h-14 grid-cols-1 items-stretch gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]", children: [
               /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2", children: [
                 /* @__PURE__ */ jsxs("span", { className: "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-border bg-background/70 px-2.5 py-0.5 text-xs font-bold text-foreground/85", children: [

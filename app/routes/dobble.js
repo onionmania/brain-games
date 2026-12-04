@@ -1,5 +1,7 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
+import { FeedbackCard } from "../components/FeedbackPopup.js";
 import { Scoreboard, ProgressChip } from "../components/Scoreboard.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
@@ -60,34 +62,6 @@ export const Route = createFileRoute("/dobble")({
 const TA_TIME_OPTIONS = [30, 60, 120, 180, 300];
 const taTimeLabel = (s) => s < 60 ? `${s}초` : `${s / 60}분`;
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-let audioCtx = null;
-function tone(freqs, type, gain) {
-  try {
-    if (typeof window === "undefined") return;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) audioCtx = new Ctx();
-    const ctx = audioCtx;
-    if (ctx.state === "suspended") void ctx.resume();
-    freqs.forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = type;
-      osc.frequency.value = f;
-      const start = ctx.currentTime + i * 0.09;
-      g.gain.setValueAtTime(1e-4, start);
-      g.gain.exponentialRampToValueAtTime(gain, start + 0.02);
-      g.gain.exponentialRampToValueAtTime(1e-4, start + 0.28);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.3);
-    });
-  } catch {
-  }
-}
-const playDing = () => tone([880, 1320], "triangle", 0.18);
-const playBuzz = () => tone([180, 120], "sawtooth", 0.12);
 function hueFor(symbol) {
   let h = 0;
   for (let i = 0; i < symbol.length; i++) h = (h * 31 + symbol.charCodeAt(i)) % 360;
@@ -310,7 +284,7 @@ function DobbleGame() {
   const handleTimeout = useCallback(() => {
     if (timeoutGuard.current || locked) return;
     timeoutGuard.current = true;
-    playBuzz();
+    playWrong();
     appendHistory({ round, player: currentPlayer, type: "timeout", delta: 0 });
     showBig("시간 초과", "턴이 넘어갑니다", "bad");
     setFoundSymbols([]);
@@ -341,7 +315,7 @@ function DobbleGame() {
       setTaLeft((t) => {
         if (t <= 1) {
           clearInterval(id);
-          playBuzz();
+          playWrong();
           setTaStage("done");
           setLocked(true);
           return 0;
@@ -357,7 +331,7 @@ function DobbleGame() {
       if (foundSymbols.includes(icon.symbol)) return;
       const nextFound = [...foundSymbols, icon.symbol];
       setFoundSymbols(nextFound);
-      playDing();
+      playCorrect();
       if (nextFound.length >= targetMatches) {
         setLocked(true);
         if (isTablet) setBoardFlash({ player: byPlayer, kind: "ok" });
@@ -392,7 +366,7 @@ function DobbleGame() {
       }
       return;
     }
-    playBuzz();
+    playWrong();
     if (isTablet) setBoardFlash({ player: byPlayer, kind: "bad" });
     setWrongKey(icon.key);
     setTimeout(() => setWrongKey(null), 550);
@@ -808,7 +782,7 @@ function DobbleGame() {
             ]
           }
         ) }),
-        bigFlash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsx(FlashCard, { flash: bigFlash }) })
+        bigFlash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsx(FeedbackCard, { flash: bigFlash }) })
       ] })
     ] }) });
   }
@@ -872,7 +846,7 @@ function DobbleGame() {
               },
               `${ci}-${pairSeq}`
             )),
-            bigFlash && boardFlash === null && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsx(FlashCard, { flash: bigFlash }) })
+            bigFlash && boardFlash === null && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsx(FeedbackCard, { flash: bigFlash }) })
           ]
         }
       )
@@ -930,7 +904,7 @@ function DobbleGame() {
             " 찾음)"
           ] })
         ] }),
-        bigFlash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsx(FlashCard, { flash: bigFlash }) })
+        bigFlash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsx(FeedbackCard, { flash: bigFlash }) })
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-4", children: [
         passMode === "timed" && !isTablet && /* @__PURE__ */ jsxs(
@@ -1053,27 +1027,6 @@ function DobbleGame() {
       ] })
     ] })
   ] }) });
-}
-function FlashCard({
-  flash
-}) {
-  return /* @__PURE__ */ jsxs(
-    "div",
-    {
-      className: "animate-in fade-in zoom-in-95 rounded-3xl border border-white/50 bg-white/85 px-14 py-10 text-center shadow-[0_20px_60px_-10px_rgba(0,0,0,0.55)]",
-      style: { backdropFilter: "blur(14px) saturate(160%)" },
-      children: [
-        /* @__PURE__ */ jsx("div", { className: "text-5xl font-black tracking-tight text-slate-900 md:text-6xl", children: flash.title }),
-        /* @__PURE__ */ jsx(
-          "div",
-          {
-            className: "mt-4 whitespace-pre-line text-2xl font-extrabold leading-[1.5] md:text-3xl " + (flash.kind === "ok" ? "text-emerald-600" : "text-rose-600"),
-            children: flash.sub
-          }
-        )
-      ]
-    }
-  );
 }
 function ThemeListModal({ id, onClose }) {
   const theme = THEME_MAP[id];

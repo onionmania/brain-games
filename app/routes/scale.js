@@ -1,5 +1,7 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { CountPicker } from "../components/SetupUI.js";
+import { playCorrect, playWrong } from "../lib/sfx.js";
+import { FeedbackPopup, FEEDBACK_MS } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { Counter as Slider, nameGridCls } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
@@ -86,8 +88,10 @@ function ScaleGame() {
     setPhase("playing");
   };
   const showBig = (title, sub, kind) => {
+    if (kind === "ok") playCorrect();
+    else if (kind === "bad") playWrong();
     setFlash({ title, sub, kind });
-    setTimeout(() => setFlash(null), 1500);
+    setTimeout(() => setFlash(null), FEEDBACK_MS);
   };
   const total = counts.reduce((a, b) => a + b, 0);
   const leftW = useMemo(
@@ -364,10 +368,7 @@ function ScaleGame() {
               }
             )
           ] }),
-          flash && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4", children: /* @__PURE__ */ jsxs("div", { className: "animate-in fade-in zoom-in-95 rounded-3xl border border-white/50 bg-white/85 px-16 py-12 text-center shadow-[0_20px_60px_-10px_rgba(0,0,0,0.55)]", style: { backdropFilter: "blur(14px)" }, children: [
-            /* @__PURE__ */ jsx("div", { className: "text-5xl font-black text-slate-900 md:text-6xl", children: flash.title }),
-            /* @__PURE__ */ jsx("div", { className: "mt-3 whitespace-pre-line text-3xl font-extrabold md:text-4xl " + (flash.kind === "ok" ? "text-emerald-600" : "text-rose-600"), children: flash.sub })
-          ] }) })
+          /* @__PURE__ */ jsx(FeedbackPopup, { flash })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-4", children: [
           /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center gap-1 rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/15 to-accent/10 px-5 py-5 shadow-[var(--shadow-card)]", children: [
