@@ -11,6 +11,7 @@ import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { fetchJsonWithRetry } from "../lib/geo-fetch.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { koreaExplorerDemo } from "../components/demos/korea-explorer.js";
 import {
   CITY_CODES,
   DO_CODES,
@@ -380,7 +381,7 @@ function KoreaExplorer() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "대한민국 탐험 — 게임 설정" }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsx(HowToPlay, { children: "대한민국 지도에서 노란색으로 깜빡이는 지역의 이름을 맞혀 보세요! 시·도 단위부터 시·군·구까지 원하는 범위를 골라 즐길 수 있습니다." }),
+        /* @__PURE__ */ jsx(HowToPlay, { demo: koreaExplorerDemo, children: "대한민국 지도에서 노란색으로 깜빡이는 지역의 이름을 맞혀 보세요! 시·도 단위부터 시·군·구까지 원하는 범위를 골라 즐길 수 있습니다." }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),

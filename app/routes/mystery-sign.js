@@ -10,6 +10,7 @@ import { Play, Check, Minus, Plus, Eye, X } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { mysterySignDemo } from "../components/demos/mystery-sign.js";
 import { generateProblem, explainSteps } from "../lib/mystery-sign.js";
 export const Route = createFileRoute("/mystery-sign")({
   head: () => ({
@@ -179,7 +180,7 @@ function MysterySign() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "미스터리 사인 — 게임 설정" }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsx(HowToPlay, { children: "숫자를 직접 입력하여 힌트를 수집하고, 미스터리 기호(?) 뒤에 숨겨진 비밀 규칙을 추리하여 최종 문제를 맞혀 보세요!" }),
+        /* @__PURE__ */ jsx(HowToPlay, { demo: mysterySignDemo, children: "숫자를 직접 입력하여 힌트를 수집하고, 미스터리 기호(?) 뒤에 숨겨진 비밀 규칙을 추리하여 최종 문제를 맞혀 보세요!" }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),

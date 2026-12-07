@@ -8,6 +8,7 @@ import { Eye, Play, SkipForward, Timer, X } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { primeHuntDemo } from "../components/demos/prime-hunt.js";
 import { Counter as Slider, nameGridCls } from "../components/PlayerSetup.js";
 import {
   FILTER_BASES,
@@ -230,7 +231,7 @@ function PrimeHuntGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "소수 찾기 — 게임 설정" }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsx(HowToPlay, { children: "숫자판에서 소수만 찾아 누르세요. 소수를 누르면 초록색으로 +1점, 합성수를 누르면 빨간색으로 −1점이며 완전 소인수분해로 이유를 알려줍니다." }),
+        /* @__PURE__ */ jsx(HowToPlay, { demo: primeHuntDemo, children: "숫자판에서 소수만 찾아 누르세요. 소수를 누르면 초록색으로 +1점, 합성수를 누르면 빨간색으로 −1점이며 완전 소인수분해로 이유를 알려줍니다." }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),

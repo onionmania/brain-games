@@ -9,6 +9,7 @@ import { Button } from "../components/ui/button.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { mixMatchDemo } from "../components/demos/mix-match.js";
 import { Counter as Slider, nameGridCls } from "../components/PlayerSetup.js";
 import {
   DIFFICULTIES,
@@ -185,7 +186,7 @@ function MixMatchGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "믹스 앤 매치 — 게임 설정" }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsx(HowToPlay, { children: "디지털 숫자가 여러 조각으로 나뉘어 차례대로 나타납니다. 조각들을 머릿속에서 합쳐 원래 숫자가 무엇인지 맞혀 보세요." }),
+        /* @__PURE__ */ jsx(HowToPlay, { demo: mixMatchDemo, children: "디지털 숫자가 여러 조각으로 나뉘어 차례대로 나타납니다. 조각들을 머릿속에서 합쳐 원래 숫자가 무엇인지 맞혀 보세요." }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: PLAYER_HINT }),

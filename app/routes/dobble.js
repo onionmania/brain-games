@@ -9,6 +9,7 @@ import { SmartImg } from "../components/SmartImg.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { dobbleDemo } from "../components/demos/dobble.js";
 import { useCallback, useEffect, useRef, useState } from "../../vendor/react.js";
 import {
   Play,
@@ -396,7 +397,7 @@ function DobbleGame() {
       /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
         /* @__PURE__ */ jsx(GameTopBar, { title: "같은 그림 찾기 — 게임 설정" }),
         /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-          /* @__PURE__ */ jsxs(HowToPlay, { children: [
+          /* @__PURE__ */ jsxs(HowToPlay, { demo: dobbleDemo, children: [
             "여러 개의 둥근 카드에는 ",
             /* @__PURE__ */ jsx("b", { children: "반드시 똑같은 그림" }),
             "이 정해진 개수만큼 들어 있습니다. 카드들에서 공통으로 등장하는 그림을 찾아 눌러 보세요. 맞히면 +1점, 틀리면 -1점입니다."

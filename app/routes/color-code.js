@@ -8,6 +8,7 @@ import { Eye, Info, RotateCw, SkipForward } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { colorCodeDemo } from "../components/demos/color-code.js";
 import { Counter } from "../components/PlayerSetup.js";
 import { Button } from "../components/ui/button.js";
 import {
@@ -232,7 +233,7 @@ function ColorCodeGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background text-foreground", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "컬러 코드", setup: true }),
       /* @__PURE__ */ jsxs("div", { className: "mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsx(HowToPlay, { children: "회전된 2×2 색 카드가 색판의 어디에서 왔는지 찾는 관찰력 퍼즐입니다. 카드를 돌려 비교할 수 있으며, 정답을 찾으면 점수를 얻습니다." }),
+        /* @__PURE__ */ jsx(HowToPlay, { demo: colorCodeDemo, children: "회전된 2×2 색 카드가 색판의 어디에서 왔는지 찾는 관찰력 퍼즐입니다. 카드를 돌려 비교할 수 있으며, 정답을 찾으면 점수를 얻습니다." }),
         /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
           /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setPlayerCount }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),

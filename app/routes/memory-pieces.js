@@ -8,6 +8,7 @@ import { Check, ChevronRight, Eye, Heart, Play, Timer, Trophy, X } from "../shim
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { memoryPiecesDemo } from "../components/demos/memory-pieces.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
 import { MemorySceneView, cropAround } from "../components/MemorySceneView.js";
 import { DIFFICULTIES, PLACES, makeQuestions, makeScene, pickQuestions } from "../lib/memory-scene.js";
@@ -189,7 +190,7 @@ function MemoryPiecesGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "기억의 조각", setup: true }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsxs(HowToPlay, { children: [
+        /* @__PURE__ */ jsxs(HowToPlay, { demo: memoryPiecesDemo, children: [
           "사람과 물건이 가득한 그림을 정해진 시간 동안 ",
           /* @__PURE__ */ jsx("b", { children: "외운 뒤" }),
           ", 그림을 보지 않고 퀴즈를 풀어요. 오른손·왼손은 ",

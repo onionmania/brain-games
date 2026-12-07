@@ -20,6 +20,7 @@ import { useTheme } from "../hooks/use-theme.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { tangramDemo } from "../components/demos/tangram.js";
 export const Route = createFileRoute("/tangram")({
   head: () => ({
     meta: [
@@ -169,7 +170,7 @@ function TangramGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "칠교 — 게임 설정" }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsx(HowToPlay, { children: "제시된 실루엣을 7개의 칠교 조각으로 완벽하게 맞춰 보세요! 힌트를 열 때마다 별이 차감되며, 정답을 맞혔을 때 남아 있는 별의 개수만큼 점수가 부여됩니다." }),
+        /* @__PURE__ */ jsx(HowToPlay, { demo: tangramDemo, children: "제시된 실루엣을 7개의 칠교 조각으로 완벽하게 맞춰 보세요! 힌트를 열 때마다 별이 차감되며, 정답을 맞혔을 때 남아 있는 별의 개수만큼 점수가 부여됩니다." }),
         /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3", children: [
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx("label", { className: "text-sm font-semibold", children: "점수판 사용" }),

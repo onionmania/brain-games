@@ -7,6 +7,7 @@ import { Check, ChevronRight, Timer } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { flagGardenDemo } from "../components/demos/flag-garland.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
 import { SmartImg } from "../components/SmartImg.js";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion.js";
@@ -180,7 +181,7 @@ ${sign}점`, "bad");
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "만국기", setup: true }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsxs(HowToPlay, { children: [
+        /* @__PURE__ */ jsxs(HowToPlay, { demo: flagGardenDemo, children: [
           "화면에 ",
           /* @__PURE__ */ jsx("b", { children: "국기가 차례로" }),
           " 나타나요. 같은 순서로 여러 번 보여 준 뒤, 잠시 기다렸다가 ",

@@ -9,6 +9,7 @@ import { Play, Eye, SkipForward, HelpCircle, X } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { mazeCodeDemo } from "../components/demos/maze-code.js";
 import { Counter as Slider, nameGridCls } from "../components/PlayerSetup.js";
 import { MazeView3D } from "../components/MazeView3D.js";
 import {
@@ -148,7 +149,7 @@ function MazeCodeGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "미로 코드 — 게임 설정" }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsx(HowToPlay, { children: "오른쪽 3D 화면은 미로 안 어느 한 지점에서 한 방향을 바라본 모습입니다. 왼쪽 2D 지도에서 그 위치의 칸을 클릭한 뒤, 바라보는 방향 화살표를 눌러 좌표와 방향을 함께 맞혀 보세요." }),
+        /* @__PURE__ */ jsx(HowToPlay, { demo: mazeCodeDemo, children: "오른쪽 3D 화면은 미로 안 어느 한 지점에서 한 방향을 바라본 모습입니다. 왼쪽 2D 지도에서 그 위치의 칸을 클릭한 뒤, 바라보는 방향 화살표를 눌러 좌표와 방향을 함께 맞혀 보세요." }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),

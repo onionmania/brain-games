@@ -8,6 +8,7 @@ import { createFileRoute } from "../shims/router.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { gyulHapDemo } from "../components/demos/gyul-hap.js";
 import { useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
 import {
   Play,
@@ -221,7 +222,7 @@ function GyulHapGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(TopBar, { title: "결! 합! — 게임 설정" }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsx(HowToPlay, { children: "바닥에 제시된 카드들의 3가지 속성(도형 모양, 도형 색상, 배경색)이 각각 '모두 같거나' 또는 '모두 다른' 3장의 카드 조합을 찾아 '합!'을 외쳐 보세요. 판 위에 더 이상 '합'이 없다고 판단될 때 '결!'을 선언하면 판이 종료됩니다." }),
+        /* @__PURE__ */ jsx(HowToPlay, { demo: gyulHapDemo, children: "바닥에 제시된 카드들의 3가지 속성(도형 모양, 도형 색상, 배경색)이 각각 '모두 같거나' 또는 '모두 다른' 3장의 카드 조합을 찾아 '합!'을 외쳐 보세요. 판 위에 더 이상 '합'이 없다고 판단될 때 '결!'을 선언하면 판이 종료됩니다." }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(
             Counter,

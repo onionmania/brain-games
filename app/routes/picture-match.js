@@ -8,6 +8,7 @@ import { X, HelpCircle, Minus, Plus, RotateCcw } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { pictureMatchDemo } from "../components/demos/picture-match.js";
 import { Button } from "../components/ui/button.js";
 import { SmartImg } from "../components/SmartImg.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
@@ -275,7 +276,7 @@ function MemoryPairs() {
     const opt = (active) => `h-auto ${optionClass(active)}`;
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background text-foreground", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "짝 맞추기", setup: true }),
-      /* @__PURE__ */ jsx("div", { className: "mb-4 mt-8", children: /* @__PURE__ */ jsx(HowToPlay, { children: "뒤집힌 카드의 짝을 기억하고 맞추는 클래식 두뇌 게임입니다." }) }),
+      /* @__PURE__ */ jsx("div", { className: "mb-4 mt-8", children: /* @__PURE__ */ jsx(HowToPlay, { demo: pictureMatchDemo, children: "뒤집힌 카드의 짝을 기억하고 맞추는 클래식 두뇌 게임입니다." }) }),
       /* @__PURE__ */ jsxs("section", { className: "mb-4 rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
         /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: players, min: 1, max: 8, onChange: setPlayers }),
         /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),

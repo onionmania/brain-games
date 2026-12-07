@@ -11,6 +11,7 @@ import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { fetchJsonWithRetry } from "../lib/geo-fetch.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { globeExplorerDemo } from "../components/demos/globe-explorer.js";
 import { SmartImg } from "../components/SmartImg.js";
 import {
   GEO_JSON_URLS,
@@ -311,7 +312,7 @@ function GlobeExplorer() {
       /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
         /* @__PURE__ */ jsx(GameTopBar, { title: "지구본 탐험 — 게임 설정" }),
         /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-          /* @__PURE__ */ jsx(HowToPlay, { children: "지구본을 이리저리 돌리며 불이 들어온 나라의 이름을 맞혀보세요!" }),
+          /* @__PURE__ */ jsx(HowToPlay, { demo: globeExplorerDemo, children: "지구본을 이리저리 돌리며 불이 들어온 나라의 이름을 맞혀보세요!" }),
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
             /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),

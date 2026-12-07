@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "../../vendor/react.js"
 import { ChevronDown, ChevronUp, BookOpen, Table, X, ArrowRight, Flag, Minus, Plus } from "../shims/lucide.js";
 import { Button } from "../components/ui/button.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { numberNamesDemo } from "../components/demos/number-names.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
@@ -124,7 +125,7 @@ function NumberNamesPage() {
   return /* @__PURE__ */ jsx("div", { className: "number-names-game", children: phase === "setup" ? /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
     /* @__PURE__ */ jsx(GameTopBar, { title: "영어 숫자 탐험 — 게임 설정" }),
     /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-      /* @__PURE__ */ jsx(HowToPlay, { children: "10의 거듭제곱을 영어로 읽는 규칙을 탐험하고, 큰 수의 이름을 맞히는 퀴즈에 도전하세요." }),
+      /* @__PURE__ */ jsx(HowToPlay, { demo: numberNamesDemo, children: "10의 거듭제곱을 영어로 읽는 규칙을 탐험하고, 큰 수의 이름을 맞히는 퀴즈에 도전하세요." }),
       /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsx("h2", { className: "mb-2 text-sm font-semibold", children: "게임 모드" }),
         /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2", role: "group", "aria-label": "게임 모드", children: [

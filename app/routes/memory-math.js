@@ -8,6 +8,7 @@ import { createFileRoute } from "../shims/router.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { memoryMathDemo } from "../components/demos/memory-math.js";
 import { useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
 import {
   Play,
@@ -335,7 +336,7 @@ function MemoryMathGame() {
       /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
         /* @__PURE__ */ jsx(TopBar, { title: "기억 연산 — 게임 설정" }),
         /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-          /* @__PURE__ */ jsx(HowToPlay, { children: "카드 뒤에 숨겨진 숫자와 연산 기호를 잘 기억해 두세요! 제시된 목표 숫자를 만들기 위해 필요한 카드를 찾아 뒤집는 기억력 연산 게임입니다." }),
+          /* @__PURE__ */ jsx(HowToPlay, { demo: memoryMathDemo, children: "카드 뒤에 숨겨진 숫자와 연산 기호를 잘 기억해 두세요! 제시된 목표 숫자를 만들기 위해 필요한 카드를 찾아 뒤집는 기억력 연산 게임입니다." }),
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
             /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),

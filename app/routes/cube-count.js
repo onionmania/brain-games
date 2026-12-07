@@ -8,6 +8,7 @@ import { Check, Delete, Eye, Minus, Plus, SkipForward, Timer } from "../shims/lu
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { cubeCountDemo } from "../components/demos/cube-count.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
 import { CubeView, LAYER_COLORS } from "../components/CubeView.js";
 import { useTheme } from "../hooks/use-theme.js";
@@ -181,7 +182,7 @@ function CubeCountGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "큐브 세기", setup: true }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsxs(HowToPlay, { children: [
+        /* @__PURE__ */ jsxs(HowToPlay, { demo: cubeCountDemo, children: [
           "턴테이블 위에서 빙글빙글 돌아가는 쌓기나무를 보고, 큐브가 ",
           /* @__PURE__ */ jsx("b", { children: "모두 몇 개" }),
           "인지 맞혀 보세요. 공중에 뜬 큐브는 없어요. 위에 큐브가 있으면 그 아래도 모두 채워져 있어요. 맞히면 +1점, 틀리면 −1점입니다."

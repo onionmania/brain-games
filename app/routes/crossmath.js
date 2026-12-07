@@ -23,6 +23,7 @@ import { createFileRoute } from "../shims/router.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { crossmathDemo } from "../components/demos/crossmath.js";
 import { useCallback, useEffect, useRef, useState } from "../../vendor/react.js";
 import {
   Timer,
@@ -517,7 +518,7 @@ function CrossmathGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "크로스매스 — 게임 설정" }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsxs(HowToPlay, { children: [
+        /* @__PURE__ */ jsxs(HowToPlay, { demo: crossmathDemo, children: [
           "가로줄과 세로줄의 ",
           /* @__PURE__ */ jsx("b", { children: "모든 식이 성립" }),
           "하도록 빈칸에 숫자를 채워 넣는 퍼즐입니다. 빈칸을 누른 뒤 아래 숫자 타일을 고르면 놓이고, 놓인 숫자를 다시 누르면 되돌아옵니다. 곱셈·나눗셈을 덧셈·뺄셈보다 먼저 계산합니다. 맞히면 +1점, 틀리면 -1점과 함께 차례가 넘어갑니다."

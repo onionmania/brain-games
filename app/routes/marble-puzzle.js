@@ -8,6 +8,7 @@ import { CheckCircle2, ChevronRight, FlipHorizontal, Lightbulb, Minus, Plus, Rot
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
+import { marblePuzzleDemo } from "../components/demos/marble-puzzle.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
 import {
   BOARD_H,
@@ -294,7 +295,7 @@ function MarblePuzzleGame() {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
       /* @__PURE__ */ jsx(GameTopBar, { title: "구슬 퍼즐", setup: true }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
-        /* @__PURE__ */ jsxs(HowToPlay, { children: [
+        /* @__PURE__ */ jsxs(HowToPlay, { demo: marblePuzzleDemo, children: [
           "가로 11칸, 세로 5칸 판에 구슬 조각 몇 개가 ",
           /* @__PURE__ */ jsx("b", { children: "미리 놓여" }),
           " 있어요. 남은 조각으로 빈칸을 ",
