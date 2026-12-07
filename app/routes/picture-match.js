@@ -1,7 +1,7 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
-import { StartButton, Toggle, optionClass, sectionLabelClass, CountPicker } from "../components/SetupUI.js";
+import { StartButton, ToggleRow, optionClass, sectionLabelClass, CountPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useEffect, useRef, useState } from "../../vendor/react.js";
 import { X, HelpCircle, Minus, Plus, RotateCcw } from "../shims/lucide.js";
@@ -278,22 +278,15 @@ function MemoryPairs() {
       /* @__PURE__ */ jsx(GameTopBar, { title: "짝 맞추기", setup: true }),
       /* @__PURE__ */ jsx("div", { className: "mb-4 mt-8", children: /* @__PURE__ */ jsx(HowToPlay, { demo: pictureMatchDemo, children: "뒤집힌 카드의 짝을 기억하고 맞추는 클래식 두뇌 게임입니다." }) }),
       /* @__PURE__ */ jsxs("section", { className: "mb-4 rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
-        /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: players, min: 1, max: 8, onChange: setPlayers }),
+        /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: players, min: 1, max: 8, onChange: setPlayers }),
         /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
         /* @__PURE__ */ jsx(PlayerNameInputs, { count: players, names: playerNames, onChange: setPlayerNames })
       ] }),
       /* @__PURE__ */ jsxs("section", { className: "mb-4 rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
-        /* @__PURE__ */ jsx("h2", { className: sectionLabelClass, children: "매칭 방식" }),
+        /* @__PURE__ */ jsx("h2", { className: sectionLabelClass, children: "게임 모드" }),
         /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-3", children: [
           /* @__PURE__ */ jsx(Button, { type: "button", variant: null, "aria-pressed": matchingMode === "identical", className: `${opt(matchingMode === "identical")}`, onClick: () => setMatchingMode("identical"), children: "그림+그림" }),
           /* @__PURE__ */ jsx(Button, { type: "button", variant: null, "aria-pressed": matchingMode === "pair-link", className: `${opt(matchingMode === "pair-link")}`, onClick: () => setMatchingMode("pair-link"), children: "그림+이름" })
-        ] }),
-        matchingMode === "identical" && /* @__PURE__ */ jsxs("div", { className: "mt-3 grid grid-cols-2 gap-3", children: [
-          /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 rounded-xl border border-border bg-background/40 p-3 text-sm font-semibold", children: [
-            "카드 이름 함께 표시",
-            /* @__PURE__ */ jsx(Toggle, { label: "카드 이름 함께 표시", checked: showNames, onChange: setShowNames })
-          ] }) }),
-          /* @__PURE__ */ jsx("div", {})
         ] }),
         matchingMode === "pair-link" && /* @__PURE__ */ jsxs("div", { className: "mt-3 grid grid-cols-2 gap-3", children: [
           /* @__PURE__ */ jsx("div", {}),
@@ -308,7 +301,7 @@ function MemoryPairs() {
       ] }),
       /* @__PURE__ */ jsx("section", { className: "mb-4 rounded-2xl border border-border bg-card p-4 shadow-sm", children: /* @__PURE__ */ jsx(CountPicker, { value: numRounds, onChange: setNumRounds, infinite: 0 }) }),
       /* @__PURE__ */ jsxs("section", { className: "mb-4 rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
-        /* @__PURE__ */ jsx("h2", { className: sectionLabelClass, children: "게임판 크기" }),
+        /* @__PURE__ */ jsx("h2", { className: sectionLabelClass, children: "난이도" }),
         /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 md:grid-cols-4", children: LEVELS.map((l) => /* @__PURE__ */ jsx(Button, { type: "button", variant: null, "aria-pressed": levelId === l.id, className: opt(levelId === l.id), onClick: () => setLevelId(l.id), children: /* @__PURE__ */ jsxs("span", { className: "block", children: [
           /* @__PURE__ */ jsx("span", { className: "block", children: l.label }),
           /* @__PURE__ */ jsxs("span", { className: "mt-0.5 block text-[11px] font-medium text-muted-foreground", children: [
@@ -330,20 +323,24 @@ function MemoryPairs() {
             setInfoTheme(t.key);
           }, className: "absolute right-2 top-2 h-7 w-7 cursor-pointer rounded-full p-1 text-muted-foreground transition-all hover:-translate-y-1 hover:shadow-md motion-reduce:hover:translate-y-0", children: /* @__PURE__ */ jsx(HelpCircle, { className: "h-5 w-5" }) })
         ] }, t.key)) }),
-        theme === "flags" && /* @__PURE__ */ jsxs("div", { className: "mt-4 rounded-xl border border-border bg-background/40 p-3 sm:p-4", children: [
-          /* @__PURE__ */ jsx("h3", { className: "mb-3 text-sm font-bold text-muted-foreground", children: "대상 대륙" }),
-          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-3 gap-2", children: CONTINENTS.map((region) => /* @__PURE__ */ jsxs("div", { className: `flex min-w-0 items-center justify-center rounded-full border px-2 transition-all hover:-translate-y-1 hover:shadow-md motion-reduce:hover:translate-y-0 ${continent === region.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground"}`, children: [
-            /* @__PURE__ */ jsxs(Button, { type: "button", variant: null, "aria-pressed": continent === region.key, onClick: () => setContinent(region.key), className: "h-full min-h-11 min-w-0 cursor-pointer gap-1 rounded-full px-0 py-2 text-xs font-bold whitespace-normal sm:text-sm", children: [
-              /* @__PURE__ */ jsx("span", { className: "min-w-0 break-keep", children: region.label }),
-              /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs font-semibold", children: flagsFor(region.key).length })
+        theme === "flags" && /* @__PURE__ */ jsxs("div", { className: "mt-4", children: [
+          /* @__PURE__ */ jsx("h3", { className: sectionLabelClass, children: "대상 대륙" }),
+          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-3", children: CONTINENTS.map((region) => /* @__PURE__ */ jsxs("div", { className: "relative", children: [
+            /* @__PURE__ */ jsxs("button", { type: "button", "aria-pressed": continent === region.key, onClick: () => setContinent(region.key), className: optionClass(continent === region.key) + " w-full break-keep", children: [
+              /* @__PURE__ */ jsx("div", { children: region.label }),
+              /* @__PURE__ */ jsxs("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: [
+                flagsFor(region.key).length,
+                "개국"
+              ] })
             ] }),
-            /* @__PURE__ */ jsx(Button, { type: "button", variant: null, "aria-label": `${region.label} 국기 목록 보기`, title: `${region.label} 국기 목록 보기`, onClick: () => {
+            /* @__PURE__ */ jsx("button", { type: "button", "aria-label": `${region.label} 국기 목록 보기`, onClick: () => {
               setInfoContinent(region.key);
               setInfoTheme("flags");
-            }, className: `h-7 w-7 shrink-0 cursor-pointer rounded-full p-1 ${continent === region.key ? "text-primary-foreground" : "text-muted-foreground"}`, children: /* @__PURE__ */ jsx(HelpCircle, { className: "h-5 w-5" }) })
+            }, className: "absolute right-1.5 top-1.5 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:text-primary", children: /* @__PURE__ */ jsx(HelpCircle, { className: "h-4 w-4" }) })
           ] }, region.key)) })
         ] })
       ] }),
+      matchingMode === "identical" && /* @__PURE__ */ jsx("section", { className: "mb-4 rounded-2xl border border-border bg-card p-4 shadow-sm", children: /* @__PURE__ */ jsx("div", { className: "grid gap-3 sm:grid-cols-2", children: /* @__PURE__ */ jsx(ToggleRow, { label: "카드 이름 함께 표시", desc: "그림 아래에 이름을 같이 보여 줍니다.", checked: showNames, onChange: setShowNames }) }) }),
       infoTheme && /* @__PURE__ */ jsx("div", { className: "fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-4 backdrop-blur-sm", onClick: () => setInfoTheme(null), children: /* @__PURE__ */ jsxs("div", { className: "animate-scale-in max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-border bg-card p-6 shadow-2xl", onClick: (e) => e.stopPropagation(), children: [
         /* @__PURE__ */ jsxs("div", { className: "mb-4 flex items-center justify-between", children: [
           /* @__PURE__ */ jsxs("h3", { className: "text-2xl font-extrabold", children: [

@@ -202,7 +202,7 @@ function MemoryPiecesGame() {
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: PLAYER_HINT }),
           /* @__PURE__ */ jsx(PlayerNameInputs, { count: numPlayers, names: playerNames, onChange: setPlayerNames })
         ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "참가자 수" }),
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "참가자(모둠) 수" }),
           /* @__PURE__ */ jsx("p", { className: "rounded-xl border border-border bg-background/40 px-3 py-3 text-sm text-muted-foreground", children: "혼자 풀기 모드는 1명이 직접 보기를 눌러 풀어요." })
         ] }) }),
         /* @__PURE__ */ jsxs("div", { children: [
@@ -261,16 +261,14 @@ function MemoryPiecesGame() {
           ),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "직접 입력은 초 단위예요 (10~600초)." })
         ] }),
-        /* @__PURE__ */ jsxs("div", { className: "grid gap-4 md:grid-cols-2", children: [
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "작전 회의 시간" }),
-            /* @__PURE__ */ jsx("div", { className: "grid grid-cols-4 gap-2", children: MEETING_TIMES.map((t) => /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setMeetingTime(t), className: optionClass(meetingTime === t), children: timeLabel(t) }, t)) }),
-            /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "그림이 사라진 뒤 모둠끼리 기억을 맞춰 보는 시간이에요." })
-          ] }),
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "문제당 시간" }),
-            /* @__PURE__ */ jsx("div", { className: "grid grid-cols-4 gap-2", children: Q_TIMES.map((t) => /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setQTime(t), className: optionClass(qTime === t), children: timeLabel(t) }, t)) })
-          ] })
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "작전 회의 시간" }),
+          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-4 gap-2", children: MEETING_TIMES.map((t) => /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setMeetingTime(t), className: optionClass(meetingTime === t), children: timeLabel(t) }, t)) }),
+          /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "그림이 사라진 뒤 모둠끼리 기억을 맞춰 보는 시간이에요." })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "문제당 시간" }),
+          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-4 gap-2", children: Q_TIMES.map((t) => /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setQTime(t), className: optionClass(qTime === t), children: timeLabel(t) }, t)) })
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "보기 개수" }),

@@ -1,5 +1,5 @@
 import { jsx, jsxs } from "../../vendor/react.js";
-import { CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
+import { CountPicker, TimeLimitPicker, StartButton } from "../components/SetupUI.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
 import { FeedbackPopup, FEEDBACK_MS } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
@@ -11,7 +11,6 @@ import { HowToPlay } from "../components/HowToPlay.js";
 import { gyulHapDemo } from "../components/demos/gyul-hap.js";
 import { useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
 import {
-  Play,
   ChevronRight,
   Timer,
   SkipForward
@@ -227,7 +226,7 @@ function GyulHapGame() {
           /* @__PURE__ */ jsx(
             Counter,
             {
-              label: "참가자 수",
+              label: "참가자(모둠) 수",
               value: numPlayers,
               min: 1,
               max: 8,
@@ -309,17 +308,7 @@ function GyulHapGame() {
           ] }),
           passMode === "timed" && /* @__PURE__ */ jsx(TimeLimitPicker, { value: timeLimit, onChange: setTimeLimit })
         ] }),
-        /* @__PURE__ */ jsxs(
-          "button",
-          {
-            onClick: startGame,
-            className: "mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:opacity-95 hover:shadow-lg glow-ring",
-            children: [
-              /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-              " 게임 시작"
-            ]
-          }
-        )
+        /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
       ] })
     ] }) });
   }
@@ -565,7 +554,7 @@ function ThemeButton({
     "button",
     {
       onClick,
-      className: "flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 px-4 py-4 transition-all hover:-translate-y-0.5 hover:shadow-md " + (active ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+      className: "flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 px-4 py-4 transition-all hover:-translate-y-0.5 hover:shadow-md " + (active ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
       children: [
         /* @__PURE__ */ jsx("span", { className: "text-sm font-bold", children: title }),
         /* @__PURE__ */ jsx("span", { children: sample })

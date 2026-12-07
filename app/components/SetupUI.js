@@ -1,7 +1,7 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { useEffect, useState } from "../../vendor/react.js";
-import { Play } from "../shims/lucide.js";
-export const optionClass = (active) => "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md " + (active ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40");
+import { HelpCircle, Play } from "../shims/lucide.js";
+export const optionClass = (active) => "cursor-pointer break-keep rounded-xl border-2 px-2 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md sm:px-3 " + (active ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40");
 export const sectionLabelClass = "mb-2 block text-sm font-semibold";
 export const PLAYER_HINT = "참가자는 최대 8명까지 참여 가능합니다.";
 export function Toggle({ checked, onChange, label, disabled }) {
@@ -19,13 +19,23 @@ export function Toggle({ checked, onChange, label, disabled }) {
     }
   );
 }
-export function ToggleRow({ label, desc, checked, onChange }) {
-  return /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-3", children: [
+export function ToggleRow({
+  label,
+  desc,
+  checked,
+  onChange,
+  disabled,
+  onHelp
+}) {
+  return /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-3 " + (disabled ? "opacity-50" : ""), children: [
     /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
-      /* @__PURE__ */ jsx("div", { className: "text-sm font-semibold", children: label }),
-      /* @__PURE__ */ jsx("p", { className: "mt-0.5 text-xs text-muted-foreground", children: desc })
+      /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5 text-sm font-semibold", children: [
+        label,
+        onHelp && /* @__PURE__ */ jsx("button", { type: "button", onClick: onHelp, "aria-label": `${label} 설명`, className: "inline-flex cursor-pointer text-muted-foreground hover:text-primary", children: /* @__PURE__ */ jsx(HelpCircle, { className: "h-4 w-4" }) })
+      ] }),
+      desc && /* @__PURE__ */ jsx("p", { className: "mt-0.5 text-xs text-muted-foreground", children: desc })
     ] }),
-    /* @__PURE__ */ jsx(Toggle, { label, checked, onChange })
+    /* @__PURE__ */ jsx(Toggle, { label, checked, onChange, disabled })
   ] });
 }
 export function StartButton({ onClick, disabled, children = "게임 시작" }) {

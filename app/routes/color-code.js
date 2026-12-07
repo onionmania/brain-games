@@ -1,10 +1,10 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { playCorrect as playSuccess, playWrong as playError } from "../lib/sfx.js";
-import { StartButton, Toggle, sectionLabelClass, CountPicker } from "../components/SetupUI.js";
+import { StartButton, ToggleRow, sectionLabelClass, CountPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { Fragment as Fragment2, useCallback, useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
-import { Eye, Info, RotateCw, SkipForward } from "../shims/lucide.js";
+import { Eye, RotateCw, SkipForward } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
@@ -41,23 +41,6 @@ const FLIGHT_MS = 800;
 const BLINK_MS = 1200;
 function medal(rank) {
   return rank === 0 ? "🥇" : rank === 1 ? "🥈" : rank === 2 ? "🥉" : `${rank + 1}등`;
-}
-function ToggleRow({
-  title,
-  tooltip,
-  checked,
-  onChange
-}) {
-  return /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
-    /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
-      /* @__PURE__ */ jsx("p", { className: "text-sm font-semibold", children: title }),
-      /* @__PURE__ */ jsxs("p", { className: "mt-1 flex items-start gap-1.5 text-xs text-muted-foreground", children: [
-        /* @__PURE__ */ jsx(Info, { className: "mt-0.5 h-3.5 w-3.5 shrink-0" }),
-        /* @__PURE__ */ jsx("span", { children: tooltip })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsx(Toggle, { label: title, checked, onChange })
-  ] });
 }
 function ColorCodeGame() {
   const [phase, setPhase] = useState("setup");
@@ -235,7 +218,7 @@ function ColorCodeGame() {
       /* @__PURE__ */ jsxs("div", { className: "mt-8 space-y-4", children: [
         /* @__PURE__ */ jsx(HowToPlay, { demo: colorCodeDemo, children: "회전된 2×2 색 카드가 색판의 어디에서 왔는지 찾는 관찰력 퍼즐입니다. 카드를 돌려 비교할 수 있으며, 정답을 찾으면 점수를 얻습니다." }),
         /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
-          /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setPlayerCount }),
+          /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setPlayerCount }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
           /* @__PURE__ */ jsx("div", { className: "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3", children: Array.from({ length: numPlayers }, (_, i) => /* @__PURE__ */ jsx(
             "input",
@@ -284,7 +267,7 @@ function ColorCodeGame() {
             m
           )) })
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: /* @__PURE__ */ jsx(CountPicker, { label: "라운드 수", unit: "라운드", value: totalRounds, onChange: setTotalRounds, infinite: 0 }) }),
+        /* @__PURE__ */ jsx("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: /* @__PURE__ */ jsx(CountPicker, { label: "문제 수", unit: "문제", value: totalRounds, onChange: setTotalRounds, infinite: 0 }) }),
         /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
           /* @__PURE__ */ jsx("p", { className: sectionLabelClass, children: "난이도" }),
           /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-4", children: DIFFICULTIES.map((d) => /* @__PURE__ */ jsxs(
@@ -309,12 +292,12 @@ function ColorCodeGame() {
             d.key
           )) })
         ] }),
-        /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
+        /* @__PURE__ */ jsxs("div", { className: "grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:grid-cols-2", children: [
           /* @__PURE__ */ jsx(
             ToggleRow,
             {
-              title: "좌표 표시",
-              tooltip: "색판 둘레에 행(A, B, C…)과 열(1, 2, 3…) 좌표를 표시합니다.",
+              label: "좌표 표시",
+              desc: "색판 둘레에 행(A, B, C…)과 열(1, 2, 3…) 좌표를 표시합니다.",
               checked: showCoords,
               onChange: setShowCoords
             }
@@ -322,8 +305,8 @@ function ColorCodeGame() {
           /* @__PURE__ */ jsx(
             ToggleRow,
             {
-              title: "카드 회전",
-              tooltip: "목표 카드를 무작위로 회전해서 보여줍니다. 끄면 항상 원래 방향으로 나옵니다.",
+              label: "카드 회전",
+              desc: "목표 카드를 무작위로 돌려서 보여 줍니다. 끄면 항상 원래 방향으로 나와요.",
               checked: rotateOn,
               onChange: setRotateOn
             }
@@ -441,7 +424,7 @@ function ColorCodeGame() {
           /* @__PURE__ */ jsx("p", { className: "mt-1 text-3xl font-black tabular-nums text-primary", children: timeText })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
-          /* @__PURE__ */ jsx(Scoreboard, { scores, displayName: (i) => playerNames[i] ?? `참가자 ${i + 1}`, current: turn, progress: progressLabel(round, totalRounds, "라운드") }),
+          /* @__PURE__ */ jsx(Scoreboard, { scores, displayName: (i) => playerNames[i] ?? `참가자 ${i + 1}`, current: turn, progress: progressLabel(round, totalRounds, "문제") }),
           /* @__PURE__ */ jsxs("p", { className: "mt-3 text-center text-xs font-bold text-muted-foreground", children: [
             "현재 차례: ",
             /* @__PURE__ */ jsx("span", { className: "text-primary", children: playerNames[turn] })

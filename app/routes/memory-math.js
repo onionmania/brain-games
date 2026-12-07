@@ -1,5 +1,5 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
-import { CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
+import { CountPicker, StartButton, TimeLimitPicker, ToggleRow } from "../components/SetupUI.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
 import { FeedbackPopup, FEEDBACK_MS } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
@@ -11,12 +11,10 @@ import { HowToPlay } from "../components/HowToPlay.js";
 import { memoryMathDemo } from "../components/demos/memory-math.js";
 import { useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
 import {
-  Play,
   Timer,
   SkipForward,
   Eye,
   Flame,
-  HelpCircle,
   X,
   ListChecks
 } from "../shims/lucide.js";
@@ -338,7 +336,7 @@ function MemoryMathGame() {
         /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
           /* @__PURE__ */ jsx(HowToPlay, { demo: memoryMathDemo, children: "카드 뒤에 숨겨진 숫자와 연산 기호를 잘 기억해 두세요! 제시된 목표 숫자를 만들기 위해 필요한 카드를 찾아 뒤집는 기억력 연산 게임입니다." }),
           /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+            /* @__PURE__ */ jsx(Slider, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
             /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
             /* @__PURE__ */ jsx("div", { className: nameGridCls(numPlayers), children: Array.from({ length: numPlayers }).map((_, i) => /* @__PURE__ */ jsx(
               "input",
@@ -364,59 +362,27 @@ function MemoryMathGame() {
             /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "제시될 목표 숫자의 개수입니다. 카드판은 게임 도중 초기화되지 않습니다." })
           ] }),
           /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "보드 크기" }),
+            /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "난이도" }),
             /* @__PURE__ */ jsx("div", { className: "grid grid-cols-4 gap-2", children: [3, 4, 5, 6].map((s) => {
-              const label = s === 3 ? "입문·3x3" : s === 4 ? "쉬움·4x4" : s === 5 ? "보통·5x5" : "어려움·6x6";
-              return /* @__PURE__ */ jsx(
+              const label = s === 3 ? "입문" : s === 4 ? "쉬움" : s === 5 ? "보통" : "어려움";
+              return /* @__PURE__ */ jsxs(
                 "button",
                 {
                   onClick: () => setBoardSize(s),
                   className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md " + (boardSize === s ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
-                  children: label
+                  children: [
+                    /* @__PURE__ */ jsx("div", { children: label }),
+                    /* @__PURE__ */ jsxs("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: [
+                      s,
+                      "×",
+                      s,
+                      " 판"
+                    ] })
+                  ]
                 },
                 s
               );
             }) })
-          ] }),
-          /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-3", children: [
-            /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-3 " + (boardSize === 3 ? "opacity-50" : ""), children: [
-              /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-1.5", children: [
-                /* @__PURE__ */ jsx("label", { className: "text-sm font-semibold", children: "특수 기호 사용" }),
-                /* @__PURE__ */ jsx(
-                  "button",
-                  {
-                    type: "button",
-                    onClick: () => setShowSpecialHelp(true),
-                    className: "cursor-pointer text-muted-foreground hover:text-primary",
-                    "aria-label": "특수 기호 설명",
-                    disabled: boardSize === 3,
-                    children: /* @__PURE__ */ jsx(HelpCircle, { className: "h-4 w-4" })
-                  }
-                )
-              ] }),
-              /* @__PURE__ */ jsx(
-                "button",
-                {
-                  onClick: () => boardSize !== 3 && setSpecialOps((v) => !v),
-                  disabled: boardSize === 3,
-                  className: "relative flex h-7 w-14 shrink-0 cursor-pointer items-center rounded-full border px-0.5 transition-all disabled:cursor-not-allowed " + (specialOps ? "justify-end border-primary bg-primary/30" : "justify-start border-border bg-secondary"),
-                  "aria-pressed": specialOps,
-                  children: /* @__PURE__ */ jsx("span", { className: "block h-6 w-6 rounded-full shadow transition-all " + (specialOps ? "bg-primary" : "bg-muted-foreground/60") })
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-3", children: [
-              /* @__PURE__ */ jsx("div", { className: "min-w-0", children: /* @__PURE__ */ jsx("label", { className: "text-sm font-semibold", children: "카드 뒷면 기호 무작위 배치" }) }),
-              /* @__PURE__ */ jsx(
-                "button",
-                {
-                  onClick: () => setShuffleLetters((v) => !v),
-                  className: "relative flex h-7 w-14 shrink-0 cursor-pointer items-center rounded-full border px-0.5 transition-all " + (shuffleLetters ? "justify-end border-primary bg-primary/30" : "justify-start border-border bg-secondary"),
-                  "aria-pressed": shuffleLetters,
-                  children: /* @__PURE__ */ jsx("span", { className: "block h-6 w-6 rounded-full shadow transition-all " + (shuffleLetters ? "bg-primary" : "bg-muted-foreground/60") })
-                }
-              )
-            ] })
           ] }),
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "5장 콤보 정답 점수" }),
@@ -432,6 +398,20 @@ function MemoryMathGame() {
               },
               v
             )) })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
+            /* @__PURE__ */ jsx(
+              ToggleRow,
+              {
+                label: "특수 기호 사용",
+                desc: boardSize === 3 ? "3×3 판에서는 쓸 수 없어요." : "√(제곱근)와 !(팩토리얼) 카드가 섞여 나와요.",
+                checked: specialOps && boardSize !== 3,
+                onChange: setSpecialOps,
+                disabled: boardSize === 3,
+                onHelp: () => setShowSpecialHelp(true)
+              }
+            ),
+            /* @__PURE__ */ jsx(ToggleRow, { label: "카드 뒷면 기호 무작위 배치", desc: "카드 뒷면의 A, B, C… 순서를 섞어서 놓아요.", checked: shuffleLetters, onChange: setShuffleLetters })
           ] }),
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "차례 넘기기 방식" }),
@@ -455,17 +435,7 @@ function MemoryMathGame() {
             ] }),
             passMode === "timed" && /* @__PURE__ */ jsx(TimeLimitPicker, { value: timeLimit, onChange: setTimeLimit })
           ] }),
-          /* @__PURE__ */ jsxs(
-            "button",
-            {
-              onClick: startGame,
-              className: "mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:opacity-95 hover:shadow-lg glow-ring",
-              children: [
-                /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-                " 게임 시작"
-              ]
-            }
-          )
+          /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
         ] })
       ] }),
       showSpecialHelp && /* @__PURE__ */ jsx("div", { className: "fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4", onClick: () => setShowSpecialHelp(false), children: /* @__PURE__ */ jsxs("div", { className: "w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl", onClick: (e) => e.stopPropagation(), children: [

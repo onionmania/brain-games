@@ -1,5 +1,5 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
-import { CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
+import { CountPicker, TimeLimitPicker, optionClass, StartButton } from "../components/SetupUI.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
 import { FeedbackCard } from "../components/FeedbackPopup.js";
 import { Scoreboard, ProgressChip } from "../components/Scoreboard.js";
@@ -402,58 +402,11 @@ function DobbleGame() {
             /* @__PURE__ */ jsx("b", { children: "반드시 똑같은 그림" }),
             "이 정해진 개수만큼 들어 있습니다. 카드들에서 공통으로 등장하는 그림을 찾아 눌러 보세요. 맞히면 +1점, 틀리면 -1점입니다."
           ] }),
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "진행 방식" }),
-            /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-1 gap-2 sm:grid-cols-3", children: [
-              /* @__PURE__ */ jsxs(
-                "button",
-                {
-                  onClick: () => setPlayMode("monitor"),
-                  className: "cursor-pointer rounded-2xl border-2 px-3 py-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md " + (playMode === "monitor" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
-                  children: [
-                    /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-2", children: [
-                      /* @__PURE__ */ jsx(Monitor, { className: "h-5 w-5" }),
-                      /* @__PURE__ */ jsx("span", { className: "text-sm font-extrabold", children: "모니터 진행" })
-                    ] }),
-                    /* @__PURE__ */ jsx("div", { className: "mt-1 block text-[11px] text-muted-foreground", children: "한 화면을 보며 차례대로 도전" })
-                  ]
-                }
-              ),
-              /* @__PURE__ */ jsxs(
-                "button",
-                {
-                  onClick: () => setPlayMode("tablet"),
-                  className: "cursor-pointer rounded-2xl border-2 px-3 py-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md " + (playMode === "tablet" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
-                  children: [
-                    /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-2", children: [
-                      /* @__PURE__ */ jsx(Tablet, { className: "h-5 w-5" }),
-                      /* @__PURE__ */ jsx("span", { className: "text-sm font-extrabold", children: "태블릿 동시 대결" })
-                    ] }),
-                    /* @__PURE__ */ jsx("div", { className: "mt-1 block text-[11px] text-muted-foreground", children: "화면을 나눠 동시에 터치" })
-                  ]
-                }
-              ),
-              /* @__PURE__ */ jsxs(
-                "button",
-                {
-                  onClick: () => setPlayMode("timeattack"),
-                  className: "cursor-pointer rounded-2xl border-2 px-3 py-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md " + (playMode === "timeattack" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
-                  children: [
-                    /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-2", children: [
-                      /* @__PURE__ */ jsx(Timer, { className: "h-5 w-5" }),
-                      /* @__PURE__ */ jsx("span", { className: "text-sm font-extrabold", children: "타임 어택" })
-                    ] }),
-                    /* @__PURE__ */ jsx("div", { className: "mt-1 block text-[11px] text-muted-foreground", children: "제한 시간 안에 최대한 많이!" })
-                  ]
-                }
-              )
-            ] })
-          ] }),
           playMode !== "tablet" ? /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx(
               Counter,
               {
-                label: "참가자 수",
+                label: "참가자(모둠) 수",
                 value: numPlayers,
                 min: 1,
                 max: 8,
@@ -470,12 +423,12 @@ function DobbleGame() {
               }
             )
           ] }) : /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "참가자 수 (카드 수와 동일)" }),
+            /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "참가자(모둠) 수 (카드 수와 동일)" }),
             /* @__PURE__ */ jsx("div", { className: "grid grid-cols-3 gap-2", children: [2, 3, 4].map((n) => /* @__PURE__ */ jsxs(
               "button",
               {
                 onClick: () => setTabletPlayers(n),
-                className: "cursor-pointer rounded-2xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 " + (tabletPlayers === n ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 " + (tabletPlayers === n ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
                 children: [
                   n,
                   "인 · ",
@@ -494,25 +447,72 @@ function DobbleGame() {
               }
             )
           ] }),
+          /* @__PURE__ */ jsxs("div", { children: [
+            /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "게임 모드" }),
+            /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-1 gap-2 sm:grid-cols-3", children: [
+              /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  onClick: () => setPlayMode("monitor"),
+                  className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md " + (playMode === "monitor" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                  children: [
+                    /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-2", children: [
+                      /* @__PURE__ */ jsx(Monitor, { className: "h-5 w-5" }),
+                      /* @__PURE__ */ jsx("span", { className: "text-sm font-extrabold", children: "모니터 진행" })
+                    ] }),
+                    /* @__PURE__ */ jsx("div", { className: "mt-1 block text-[11px] text-muted-foreground", children: "한 화면을 보며 차례대로 도전" })
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  onClick: () => setPlayMode("tablet"),
+                  className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md " + (playMode === "tablet" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                  children: [
+                    /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-2", children: [
+                      /* @__PURE__ */ jsx(Tablet, { className: "h-5 w-5" }),
+                      /* @__PURE__ */ jsx("span", { className: "text-sm font-extrabold", children: "태블릿 동시 대결" })
+                    ] }),
+                    /* @__PURE__ */ jsx("div", { className: "mt-1 block text-[11px] text-muted-foreground", children: "화면을 나눠 동시에 터치" })
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  onClick: () => setPlayMode("timeattack"),
+                  className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md " + (playMode === "timeattack" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                  children: [
+                    /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-2", children: [
+                      /* @__PURE__ */ jsx(Timer, { className: "h-5 w-5" }),
+                      /* @__PURE__ */ jsx("span", { className: "text-sm font-extrabold", children: "타임 어택" })
+                    ] }),
+                    /* @__PURE__ */ jsx("div", { className: "mt-1 block text-[11px] text-muted-foreground", children: "제한 시간 안에 최대한 많이!" })
+                  ]
+                }
+              )
+            ] })
+          ] }),
           isTimeAttack ? /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "제한 시간" }),
             /* @__PURE__ */ jsx("div", { className: "grid grid-cols-5 gap-2", children: TA_TIME_OPTIONS.map((t) => /* @__PURE__ */ jsx(
               "button",
               {
                 onClick: () => setTaLimit(t),
-                className: "cursor-pointer rounded-2xl border-2 px-2 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 " + (taLimit === t ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                className: "cursor-pointer rounded-xl border-2 px-2 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 " + (taLimit === t ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
                 children: taTimeLabel(t)
               },
               t
             )) })
-          ] }) : /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(CountPicker, { label: "라운드 수", unit: "라운드", value: numRounds, onChange: setNumRounds }) }),
+          ] }) : /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(CountPicker, { label: "문제 수", unit: "문제", value: numRounds, onChange: setNumRounds }) }),
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "난이도" }),
             /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-4", children: DIFFICULTIES.map((d) => /* @__PURE__ */ jsxs(
               "button",
               {
                 onClick: () => setDifficulty(d.id),
-                className: "cursor-pointer rounded-2xl border-2 px-3 py-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md " + (difficulty === d.id ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md " + (difficulty === d.id ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
                 children: [
                   /* @__PURE__ */ jsx("div", { className: "text-sm font-extrabold", children: d.label }),
                   /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] leading-tight text-muted-foreground", children: d.desc })
@@ -526,7 +526,7 @@ function DobbleGame() {
             /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-4", children: THEMES.map((t) => /* @__PURE__ */ jsxs(
               "div",
               {
-                className: "relative flex flex-col items-center gap-1 rounded-2xl border-2 px-3 py-3 transition-all " + (themeId === t.id ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                className: "relative flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-3 transition-all " + (themeId === t.id ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
                 children: [
                   /* @__PURE__ */ jsxs(
                     "button",
@@ -594,14 +594,17 @@ function DobbleGame() {
             )) }),
             themeId === "flags" && /* @__PURE__ */ jsxs("div", { className: "mt-3 rounded-2xl border border-border bg-background/40 p-3", children: [
               /* @__PURE__ */ jsx("div", { className: "mb-2 text-xs font-semibold text-muted-foreground", children: "대륙 선택 — 선택한 대륙의 국기에서만 출제됩니다" }),
-              /* @__PURE__ */ jsx("div", { className: "flex flex-wrap justify-center gap-1.5", children: FLAG_REGIONS.map((r) => /* @__PURE__ */ jsxs(
+              /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-3", children: FLAG_REGIONS.map((r) => /* @__PURE__ */ jsxs(
                 "button",
                 {
                   onClick: () => setFlagRegion(r.id),
-                  className: "cursor-pointer whitespace-nowrap rounded-full border-2 px-2.5 py-1.5 text-xs font-bold sm:text-sm transition-all " + (flagRegion === r.id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"),
+                  className: optionClass(flagRegion === r.id),
                   children: [
-                    r.label,
-                    /* @__PURE__ */ jsx("span", { className: "ml-1.5 text-[11px] font-semibold opacity-70", children: themePool("flags", r.id).length })
+                    /* @__PURE__ */ jsx("div", { children: r.label }),
+                    /* @__PURE__ */ jsxs("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: [
+                      themePool("flags", r.id).length,
+                      "개"
+                    ] })
                   ]
                 },
                 r.id
@@ -614,7 +617,7 @@ function DobbleGame() {
               "button",
               {
                 onClick: () => setTargetMatches(m),
-                className: "cursor-pointer rounded-2xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md " + (targetMatches === m ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md " + (targetMatches === m ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
                 children: [
                   m,
                   "개 찾기",
@@ -631,7 +634,7 @@ function DobbleGame() {
                 "button",
                 {
                   onClick: () => setPassMode("manual"),
-                  className: "cursor-pointer rounded-2xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 " + (passMode === "manual" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                  className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 " + (passMode === "manual" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
                   children: "수동 넘기기"
                 }
               ),
@@ -639,24 +642,14 @@ function DobbleGame() {
                 "button",
                 {
                   onClick: () => setPassMode("timed"),
-                  className: "cursor-pointer rounded-2xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 " + (passMode === "timed" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                  className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 " + (passMode === "timed" ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
                   children: "시간 제한"
                 }
               )
             ] }),
             passMode === "timed" && /* @__PURE__ */ jsx(TimeLimitPicker, { value: timeLimit, onChange: setTimeLimit })
           ] }),
-          /* @__PURE__ */ jsxs(
-            "button",
-            {
-              onClick: startGame,
-              className: "glow-ring mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:opacity-95 hover:shadow-lg",
-              children: [
-                /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-                " 게임 시작"
-              ]
-            }
-          )
+          /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
         ] })
       ] }),
       themeInfo && /* @__PURE__ */ jsx(ThemeListModal, { id: themeInfo, onClose: () => setThemeInfo(null) })
@@ -677,7 +670,7 @@ function DobbleGame() {
       }
     );
   }
-  const roundTitle = progressLabel(round, numRounds, "라운드");
+  const roundTitle = progressLabel(round, numRounds, "문제");
   if (isTimeAttack) {
     const isLast = currentPlayer >= activePlayers - 1;
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-5xl px-4 py-6 md:py-8", children: [

@@ -1,12 +1,12 @@
 import { jsx, jsxs } from "../../vendor/react.js";
-import { CountPicker } from "../components/SetupUI.js";
+import { CountPicker, StartButton, ToggleRow } from "../components/SetupUI.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
 import { FeedbackPopup, FEEDBACK_MS } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { Counter as Slider, nameGridCls } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
 import { useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
-import { Minus, Plus, Play, RotateCcw, SkipForward, ListChecks, X, HelpCircle } from "../shims/lucide.js";
+import { Minus, Plus, RotateCcw, SkipForward, ListChecks, X } from "../shims/lucide.js";
 import { generatePuzzle, plateWeight } from "../lib/scale-game.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
@@ -166,7 +166,7 @@ function ScaleGame() {
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
         /* @__PURE__ */ jsx(HowToPlay, { demo: scaleDemo, children: "양팔 저울의 좌우 무게 균형이 평형을 이루도록 적절한 무게 추를 조합해 올려놓으세요." }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+          /* @__PURE__ */ jsx(Slider, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
           /* @__PURE__ */ jsx("div", { className: nameGridCls(numPlayers), children: Array.from({ length: numPlayers }).map((_, i) => /* @__PURE__ */ jsx(
             "input",
@@ -201,55 +201,11 @@ function ScaleGame() {
             d.v
           )) })
         ] }),
-        /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-3", children: [
-          /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 rounded-xl border border-border bg-background/40 p-3", children: [
-            /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5", children: [
-              /* @__PURE__ */ jsx("label", { className: "text-xs font-semibold", children: "무게 가이드" }),
-              /* @__PURE__ */ jsxs("span", { className: "group relative inline-flex cursor-help items-center", children: [
-                /* @__PURE__ */ jsx(HelpCircle, { className: "h-3.5 w-3.5 text-muted-foreground" }),
-                /* @__PURE__ */ jsx("span", { className: "pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-56 -translate-x-1/2 rounded-lg border border-border bg-card px-3 py-2 text-[11px] font-medium leading-snug text-foreground shadow-lg group-hover:block", children: "화면에 왼쪽/오른쪽 판의 현재 무게 합계를 숫자로 표시해 계산을 도와줍니다." })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsx(
-              "button",
-              {
-                onClick: () => setShowGuide((v) => !v),
-                className: "relative flex h-7 w-14 shrink-0 cursor-pointer items-center rounded-full border px-0.5 transition-all " + (showGuide ? "justify-end border-primary bg-primary/30" : "justify-start border-border bg-secondary"),
-                "aria-pressed": showGuide,
-                children: /* @__PURE__ */ jsx("span", { className: "block h-6 w-6 rounded-full shadow transition-all " + (showGuide ? "bg-primary" : "bg-muted-foreground/60") })
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 rounded-xl border border-border bg-background/40 p-3", children: [
-            /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5", children: [
-              /* @__PURE__ */ jsx("label", { className: "text-xs font-semibold", children: "저울 애니메이션 효과" }),
-              /* @__PURE__ */ jsxs("span", { className: "group relative inline-flex cursor-help items-center", children: [
-                /* @__PURE__ */ jsx(HelpCircle, { className: "h-3.5 w-3.5 text-muted-foreground" }),
-                /* @__PURE__ */ jsx("span", { className: "pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-56 -translate-x-1/2 rounded-lg border border-border bg-card px-3 py-2 text-[11px] font-medium leading-snug text-foreground shadow-lg group-hover:block", children: "무게 차이에 따라 저울 막대가 기울어집니다. 꺼두면 항상 수평으로 고정됩니다." })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsx(
-              "button",
-              {
-                onClick: () => setAnimate((v) => !v),
-                className: "relative flex h-7 w-14 shrink-0 cursor-pointer items-center rounded-full border px-0.5 transition-all " + (animate ? "justify-end border-primary bg-primary/30" : "justify-start border-border bg-secondary"),
-                "aria-pressed": animate,
-                children: /* @__PURE__ */ jsx("span", { className: "block h-6 w-6 rounded-full shadow transition-all " + (animate ? "bg-primary" : "bg-muted-foreground/60") })
-              }
-            )
-          ] })
+        /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
+          /* @__PURE__ */ jsx(ToggleRow, { label: "무게 가이드", desc: "왼쪽·오른쪽 접시의 무게 합계를 숫자로 보여 줍니다.", checked: showGuide, onChange: setShowGuide }),
+          /* @__PURE__ */ jsx(ToggleRow, { label: "저울 애니메이션 효과", desc: "무게 차이만큼 저울이 기울어집니다. 끄면 항상 수평이에요.", checked: animate, onChange: setAnimate })
         ] }),
-        /* @__PURE__ */ jsxs(
-          "button",
-          {
-            onClick: startGame,
-            className: "mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg",
-            children: [
-              /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-              " 게임 시작"
-            ]
-          }
-        )
+        /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
       ] })
     ] }) });
   }

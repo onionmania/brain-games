@@ -1,10 +1,10 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { FeedbackPopup, useFeedback } from "../components/FeedbackPopup.js";
-import { PLAYER_HINT, CountPicker } from "../components/SetupUI.js";
+import { StartButton, PLAYER_HINT, CountPicker } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useCallback, useEffect, useRef, useState } from "../../vendor/react.js";
-import { Play, Delete, Check, SkipForward, Eye, Minus, Plus } from "../shims/lucide.js";
+import { Delete, Check, SkipForward, Eye, Minus, Plus } from "../shims/lucide.js";
 import { Button } from "../components/ui/button.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
@@ -188,7 +188,7 @@ function MixMatchGame() {
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
         /* @__PURE__ */ jsx(HowToPlay, { demo: mixMatchDemo, children: "디지털 숫자가 여러 조각으로 나뉘어 차례대로 나타납니다. 조각들을 머릿속에서 합쳐 원래 숫자가 무엇인지 맞혀 보세요." }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+          /* @__PURE__ */ jsx(Slider, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: PLAYER_HINT }),
           /* @__PURE__ */ jsx("div", { className: nameGridCls(numPlayers), children: Array.from({ length: numPlayers }).map((_, i) => /* @__PURE__ */ jsx(
             "input",
@@ -270,19 +270,7 @@ function MixMatchGame() {
             "입문(1자리)에서는 사용할 수 없습니다."
           ] })
         ] }),
-        /* @__PURE__ */ jsxs(
-          Button,
-          {
-            variant: "ghost",
-            size: "lg",
-            onClick: startGame,
-            className: "h-auto whitespace-normal mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:opacity-95 hover:shadow-lg glow-ring",
-            children: [
-              /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-              " 게임 시작"
-            ]
-          }
-        )
+        /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
       ] })
     ] }) });
   }

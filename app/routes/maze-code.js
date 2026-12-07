@@ -1,11 +1,11 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
-import { CountPicker } from "../components/SetupUI.js";
+import { CountPicker, StartButton, ToggleRow } from "../components/SetupUI.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
 import { FeedbackPopup } from "../components/FeedbackPopup.js";
 import { ProgressChip } from "../components/Scoreboard.js";
 import { createFileRoute } from "../shims/router.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
-import { Play, Eye, SkipForward, HelpCircle, X } from "../shims/lucide.js";
+import { Eye, SkipForward, X } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
@@ -151,7 +151,7 @@ function MazeCodeGame() {
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
         /* @__PURE__ */ jsx(HowToPlay, { demo: mazeCodeDemo, children: "오른쪽 3D 화면은 미로 안 어느 한 지점에서 한 방향을 바라본 모습입니다. 왼쪽 2D 지도에서 그 위치의 칸을 클릭한 뒤, 바라보는 방향 화살표를 눌러 좌표와 방향을 함께 맞혀 보세요." }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+          /* @__PURE__ */ jsx(Slider, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
           /* @__PURE__ */ jsx("div", { className: nameGridCls(numPlayers), children: Array.from({ length: numPlayers }).map((_, i) => /* @__PURE__ */ jsx(
             "input",
@@ -175,7 +175,7 @@ function MazeCodeGame() {
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "지도 1장당 5문제가 출제됩니다." })
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "미로 크기" }),
+          /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "난이도" }),
           /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 md:grid-cols-4", children: LEVELS.map((l) => /* @__PURE__ */ jsxs(
             "button",
             {
@@ -190,49 +190,11 @@ function MazeCodeGame() {
           )) })
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsxs("div", { className: "mb-2 flex items-center gap-1.5", children: [
-            /* @__PURE__ */ jsx("label", { className: "text-sm font-semibold", children: "미로 내부 힌트" }),
-            /* @__PURE__ */ jsxs("span", { className: "group relative inline-flex cursor-help items-center", children: [
-              /* @__PURE__ */ jsx(HelpCircle, { className: "h-3.5 w-3.5 text-muted-foreground" }),
-              /* @__PURE__ */ jsx("span", { className: "pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-60 -translate-x-1/2 rounded-lg border border-border bg-card px-3 py-2 text-[11px] font-medium leading-snug text-foreground shadow-lg group-hover:block", children: "선택한 힌트는 2D 지도와 3D 화면에 똑같이 표시되어 위치를 찾는 단서가 됩니다." })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx("div", { className: "grid gap-2 sm:grid-cols-2", children: HINT_META.map((h) => /* @__PURE__ */ jsxs(
-            "button",
-            {
-              onClick: () => toggle(h.k),
-              "aria-pressed": hints[h.k],
-              className: "relative cursor-pointer rounded-xl border-2 px-3 py-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md " + (hints[h.k] ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
-              children: [
-                /* @__PURE__ */ jsx(
-                  "span",
-                  {
-                    className: "absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-md border text-[11px] font-black " + (hints[h.k] ? "border-primary bg-primary text-primary-foreground" : "border-border"),
-                    children: hints[h.k] ? "✓" : ""
-                  }
-                ),
-                /* @__PURE__ */ jsxs("div", { className: "text-sm font-bold", children: [
-                  h.icon,
-                  " ",
-                  h.label
-                ] }),
-                /* @__PURE__ */ jsx("div", { className: "mt-1 text-[11px] font-medium text-muted-foreground", children: h.desc })
-              ]
-            },
-            h.k
-          )) })
+          /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "미로 내부 힌트" }),
+          /* @__PURE__ */ jsx("div", { className: "grid gap-3 sm:grid-cols-2", children: HINT_META.map((h) => /* @__PURE__ */ jsx(ToggleRow, { label: `${h.icon} ${h.label}`, desc: h.desc, checked: hints[h.k], onChange: () => toggle(h.k) }, h.k)) }),
+          /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "켠 힌트는 2D 지도와 3D 화면에 똑같이 보여서 위치를 찾는 단서가 돼요." })
         ] }),
-        /* @__PURE__ */ jsxs(
-          "button",
-          {
-            onClick: startGame,
-            className: "mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg",
-            children: [
-              /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-              " 게임 시작"
-            ]
-          }
-        )
+        /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
       ] })
     ] }) });
   }

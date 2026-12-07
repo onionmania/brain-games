@@ -303,11 +303,11 @@ function MarblePuzzleGame() {
           " 채워 보세요. 조각은 돌리거나 뒤집어도 돼요. 힌트를 볼 때마다 별이 하나씩 줄고, 남은 별만큼 점수를 받아요."
         ] }),
         /* @__PURE__ */ jsx("div", { children: mode === "physical" ? /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+          /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: PLAYER_HINT }),
           /* @__PURE__ */ jsx(PlayerNameInputs, { count: numPlayers, names: playerNames, onChange: setPlayerNames })
         ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "참가자 수" }),
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "참가자(모둠) 수" }),
           /* @__PURE__ */ jsx("p", { className: "rounded-xl border border-border bg-background/40 px-3 py-3 text-sm text-muted-foreground", children: "태블릿 모드는 혼자 하는 모드예요." })
         ] }) }),
         /* @__PURE__ */ jsxs("div", { children: [

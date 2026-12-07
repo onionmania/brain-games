@@ -527,7 +527,7 @@ function CrossmathGame() {
           /* @__PURE__ */ jsx(
             Counter,
             {
-              label: "참가자 수",
+              label: "참가자(모둠) 수",
               value: numPlayers,
               min: 1,
               max: 8,

@@ -188,7 +188,7 @@ function CubeCountGame() {
           "인지 맞혀 보세요. 공중에 뜬 큐브는 없어요. 위에 큐브가 있으면 그 아래도 모두 채워져 있어요. 맞히면 +1점, 틀리면 −1점입니다."
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+          /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: PLAYER_HINT }),
           /* @__PURE__ */ jsx(PlayerNameInputs, { count: numPlayers, names: playerNames, onChange: setPlayerNames })
         ] }),
@@ -209,7 +209,7 @@ function CubeCountGame() {
             ] })
           ] }, d.v)) })
         ] }),
-        /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-3", children: [
+        /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
           /* @__PURE__ */ jsx(ToggleRow, { label: "바닥 칸 표시", desc: "턴테이블 바닥에 칸 선을 그려 줍니다.", checked: showGrid, onChange: setShowGrid }),
           /* @__PURE__ */ jsx(ToggleRow, { label: "손으로 돌려 보기", desc: "끌어서 돌리거나 보는 높이를 바꿀 수 있어요.", checked: interactive, onChange: setInteractive }),
           /* @__PURE__ */ jsx(ToggleRow, { label: "층별 색상", desc: "층마다 색을 다르게 보여 줘서 더 쉬워요.", checked: layerColor, onChange: setLayerColor })

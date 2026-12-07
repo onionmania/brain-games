@@ -1,6 +1,7 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard, ProgressChip } from "../components/Scoreboard.js";
 import { Counter as Slider, nameGridCls } from "../components/PlayerSetup.js";
+import { StartButton, ToggleRow } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
 import {
@@ -11,7 +12,6 @@ import {
   Sparkles,
   Star,
   ChevronRight as ChevRight,
-  Play,
   Minus,
   Plus
 } from "../shims/lucide.js";
@@ -171,29 +171,9 @@ function TangramGame() {
       /* @__PURE__ */ jsx(GameTopBar, { title: "칠교 — 게임 설정" }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
         /* @__PURE__ */ jsx(HowToPlay, { demo: tangramDemo, children: "제시된 실루엣을 7개의 칠교 조각으로 완벽하게 맞춰 보세요! 힌트를 열 때마다 별이 차감되며, 정답을 맞혔을 때 남아 있는 별의 개수만큼 점수가 부여됩니다." }),
-        /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3", children: [
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx("label", { className: "text-sm font-semibold", children: "점수판 사용" }),
-            /* @__PURE__ */ jsx("p", { className: "mt-1 text-xs text-muted-foreground", children: "참가자별 점수를 오른쪽 패널에 표시합니다." })
-          ] }),
-          /* @__PURE__ */ jsx(
-            "button",
-            {
-              onClick: () => setUseScoreboard((v) => !v),
-              className: "relative flex h-7 w-14 shrink-0 cursor-pointer items-center rounded-full border px-0.5 transition-all " + (useScoreboard ? "border-primary bg-primary/30 justify-end" : "border-border bg-secondary justify-start"),
-              "aria-pressed": useScoreboard,
-              children: /* @__PURE__ */ jsx(
-                "span",
-                {
-                  className: "block h-6 w-6 rounded-full shadow transition-all " + (useScoreboard ? "bg-primary" : "bg-muted-foreground/60")
-                }
-              )
-            }
-          )
-        ] }),
         useScoreboard && /* @__PURE__ */ jsxs(Fragment, { children: [
           /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+            /* @__PURE__ */ jsx(Slider, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
             /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
             /* @__PURE__ */ jsx("div", { className: nameGridCls(numPlayers), children: Array.from({ length: numPlayers }).map((_, i) => /* @__PURE__ */ jsx(
               "input",
@@ -229,34 +209,13 @@ function TangramGame() {
               o.v
             )) }),
             /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "차등 점수 모드는 힌트 0개(5점), 1개(4점), 2개(3점), 3개(2점), 4개(1점), 5개 이상(0점)으로 자동 부여됩니다." })
-          ] }),
-          /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between gap-3", children: [
-            /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
-              /* @__PURE__ */ jsx("label", { className: "text-sm font-semibold", children: "기본 도형 선제시" }),
-              /* @__PURE__ */ jsx("p", { className: "mt-1 text-xs text-muted-foreground", children: "1번 정사각형, 2번 직사각형, 3번 이등변삼각형이 순서대로 출제되고, 이후 문제는 무작위 도형으로 생성됩니다." })
-            ] }),
-            /* @__PURE__ */ jsx(
-              "button",
-              {
-                onClick: () => setPresetFirst((v) => !v),
-                className: "relative flex h-7 w-14 shrink-0 cursor-pointer items-center rounded-full border px-0.5 transition-all " + (presetFirst ? "border-primary bg-primary/30 justify-end" : "border-border bg-secondary justify-start"),
-                "aria-pressed": presetFirst,
-                children: /* @__PURE__ */ jsx("span", { className: "block h-6 w-6 rounded-full shadow transition-all " + (presetFirst ? "bg-primary" : "bg-muted-foreground/60") })
-              }
-            )
           ] })
         ] }),
-        /* @__PURE__ */ jsxs(
-          "button",
-          {
-            onClick: startGame,
-            className: "mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:scale-[1.02] hover:opacity-95 hover:shadow-lg glow-ring",
-            children: [
-              /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-              " 게임 시작"
-            ]
-          }
-        )
+        /* @__PURE__ */ jsxs("div", { className: "grid gap-3 sm:grid-cols-2", children: [
+          /* @__PURE__ */ jsx(ToggleRow, { label: "점수판 사용", desc: "참가자별 점수를 오른쪽 패널에 표시합니다.", checked: useScoreboard, onChange: setUseScoreboard }),
+          /* @__PURE__ */ jsx(ToggleRow, { label: "기본 도형 먼저 내기", desc: "1번 정사각형, 2번 직사각형, 3번 이등변삼각형이 차례로 나오고, 그다음부터 무작위 도형이 나옵니다.", checked: presetFirst, onChange: setPresetFirst })
+        ] }),
+        /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
       ] })
     ] }) });
   }

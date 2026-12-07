@@ -1,12 +1,12 @@
 import { jsx, jsxs } from "../../vendor/react.js";
-import { CountPicker, TimeLimitPicker } from "../components/SetupUI.js";
+import { CountPicker, TimeLimitPicker, StartButton } from "../components/SetupUI.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
 import { FeedbackPopup } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
 import { useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
-import { Play, RotateCcw, Loader2, Target, Eye, EyeOff, Timer, MapPin } from "../shims/lucide.js";
+import { RotateCcw, Loader2, Target, Eye, EyeOff, Timer, MapPin } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { fetchJsonWithRetry } from "../lib/geo-fetch.js";
@@ -383,12 +383,12 @@ function KoreaExplorer() {
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
         /* @__PURE__ */ jsx(HowToPlay, { demo: koreaExplorerDemo, children: "대한민국 지도에서 노란색으로 깜빡이는 지역의 이름을 맞혀 보세요! 시·도 단위부터 시·군·구까지 원하는 범위를 골라 즐길 수 있습니다." }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+          /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
           /* @__PURE__ */ jsx(PlayerNameInputs, { count: numPlayers, names: playerNames, onChange: setPlayerNames })
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "입력 방식" }),
+          /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "게임 모드" }),
           /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2", children: [
             { v: "choice", label: "객관식 선택", desc: "보기에서 정답 선택" },
             { v: "map", label: "지도 직접 클릭", desc: "지도에서 해당 지역 탭" }
@@ -405,7 +405,7 @@ function KoreaExplorer() {
             s.v
           )) })
         ] }),
-        /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(CountPicker, { label: "라운드 수", unit: "라운드", value: rounds, onChange: setRounds }) }),
+        /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(CountPicker, { label: "문제 수", unit: "문제", value: rounds, onChange: setRounds }) }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "탐험 영역" }),
           /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2", children: [
@@ -502,18 +502,7 @@ function KoreaExplorer() {
             )
           ] })
         ] }),
-        /* @__PURE__ */ jsxs(
-          "button",
-          {
-            onClick: startGame,
-            disabled: !provinces || !municipalities,
-            className: "mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50",
-            children: [
-              /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-              " 게임 시작"
-            ]
-          }
-        ),
+        /* @__PURE__ */ jsx(StartButton, { onClick: startGame, disabled: !provinces || !municipalities }),
         !loadError && (!provinces || !municipalities) && /* @__PURE__ */ jsxs("p", { className: "mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground", children: [
           /* @__PURE__ */ jsx(Loader2, { className: "h-4 w-4 animate-spin" }),
           " 지도를 불러오는 중입니다..."

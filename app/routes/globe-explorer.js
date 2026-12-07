@@ -1,12 +1,12 @@
 import { jsx, jsxs } from "../../vendor/react.js";
-import { TimeLimitPicker } from "../components/SetupUI.js";
+import { TimeLimitPicker, StartButton } from "../components/SetupUI.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
 import { FeedbackPopup } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { Counter, nameGridCls } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
-import { Play, Globe as GlobeIcon, Loader2, HelpCircle, Target, Eye, EyeOff, X, Timer } from "../shims/lucide.js";
+import { Globe as GlobeIcon, Loader2, HelpCircle, Target, Eye, EyeOff, X, Timer } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { fetchJsonWithRetry } from "../lib/geo-fetch.js";
@@ -314,7 +314,7 @@ function GlobeExplorer() {
         /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
           /* @__PURE__ */ jsx(HowToPlay, { demo: globeExplorerDemo, children: "지구본을 이리저리 돌리며 불이 들어온 나라의 이름을 맞혀보세요!" }),
           /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+            /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
             /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
             /* @__PURE__ */ jsx("div", { className: nameGridCls(numPlayers), children: Array.from({ length: numPlayers }).map((_, i) => /* @__PURE__ */ jsx(
               "input",
@@ -334,6 +334,21 @@ function GlobeExplorer() {
             )) })
           ] }),
           /* @__PURE__ */ jsxs("div", { children: [
+            /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "게임 모드" }),
+            /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2", children: [
+              { v: "globe", label: "지구본" },
+              { v: "flag", label: "지구본 + 국기" }
+            ].map((s) => /* @__PURE__ */ jsx(
+              "button",
+              {
+                onClick: () => setQuestionMode(s.v),
+                className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md " + (questionMode === s.v ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                children: s.label
+              },
+              s.v
+            )) })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "문제 유형" }),
             /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2", children: [
               { v: "country", label: "나라 이름" },
@@ -343,21 +358,6 @@ function GlobeExplorer() {
               {
                 onClick: () => setTargetType(s.v),
                 className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md " + (targetType === s.v ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
-                children: s.label
-              },
-              s.v
-            )) })
-          ] }),
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "출제 모드" }),
-            /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2", children: [
-              { v: "globe", label: "지구본" },
-              { v: "flag", label: "지구본 + 국기" }
-            ].map((s) => /* @__PURE__ */ jsx(
-              "button",
-              {
-                onClick: () => setQuestionMode(s.v),
-                className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md " + (questionMode === s.v ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
                 children: s.label
               },
               s.v
@@ -385,7 +385,7 @@ function GlobeExplorer() {
           ] }),
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "대상 대륙" }),
-            /* @__PURE__ */ jsx("div", { className: "grid grid-cols-6 gap-2", children: CONTINENTS.map((c) => {
+            /* @__PURE__ */ jsx("div", { className: "grid grid-cols-3 gap-2", children: CONTINENTS.map((c) => {
               const n = continentCounts[c.v]?.[difficulty] ?? 0;
               const disabled = disabledCombo(c.v, difficulty);
               return /* @__PURE__ */ jsxs(
@@ -393,13 +393,12 @@ function GlobeExplorer() {
                 {
                   onClick: () => !disabled && setContinent(c.v),
                   disabled,
-                  className: "cursor-pointer rounded-xl border-2 px-2 py-3 text-xs font-bold transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40 " + (continent === c.v ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
+                  className: "cursor-pointer rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40 " + (continent === c.v ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40"),
                   children: [
                     /* @__PURE__ */ jsx("div", { children: c.label }),
-                    /* @__PURE__ */ jsxs("div", { className: "mt-0.5 text-[10px] font-medium text-muted-foreground", children: [
-                      "(",
+                    /* @__PURE__ */ jsxs("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: [
                       n,
-                      "개국)"
+                      "개국"
                     ] })
                   ]
                 },
@@ -468,17 +467,7 @@ function GlobeExplorer() {
               )
             ] })
           ] }),
-          /* @__PURE__ */ jsxs(
-            "button",
-            {
-              onClick: startGame,
-              className: "mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg",
-              children: [
-                /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-                " 게임 시작"
-              ]
-            }
-          )
+          /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
         ] })
       ] }),
       showDiffHelp && /* @__PURE__ */ jsx("div", { className: "fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4", onClick: () => setShowDiffHelp(false), children: /* @__PURE__ */ jsxs("div", { className: "w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl", onClick: (e) => e.stopPropagation(), children: [

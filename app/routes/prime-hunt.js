@@ -1,10 +1,10 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
-import { ToggleRow } from "../components/SetupUI.js";
+import { ToggleRow, StartButton } from "../components/SetupUI.js";
 import { createFileRoute } from "../shims/router.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
-import { Eye, Play, SkipForward, Timer, X } from "../shims/lucide.js";
+import { Eye, SkipForward, Timer, X } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
@@ -233,7 +233,7 @@ function PrimeHuntGame() {
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
         /* @__PURE__ */ jsx(HowToPlay, { demo: primeHuntDemo, children: "숫자판에서 소수만 찾아 누르세요. 소수를 누르면 초록색으로 +1점, 합성수를 누르면 빨간색으로 −1점이며 완전 소인수분해로 이유를 알려줍니다." }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx(Slider, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+          /* @__PURE__ */ jsx(Slider, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
           /* @__PURE__ */ jsx("div", { className: nameGridCls(numPlayers), children: Array.from({ length: numPlayers }).map((_, i) => /* @__PURE__ */ jsx(
             "input",
@@ -327,17 +327,7 @@ function PrimeHuntGame() {
           /* @__PURE__ */ jsx(ToggleRow, { label: "남은 소수 개수 표시", desc: "찾은 소수와 전체 소수 개수를 보여 줍니다.", checked: showRemaining, onChange: setShowRemaining }),
           /* @__PURE__ */ jsx(ToggleRow, { label: "배수 힌트 사용", desc: "2·3·5·7의 배수를 점이나 색으로 알려 줍니다.", checked: hintEnabled, onChange: setHintEnabled })
         ] }),
-        /* @__PURE__ */ jsxs(
-          "button",
-          {
-            onClick: startGame,
-            className: "mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg",
-            children: [
-              /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-              " 게임 시작"
-            ]
-          }
-        )
+        /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
       ] })
     ] }) });
   }

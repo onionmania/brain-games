@@ -1,12 +1,12 @@
 import { jsx, jsxs } from "../../vendor/react.js";
-import { CountPicker } from "../components/SetupUI.js";
+import { CountPicker, StartButton, ToggleRow } from "../components/SetupUI.js";
 import { playCorrect, playWrong } from "../lib/sfx.js";
 import { FeedbackPopup, FEEDBACK_MS } from "../components/FeedbackPopup.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { Counter, nameGridCls } from "../components/PlayerSetup.js";
 import { createFileRoute } from "../shims/router.js";
 import { useEffect, useMemo, useRef, useState } from "../../vendor/react.js";
-import { Play, Check, Minus, Plus, Eye, X } from "../shims/lucide.js";
+import { Check, Minus, Plus, Eye, X } from "../shims/lucide.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
@@ -182,7 +182,7 @@ function MysterySign() {
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
         /* @__PURE__ */ jsx(HowToPlay, { demo: mysterySignDemo, children: "숫자를 직접 입력하여 힌트를 수집하고, 미스터리 기호(?) 뒤에 숨겨진 비밀 규칙을 추리하여 최종 문제를 맞혀 보세요!" }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx(Counter, { label: "참가자 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
+          /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "참가자는 최대 8명까지 참여 가능합니다." }),
           /* @__PURE__ */ jsx("div", { className: nameGridCls(numPlayers), children: Array.from({ length: numPlayers }).map((_, i) => /* @__PURE__ */ jsx(
             "input",
@@ -217,21 +217,6 @@ function MysterySign() {
             d.v
           )) })
         ] }),
-        /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-3", children: [
-          /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ jsx("label", { className: "text-sm font-semibold", children: "초기 힌트 제공" }),
-            /* @__PURE__ */ jsx("p", { className: "mt-0.5 text-xs text-muted-foreground", children: "켜두면 힌트 2개가 기본 제공됩니다 (차등 점수 감점에 포함되지 않음)." })
-          ] }),
-          /* @__PURE__ */ jsx(
-            "button",
-            {
-              onClick: () => setInitialHint((v) => !v),
-              className: "relative flex h-7 w-14 shrink-0 cursor-pointer items-center rounded-full border px-0.5 transition-all " + (initialHint ? "justify-end border-primary bg-primary/30" : "justify-start border-border bg-secondary"),
-              "aria-pressed": initialHint,
-              children: /* @__PURE__ */ jsx("span", { className: "block h-6 w-6 rounded-full shadow transition-all " + (initialHint ? "bg-primary" : "bg-muted-foreground/60") })
-            }
-          )
-        ] }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: "mb-2 block text-sm font-semibold", children: "점수 모드" }),
           /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2", children: [
@@ -256,17 +241,8 @@ function MysterySign() {
             ". 자동 제공되는 초기 힌트는 감점 대상이 아니며, 직접 요청한 힌트만 계산됩니다."
           ] })
         ] }),
-        /* @__PURE__ */ jsxs(
-          "button",
-          {
-            onClick: startGame,
-            className: "mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-4 text-lg font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg",
-            children: [
-              /* @__PURE__ */ jsx(Play, { className: "h-5 w-5" }),
-              " 게임 시작"
-            ]
-          }
-        )
+        /* @__PURE__ */ jsx("div", { className: "grid gap-3 sm:grid-cols-2", children: /* @__PURE__ */ jsx(ToggleRow, { label: "초기 힌트 제공", desc: "힌트 2개를 처음부터 보여 줍니다. 이 힌트는 감점되지 않아요.", checked: initialHint, onChange: setInitialHint }) }),
+        /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
       ] })
     ] }) });
   }

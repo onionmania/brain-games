@@ -197,7 +197,7 @@ ${sign}점`, "bad");
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: PLAYER_HINT }),
           /* @__PURE__ */ jsx(PlayerNameInputs, { count: numPlayers, names: playerNames, onChange: setPlayerNames })
         ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "참가자 수" }),
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "참가자(모둠) 수" }),
           /* @__PURE__ */ jsx("p", { className: "rounded-xl border border-border bg-background/40 px-3 py-3 text-sm text-muted-foreground", children: "혼자 풀기 모드는 1명이 직접 국기를 눌러 풀어요." })
         ] }) }),
         /* @__PURE__ */ jsxs("div", { children: [
@@ -216,19 +216,13 @@ ${sign}점`, "bad");
         /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(CountPicker, { label: "라운드 수", unit: "라운드", value: rounds, onChange: setRounds, presets: [3, 5, 10], showInfinite: false, max: 30, customStart: 4 }) }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "국기 범위" }),
-          /* @__PURE__ */ jsx("div", { className: "flex flex-wrap gap-1.5", children: FLAG_REGIONS.map((r) => /* @__PURE__ */ jsxs(
-            "button",
-            {
-              type: "button",
-              onClick: () => setRegion(r.id),
-              className: "cursor-pointer whitespace-nowrap rounded-full border-2 px-3 py-1.5 text-sm font-bold transition-all " + (region === r.id ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"),
-              children: [
-                r.label,
-                /* @__PURE__ */ jsx("span", { className: "ml-1.5 text-[11px] font-semibold opacity-70", children: poolFor(r.id).length })
-              ]
-            },
-            r.id
-          )) }),
+          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-3", children: FLAG_REGIONS.map((r) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setRegion(r.id), className: optionClass(region === r.id), children: [
+            /* @__PURE__ */ jsx("div", { children: r.label }),
+            /* @__PURE__ */ jsxs("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: [
+              poolFor(r.id).length,
+              "개국"
+            ] })
+          ] }, r.id)) }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "‘전세계(주요국가)’는 익숙한 나라의 국기만 나와요." })
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
