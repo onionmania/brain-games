@@ -379,6 +379,18 @@ export function FlagGarlandIcon({ className }) {
     /* @__PURE__ */ jsx("path", { d: "M78 36 L94 36 L86 56 Z", fill: "#a855f7", stroke: "#334155", strokeWidth: "2.5", strokeLinejoin: "round" })
   ] });
 }
+export function SecretCodeIcon({ className }) {
+  const cards = [
+    { r: -14, x: 24, fill: "#bba5dd", l: "B" },
+    { r: 14, x: 76, fill: "#a6d7e8", l: "H" },
+    { r: 0, x: 50, fill: "#f2de86", l: "E" }
+  ];
+  return /* @__PURE__ */ jsx("svg", { viewBox: "0 0 100 100", className, "aria-hidden": "true", children: cards.map((c, i) => /* @__PURE__ */ jsxs("g", { transform: `rotate(${c.r} ${c.x} 70)`, children: [
+    /* @__PURE__ */ jsx("rect", { x: c.x - 17, y: 24, width: 34, height: 48, rx: 5, fill: "#fbf8f0", stroke: "#334155", strokeWidth: 2.5 }),
+    /* @__PURE__ */ jsx("rect", { x: c.x - 13, y: 28, width: 26, height: 40, rx: 2.5, fill: c.fill }),
+    /* @__PURE__ */ jsx("text", { x: c.x, y: 57, textAnchor: "middle", fontSize: 24, fontWeight: 900, fill: "#1f2937", fontFamily: "Georgia, 'Times New Roman', serif", children: c.l })
+  ] }, i)) });
+}
 const GAME_ICONS = {
   "칠교": TangramIcon,
   "결! 합!": GyulHapIcon,
@@ -398,7 +410,8 @@ const GAME_ICONS = {
   "큐브 세기": CubeCountIcon,
   "구슬 퍼즐": MarblePuzzleIcon,
   "기억의 조각": MemoryPiecesIcon,
-  "만국기": FlagGarlandIcon
+  "만국기": FlagGarlandIcon,
+  "비밀 코드": SecretCodeIcon
 };
 export function GameTitleIcon({ title, className }) {
   const Icon = GAME_ICONS[title];

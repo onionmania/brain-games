@@ -23,7 +23,8 @@ const ROUTES = {
   "/color-code": () => import("./routes/color-code.js"),
   "/number-names": () => import("./routes/number-names.js"),
   "/mix-match": () => import("./routes/mix-match.js"),
-  "/cube-count": () => import("./routes/cube-count.js")
+  "/cube-count": () => import("./routes/cube-count.js"),
+  "/secret-code": () => import("./routes/secret-code.js")
 };
 const titles = {};
 const screens = {};

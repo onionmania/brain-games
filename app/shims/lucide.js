@@ -23,6 +23,7 @@ function icon(name, nodes) {
   return Icon;
 }
 export const ArrowRight = icon("arrow-right", [["path", { "d": "M5 12h14" }], ["path", { "d": "m12 5 7 7-7 7" }]]);
+export const Bell = icon("bell", [["path", { "d": "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" }], ["path", { "d": "M10.3 21a1.94 1.94 0 0 0 3.4 0" }]]);
 export const BookOpen = icon("book-open", [["path", { "d": "M12 7v14" }], ["path", { "d": "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" }]]);
 export const Check = icon("check", [["path", { "d": "M20 6 9 17l-5-5" }]]);
 export const CheckCircle2 = icon("check-circle2", [["circle", { "cx": "12", "cy": "12", "r": "10" }], ["path", { "d": "m9 12 2 2 4-4" }]]);
@@ -45,6 +46,7 @@ export const Info = icon("info", [["circle", { "cx": "12", "cy": "12", "r": "10"
 export const Lightbulb = icon("lightbulb", [["path", { "d": "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" }], ["path", { "d": "M9 18h6" }], ["path", { "d": "M10 22h4" }]]);
 export const ListChecks = icon("list-checks", [["path", { "d": "m3 17 2 2 4-4" }], ["path", { "d": "m3 7 2 2 4-4" }], ["path", { "d": "M13 6h8" }], ["path", { "d": "M13 12h8" }], ["path", { "d": "M13 18h8" }]]);
 export const Loader2 = icon("loader2", [["path", { "d": "M21 12a9 9 0 1 1-6.219-8.56" }]]);
+export const Lock = icon("lock", [["rect", { "width": "18", "height": "11", "x": "3", "y": "11", "rx": "2", "ry": "2" }], ["path", { "d": "M7 11V7a5 5 0 0 1 10 0v4" }]]);
 export const MapPin = icon("map-pin", [["path", { "d": "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" }], ["circle", { "cx": "12", "cy": "10", "r": "3" }]]);
 export const Maximize2 = icon("maximize2", [["polyline", { "points": "15 3 21 3 21 9" }], ["polyline", { "points": "9 21 3 21 3 15" }], ["line", { "x1": "21", "x2": "14", "y1": "3", "y2": "10" }], ["line", { "x1": "3", "x2": "10", "y1": "21", "y2": "14" }]]);
 export const Minus = icon("minus", [["path", { "d": "M5 12h14" }]]);

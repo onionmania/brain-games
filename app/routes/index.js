@@ -2,7 +2,7 @@ import { jsx, jsxs } from "../../vendor/react.js";
 import { createFileRoute, Link } from "../shims/router.js";
 import { Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
 import { useTheme } from "../hooks/use-theme.js";
-import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon } from "../components/GameIcons.js";
+import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
 const TV_SHOWS = {
   "cube-count": {
@@ -10,6 +10,12 @@ const TV_SHOWS = {
     iconType: "devil",
     // 방송 영상 주소를 알게 되면 url에 넣어 주세요.
     episodes: [{ title: "데블스 플랜 시즌3", url: null }]
+  },
+  "secret-code": {
+    show: "데블스 플랜",
+    iconType: "devil",
+    // 방송 영상 주소를 알게 되면 url에 넣어 주세요.
+    episodes: [{ title: "데블스 플랜 시즌3 (유배지 매치)", url: null }]
   },
   "flag-garland": {
     show: "데블스 플랜",
@@ -86,7 +92,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "두뇌 활동 게임" },
-      { name: "description", content: "두뇌 활동을 위한 게임 모음 — 수 연산, 논리·추론, 공간·관찰, 탐험·기억 18가지 게임." },
+      { name: "description", content: "두뇌 활동을 위한 게임 모음 — 수 연산, 논리·추론, 공간·관찰, 탐험·기억 20가지 게임." },
       { property: "og:title", content: "두뇌 활동 게임" },
       { property: "og:description", content: "수·연산, 논리·추론, 공간·관찰, 탐험·기억 게임을 즐겨보세요." },
       { property: "og:type", content: "website" },
@@ -121,7 +127,8 @@ const categories = [
       { kind: "gyul", to: "/gyul-hap", label: "결! 합!", Icon: GyulHapIcon, tone: "accent" },
       { kind: "prime", to: "/prime-hunt", label: "소수 찾기", Icon: PrimeHuntIcon, tone: "success" },
       { kind: "mystery", to: "/mystery-sign", label: "미스터리 사인", Icon: MysteryIcon, tone: "primary" },
-      { kind: "mix-match", to: "/mix-match", label: "믹스 앤 매치", Icon: MixMatchIcon, tone: "primary" }
+      { kind: "mix-match", to: "/mix-match", label: "믹스 앤 매치", Icon: MixMatchIcon, tone: "primary" },
+      { kind: "secret-code", to: "/secret-code", label: "비밀 코드", Icon: SecretCodeIcon, tone: "accent", gradient: "from-violet-400/20 via-transparent to-amber-300/20" }
     ]
   },
   {
