@@ -146,7 +146,7 @@ const categories = [
     title: "탐험·기억",
     games: [
       { kind: "picture-match", to: "/picture-match", label: "짝 맞추기", Icon: PictureMatchIcon, tone: "primary" },
-      { kind: "memory-pieces", to: "/memory-pieces", label: "기억의 조각", Icon: MemoryPiecesIcon, tone: "accent", gradient: "from-teal-300/20 via-transparent to-violet-400/15" },
+      { kind: "memory-pieces", to: "/memory-pieces", label: "기억의 조각", Icon: MemoryPiecesIcon, tone: "accent", gradient: "from-teal-300/20 via-transparent to-violet-400/15", disabled: true },
       { kind: "flag-garland", to: "/flag-garland", label: "만국기", Icon: FlagGarlandIcon, tone: "accent", gradient: "from-rose-400/20 via-transparent to-sky-400/15" },
       { kind: "korea", to: "/korea-explorer", label: "대한민국 탐험", Icon: KoreaIcon, tone: "primary", gradient: "from-sky-400/20 via-transparent to-rose-400/15" },
       { kind: "globe", to: "/globe-explorer", label: "지구본 탐험", Icon: GlobeGameIcon, tone: "accent", gradient: "from-sky-400/20 via-transparent to-emerald-400/15" }
@@ -156,6 +156,15 @@ const categories = [
 function GameCard({ game }) {
   const tv = TV_SHOWS[game.kind];
   const { Icon } = game;
+  if (game.disabled) {
+    return /* @__PURE__ */ jsxs("div", { className: "relative", "aria-disabled": "true", title: "준비 중인 게임이에요", children: [
+      /* @__PURE__ */ jsxs("div", { className: "relative block aspect-square cursor-not-allowed select-none overflow-hidden rounded-2xl border border-dashed border-border bg-muted/40 px-2 py-3 opacity-55 grayscale sm:p-4 lg:p-5", children: [
+        /* @__PURE__ */ jsx(Icon, { className: "absolute left-1/2 top-[40%] h-[62px] w-[62px] shrink-0 -translate-x-1/2 -translate-y-1/2 text-foreground sm:h-[70px] sm:w-[70px] lg:h-[88px] lg:w-[88px]" }),
+        /* @__PURE__ */ jsx("span", { className: "absolute inset-x-1 top-[76%] -translate-y-1/2 break-keep text-center text-lg font-extrabold leading-tight text-foreground sm:text-xl lg:text-2xl", children: game.label })
+      ] }),
+      /* @__PURE__ */ jsx("span", { className: "absolute right-2.5 top-2.5 rounded-full border border-border bg-card px-2 py-0.5 text-xs font-bold text-muted-foreground shadow-sm", children: "준비 중" })
+    ] });
+  }
   return /* @__PURE__ */ jsxs("div", { className: "group/card relative transition-transform duration-200 hover:-translate-y-1.5", children: [
     /* @__PURE__ */ jsxs(
       Link,

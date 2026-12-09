@@ -364,19 +364,59 @@ export function MemoryPiecesIcon({ className }) {
   ] });
 }
 export function FlagGarlandIcon({ className }) {
+  const W = 42;
+  const H = 28;
+  const spots = [
+    { x: 5, y: 19 },
+    { x: 53, y: 19 },
+    { x: 5, y: 53 },
+    { x: 53, y: 53 }
+  ];
+  const bars = (cx, cy, deg, pattern) => /* @__PURE__ */ jsx("g", { transform: `rotate(${deg} ${cx} ${cy})`, children: [0, 1, 2].map(
+    (i) => pattern[i] ? /* @__PURE__ */ jsx("rect", { x: cx - 4, y: cy - 3.2 + i * 2.4, width: 8, height: 1.5, fill: "#000" }, i) : /* @__PURE__ */ jsxs("g", { children: [
+      /* @__PURE__ */ jsx("rect", { x: cx - 4, y: cy - 3.2 + i * 2.4, width: 3.4, height: 1.5, fill: "#000" }),
+      /* @__PURE__ */ jsx("rect", { x: cx + 0.6, y: cy - 3.2 + i * 2.4, width: 3.4, height: 1.5, fill: "#000" })
+    ] }, i)
+  ) });
   const flags = [
-    { x: 12, c: "#ef4444" },
-    { x: 30, c: "#3b82f6" },
-    { x: 48, c: "#facc15" },
-    { x: 66, c: "#22c55e" }
+    // 대한민국
+    /* @__PURE__ */ jsxs("g", { children: [
+      /* @__PURE__ */ jsx("rect", { width: W, height: H, fill: "#fff" }),
+      /* @__PURE__ */ jsxs("g", { transform: `rotate(33.7 ${W / 2} ${H / 2})`, children: [
+        /* @__PURE__ */ jsx("path", { d: `M${W / 2 - 7} ${H / 2} A7 7 0 0 1 ${W / 2 + 7} ${H / 2} A3.5 3.5 0 0 1 ${W / 2} ${H / 2} A3.5 3.5 0 0 0 ${W / 2 - 7} ${H / 2} Z`, fill: "#cd2e3a" }),
+        /* @__PURE__ */ jsx("path", { d: `M${W / 2 - 7} ${H / 2} A7 7 0 0 0 ${W / 2 + 7} ${H / 2} A3.5 3.5 0 0 1 ${W / 2} ${H / 2} A3.5 3.5 0 0 0 ${W / 2 - 7} ${H / 2} Z`, fill: "#0047a0" })
+      ] }),
+      bars(8, 6.5, -56.3, [1, 1, 1]),
+      bars(W - 8, H - 6.5, -56.3, [0, 0, 0]),
+      bars(W - 8, 6.5, 56.3, [1, 0, 1]),
+      bars(8, H - 6.5, 56.3, [0, 1, 0])
+    ] }, "kr"),
+    // 미국
+    /* @__PURE__ */ jsxs("g", { children: [
+      Array.from({ length: 13 }, (_, i) => /* @__PURE__ */ jsx("rect", { y: H / 13 * i, width: W, height: H / 13 + 0.2, fill: i % 2 ? "#fff" : "#b22234" }, i)),
+      /* @__PURE__ */ jsx("rect", { width: W * 0.42, height: H / 13 * 7, fill: "#3c3b6e" }),
+      [0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => /* @__PURE__ */ jsx("circle", { cx: 2.6 + c * 4.3 + r % 2 * 2, cy: 2.6 + r * 4.7, r: 0.9, fill: "#fff" }, `${r}${c}`)))
+    ] }, "us"),
+    // 영국
+    /* @__PURE__ */ jsxs("g", { children: [
+      /* @__PURE__ */ jsx("rect", { width: W, height: H, fill: "#012169" }),
+      /* @__PURE__ */ jsx("path", { d: `M0 0 L${W} ${H} M${W} 0 L0 ${H}`, stroke: "#fff", strokeWidth: 5.6 }),
+      /* @__PURE__ */ jsx("path", { d: `M0 0 L${W} ${H} M${W} 0 L0 ${H}`, stroke: "#c8102e", strokeWidth: 1.9 }),
+      /* @__PURE__ */ jsx("path", { d: `M${W / 2} 0 V${H} M0 ${H / 2} H${W}`, stroke: "#fff", strokeWidth: 9 }),
+      /* @__PURE__ */ jsx("path", { d: `M${W / 2} 0 V${H} M0 ${H / 2} H${W}`, stroke: "#c8102e", strokeWidth: 5.4 })
+    ] }, "uk"),
+    // 일본
+    /* @__PURE__ */ jsxs("g", { children: [
+      /* @__PURE__ */ jsx("rect", { width: W, height: H, fill: "#fff" }),
+      /* @__PURE__ */ jsx("circle", { cx: W / 2, cy: H / 2, r: 8.4, fill: "#bc002d" })
+    ] }, "jp")
   ];
   return /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 100 100", className, "aria-hidden": "true", children: [
-    /* @__PURE__ */ jsx("path", { d: "M6 24 Q50 52 94 24", fill: "none", stroke: "currentColor", strokeOpacity: "0.7", strokeWidth: "3", strokeLinecap: "round" }),
-    flags.map((f, i) => {
-      const y = 24 + 22 * Math.sin((f.x + 9) / 100 * Math.PI) * 0.9;
-      return /* @__PURE__ */ jsx("path", { d: `M${f.x} ${y - 2} L${f.x + 18} ${y - 2} L${f.x + 9} ${y + 20} Z`, fill: f.c, stroke: "#334155", strokeWidth: "2.5", strokeLinejoin: "round" }, i);
-    }),
-    /* @__PURE__ */ jsx("path", { d: "M78 36 L94 36 L86 56 Z", fill: "#a855f7", stroke: "#334155", strokeWidth: "2.5", strokeLinejoin: "round" })
+    /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsx("clipPath", { id: "fg-clip", children: /* @__PURE__ */ jsx("rect", { width: W, height: H, rx: 3 }) }) }),
+    flags.map((f, i) => /* @__PURE__ */ jsxs("g", { transform: `translate(${spots[i].x} ${spots[i].y})`, children: [
+      /* @__PURE__ */ jsx("g", { clipPath: "url(#fg-clip)", children: f }),
+      /* @__PURE__ */ jsx("rect", { width: W, height: H, rx: 3, fill: "none", stroke: "#334155", strokeWidth: 2.2 })
+    ] }, i))
   ] });
 }
 export function SecretCodeIcon({ className }) {
@@ -385,11 +425,11 @@ export function SecretCodeIcon({ className }) {
     { r: 14, x: 76, fill: "#a6d7e8", l: "H" },
     { r: 0, x: 50, fill: "#f2de86", l: "E" }
   ];
-  return /* @__PURE__ */ jsx("svg", { viewBox: "0 0 100 100", className, "aria-hidden": "true", children: cards.map((c, i) => /* @__PURE__ */ jsxs("g", { transform: `rotate(${c.r} ${c.x} 70)`, children: [
+  return /* @__PURE__ */ jsx("svg", { viewBox: "0 0 100 100", className, "aria-hidden": "true", children: /* @__PURE__ */ jsx("g", { transform: "translate(50 50) scale(0.8) translate(-50 -50)", children: cards.map((c, i) => /* @__PURE__ */ jsxs("g", { transform: `rotate(${c.r} ${c.x} 70)`, children: [
     /* @__PURE__ */ jsx("rect", { x: c.x - 17, y: 24, width: 34, height: 48, rx: 5, fill: "#fbf8f0", stroke: "#334155", strokeWidth: 2.5 }),
     /* @__PURE__ */ jsx("rect", { x: c.x - 13, y: 28, width: 26, height: 40, rx: 2.5, fill: c.fill }),
     /* @__PURE__ */ jsx("text", { x: c.x, y: 57, textAnchor: "middle", fontSize: 24, fontWeight: 900, fill: "#1f2937", fontFamily: "Georgia, 'Times New Roman', serif", children: c.l })
-  ] }, i)) });
+  ] }, i)) }) });
 }
 const GAME_ICONS = {
   "칠교": TangramIcon,

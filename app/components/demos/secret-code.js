@@ -1,5 +1,5 @@
 import { Fragment, jsx, jsxs } from "../../../vendor/react.js";
-import { CodeCardG, ShapeGlyph } from "../SecretCodeCard.js";
+import { CodeCardG, PICK_COLOR, ShapeGlyph } from "../SecretCodeCard.js";
 import { colorOf } from "../../lib/secret-code.js";
 import { C, FloatText, Stamp, Svg, Tap, easeOut, lerp, pop, seg } from "./kit.js";
 const mk = (i, color, shape) => ({ letter: String.fromCharCode(65 + i), num: i + 1, color, shape });
@@ -16,7 +16,7 @@ const CARDS = [
 const ANSWER = [1, 4, 7];
 const CW = 44;
 const CH = CW * 80 / 60;
-const card = (i) => ({ x: 22 + i % 4 * (CW + 8), y: 40 + Math.floor(i / 4) * (CH + 10) });
+const card = (i) => ({ x: 18 + i % 4 * (CW + 8), y: 36 + Math.floor(i / 4) * (CH + 10) });
 const CONDS = [
   ["카드 3장 숫자의 합은 15"],
   ["카드의 색은 모두 다르다"],
@@ -74,7 +74,7 @@ export const secretCodeDemo = {
     const condShown = step === 0 ? 0 : step === 1 ? Math.min(4, Math.floor(t / 750) + 1) : 4;
     const done = step === 3;
     return /* @__PURE__ */ jsxs(Svg, { children: [
-      /* @__PURE__ */ jsx("rect", { x: 10, y: 28, width: 214, height: 2 * CH + 26, rx: 12, fill: "#1d1a2b" }),
+      /* @__PURE__ */ jsx("rect", { x: 8, y: 26, width: 220, height: 2 * CH + 30, rx: 12, fill: "#1d1a2b" }),
       CARDS.map((c, i) => {
         const p = card(i);
         const appear = step === 0 ? pop(seg(t, i * 160, 380)) : 1;
@@ -84,10 +84,7 @@ export const secretCodeDemo = {
         const lift = sel ? -4 : 0;
         const cx = p.x + CW / 2;
         const cy = p.y + CH / 2;
-        return /* @__PURE__ */ jsxs("g", { transform: `translate(${cx} ${cy + lift}) scale(${appear}) translate(${-cx} ${-cy})`, children: [
-          sel && /* @__PURE__ */ jsx("rect", { x: p.x - 3, y: p.y - 3, width: CW + 6, height: CH + 6, rx: 6, fill: "none", stroke: done ? "#fbbf24" : C.primary, strokeWidth: 3.5 }),
-          /* @__PURE__ */ jsx(CodeCardG, { card: c, x: p.x, y: p.y, w: CW, opacity: dim })
-        ] }, i);
+        return /* @__PURE__ */ jsx("g", { transform: `translate(${cx} ${cy + lift}) scale(${appear}) translate(${-cx} ${-cy})`, children: /* @__PURE__ */ jsx(CodeCardG, { card: c, x: p.x, y: p.y, w: CW, opacity: dim, ring: sel ? PICK_COLOR : void 0 }) }, i);
       }),
       step === 0 && t > 1700 && /* @__PURE__ */ jsx("g", { opacity: seg(t, 1700, 300), children: /* @__PURE__ */ jsx("text", { x: 117, y: 22, textAnchor: "middle", fontSize: 12, fontWeight: 800, fill: C.fg, children: "A=1 · B=2 · C=3 · … · H=8" }) }),
       /* @__PURE__ */ jsx("rect", { x: PX - 8, y: 28, width: PW + 14, height: 158, rx: 12, fill: C.card, stroke: C.border, strokeWidth: 1.5 }),
@@ -124,7 +121,7 @@ export const secretCodeDemo = {
         const y = 202;
         const fly = done ? easeOut(seg(t, 200 + k * 250, 500)) : 1;
         return /* @__PURE__ */ jsxs("g", { children: [
-          /* @__PURE__ */ jsx("rect", { x, y, width: 44, height: 50, rx: 9, fill: filled ? done ? "rgba(251,191,36,0.18)" : "transparent" : "transparent", stroke: filled ? done ? "#fbbf24" : C.primary : C.muted, strokeDasharray: filled ? void 0 : "5 4", strokeWidth: 2.2 }),
+          /* @__PURE__ */ jsx("rect", { x, y, width: 44, height: 50, rx: 9, fill: filled ? "rgba(255,122,26,0.12)" : "transparent", stroke: filled ? PICK_COLOR : C.muted, strokeDasharray: filled ? void 0 : "5 4", strokeWidth: 2.2 }),
           filled && /* @__PURE__ */ jsx("text", { x: x + 22, y: lerp(y + 18, y + 37, fly), opacity: fly, textAnchor: "middle", fontSize: 28, fontWeight: 900, fill: C.fg, fontFamily: "Georgia, 'Times New Roman', serif", children: CARDS[i].letter }),
           !filled && /* @__PURE__ */ jsx("text", { x: x + 22, y: y + 34, textAnchor: "middle", fontSize: 20, fontWeight: 800, fill: C.muted, children: "?" })
         ] }, k);

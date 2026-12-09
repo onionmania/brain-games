@@ -1,6 +1,7 @@
 import { Fragment, jsx, jsxs } from "../../vendor/react.js";
 import { colorOf } from "../lib/secret-code.js";
 const INK = "#1f2937";
+export const PICK_COLOR = "#ff7a1a";
 export function ShapeGlyph({ shape, cx, cy, r, fill = INK }) {
   switch (shape) {
     case "circle":
@@ -22,10 +23,11 @@ export function ShapeGlyph({ shape, cx, cy, r, fill = INK }) {
     }
   }
 }
-function CardBody({ card }) {
+function CardBody({ card, ring }) {
   const c = colorOf(card.color);
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx("rect", { x: "0.75", y: "0.75", width: "58.5", height: "78.5", rx: "5", fill: "#fbf8f0", stroke: "#cfc6b3", strokeWidth: "1.5" }),
+    ring && /* @__PURE__ */ jsx("rect", { x: "2", y: "2", width: "56", height: "76", rx: "4", fill: "none", stroke: ring, strokeWidth: "4" }),
     /* @__PURE__ */ jsx("rect", { x: "4.5", y: "4.5", width: "51", height: "71", rx: "2.5", fill: c.fill, stroke: c.ink, strokeOpacity: "0.55", strokeWidth: "1.2" }),
     /* @__PURE__ */ jsx("rect", { x: "7", y: "7", width: "46", height: "66", rx: "1.5", fill: "none", stroke: c.ink, strokeOpacity: "0.35", strokeWidth: "0.8" }),
     /* @__PURE__ */ jsx("text", { x: "30", y: "31", textAnchor: "middle", fontSize: "23", fontWeight: "900", fill: INK, fontFamily: "Georgia, 'Times New Roman', serif", children: card.letter }),
@@ -33,11 +35,20 @@ function CardBody({ card }) {
     /* @__PURE__ */ jsx(ShapeGlyph, { shape: card.shape, cx: 30, cy: 63, r: 5.4 })
   ] });
 }
-export function CodeCardFace({ card, dim = false }) {
-  return /* @__PURE__ */ jsx("svg", { viewBox: "0 0 60 80", className: "block h-auto w-full", "aria-hidden": "true", style: { opacity: dim ? 0.28 : 1 }, children: /* @__PURE__ */ jsx(CardBody, { card }) });
+export function CodeCardFace({ card, dim = false, ring }) {
+  return /* @__PURE__ */ jsx(
+    "svg",
+    {
+      viewBox: "0 0 60 80",
+      className: "block h-auto w-full overflow-visible",
+      "aria-hidden": "true",
+      style: { opacity: dim ? 0.28 : 1, filter: ring ? `drop-shadow(0 0 7px ${ring})` : void 0 },
+      children: /* @__PURE__ */ jsx(CardBody, { card, ring })
+    }
+  );
 }
-export function CodeCardG({ card, x, y, w, opacity = 1 }) {
-  return /* @__PURE__ */ jsx("g", { transform: `translate(${x} ${y}) scale(${w / 60})`, opacity, children: /* @__PURE__ */ jsx(CardBody, { card }) });
+export function CodeCardG({ card, x, y, w, opacity = 1, ring }) {
+  return /* @__PURE__ */ jsx("g", { transform: `translate(${x} ${y}) scale(${w / 60})`, opacity, children: /* @__PURE__ */ jsx(CardBody, { card, ring }) });
 }
 export function ColorChip({ color }) {
   const c = colorOf(color);

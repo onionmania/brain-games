@@ -9,7 +9,7 @@ import { Counter, PlayerNameInputs } from "../components/PlayerSetup.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { CountPicker, PLAYER_HINT, StartButton, ToggleRow, optionClass, sectionLabelClass } from "../components/SetupUI.js";
-import { CodeCardFace, ConditionText } from "../components/SecretCodeCard.js";
+import { CodeCardFace, ConditionText, PICK_COLOR } from "../components/SecretCodeCard.js";
 import { playClear, playCorrect, playTick, playWrong } from "../lib/sfx.js";
 import { SECRET_DIFFICULTIES, checkEach, isAnswer, makePuzzle } from "../lib/secret-code.js";
 export const Route = createFileRoute("/secret-code")({
@@ -303,10 +303,10 @@ function SecretCodeGame() {
                   "aria-label": `${card.letter} ${card.num}`,
                   "aria-pressed": sel,
                   "data-card": card.letter,
-                  className: `relative cursor-pointer rounded-md transition-all duration-150 ${sel ? "-translate-y-1 ring-4 ring-primary" : ""} ${isAns ? "ring-4 ring-amber-400 shadow-[0_0_22px_rgba(251,191,36,0.7)]" : ""} ${!done ? "hover:-translate-y-0.5" : ""}`,
+                  className: `relative cursor-pointer transition-transform duration-150 ${sel ? "-translate-y-1" : ""} ${!done ? "hover:-translate-y-0.5" : ""}`,
                   children: [
-                    /* @__PURE__ */ jsx(CodeCardFace, { card, dim }),
-                    sel && /* @__PURE__ */ jsx("span", { className: "absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-black text-primary-foreground shadow", children: /* @__PURE__ */ jsx(Check, { className: "h-4 w-4" }) })
+                    /* @__PURE__ */ jsx(CodeCardFace, { card, dim, ring: sel || isAns ? PICK_COLOR : void 0 }),
+                    sel && /* @__PURE__ */ jsx("span", { className: "absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full text-xs font-black text-white shadow", style: { background: PICK_COLOR }, children: /* @__PURE__ */ jsx(Check, { className: "h-4 w-4" }) })
                   ]
                 },
                 card.letter
@@ -364,8 +364,8 @@ function SecretCodeGame() {
             return /* @__PURE__ */ jsx(
               "span",
               {
-                className: `flex h-14 w-12 items-center justify-center rounded-xl border-2 text-3xl font-black ${done ? "border-amber-400 bg-amber-400/15 text-foreground" : letter ? "border-primary bg-primary/10" : "border-dashed border-border text-muted-foreground"}`,
-                style: { fontFamily: "Georgia, 'Times New Roman', serif" },
+                className: `flex h-14 w-12 items-center justify-center rounded-xl border-2 text-3xl font-black ${letter ? "text-foreground" : "border-dashed border-border text-muted-foreground"}`,
+                style: { fontFamily: "Georgia, 'Times New Roman', serif", ...letter ? { borderColor: PICK_COLOR, background: "rgba(255,122,26,0.12)" } : {} },
                 children: letter || "?"
               },
               k
