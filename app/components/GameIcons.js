@@ -420,17 +420,18 @@ export function FlagGarlandIcon({ className }) {
   ] });
 }
 export function AppleBoxIcon({ className }) {
-  const apple = (cx, n) => /* @__PURE__ */ jsxs("g", { children: [
-    /* @__PURE__ */ jsx("path", { d: `M${cx} 36 q1 -8 8 -10`, stroke: "#6b4423", strokeWidth: 2.4, fill: "none", strokeLinecap: "round" }),
-    /* @__PURE__ */ jsx("path", { d: `M${cx + 2} 33 q8 -8 14 -2 q-5 7 -14 2z`, fill: "#4ade80", stroke: "#15803d", strokeWidth: 1.2 }),
-    /* @__PURE__ */ jsx("circle", { cx, cy: 54, r: 19, fill: "#e5484d", stroke: "#7f1d1d", strokeWidth: 2.4 }),
-    /* @__PURE__ */ jsx("ellipse", { cx: cx - 7, cy: 45, rx: 4.5, ry: 2.8, fill: "#fff", opacity: 0.35, transform: `rotate(-35 ${cx - 7} 45)` }),
-    /* @__PURE__ */ jsx("text", { x: cx, y: 62, textAnchor: "middle", fontSize: 22, fontWeight: 900, fill: "#fff", stroke: "#7f1d1d", strokeWidth: 0.8, paintOrder: "stroke", children: n })
+  const tok = (cx, n, fill, ring) => /* @__PURE__ */ jsxs("g", { children: [
+    ring && /* @__PURE__ */ jsx("ellipse", { cx, cy: 47, rx: 21, ry: 7, transform: `rotate(-22 ${cx} 47)`, fill: "none", stroke: "#fde68a", strokeWidth: 3 }),
+    /* @__PURE__ */ jsx("circle", { cx, cy: 47, r: 15, fill, stroke: "#334155", strokeWidth: 2.4 }),
+    /* @__PURE__ */ jsx("ellipse", { cx: cx - 5.5, cy: 40, rx: 4, ry: 2.4, fill: "#fff", opacity: 0.4, transform: `rotate(-35 ${cx - 5.5} 40)` }),
+    /* @__PURE__ */ jsx("text", { x: cx, y: 54, textAnchor: "middle", fontSize: 20, fontWeight: 900, fill: "#fff", stroke: "#334155", strokeWidth: 2.2, paintOrder: "stroke", children: n })
   ] }, n);
-  return /* @__PURE__ */ jsx("svg", { viewBox: "0 0 100 100", className, "aria-hidden": "true", children: /* @__PURE__ */ jsxs("g", { transform: "translate(50 50) scale(0.86) translate(-50 -50)", children: [
-    /* @__PURE__ */ jsx("rect", { x: 6, y: 22, width: 88, height: 58, rx: 10, fill: "rgba(16,185,129,0.18)", stroke: "#10b981", strokeWidth: 4 }),
-    apple(30, "3"),
-    apple(70, "7")
+  return /* @__PURE__ */ jsx("svg", { viewBox: "0 0 100 100", className, "aria-hidden": "true", children: /* @__PURE__ */ jsxs("g", { transform: "translate(50 50) scale(0.9) translate(-50 -50)", children: [
+    /* @__PURE__ */ jsx("rect", { x: 5, y: 20, width: 90, height: 56, rx: 10, fill: "rgba(16,185,129,0.18)", stroke: "#10b981", strokeWidth: 4 }),
+    tok(30, "3", "#f97316"),
+    tok(70, "7", "#8b5cf6", true),
+    /* @__PURE__ */ jsx("rect", { x: 32, y: 80, width: 36, height: 16, rx: 8, fill: "#10b981" }),
+    /* @__PURE__ */ jsx("text", { x: 50, y: 92, textAnchor: "middle", fontSize: 12, fontWeight: 900, fill: "#fff", children: "= 10" })
   ] }) });
 }
 export function SecretCodeIcon({ className }) {
@@ -466,7 +467,7 @@ const GAME_ICONS = {
   "기억의 조각": MemoryPiecesIcon,
   "만국기": FlagGarlandIcon,
   "비밀 코드": SecretCodeIcon,
-  "사과 게임": AppleBoxIcon
+  "10 만들기": AppleBoxIcon
 };
 export function GameTitleIcon({ title, className }) {
   const Icon = GAME_ICONS[title];

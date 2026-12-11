@@ -7,15 +7,16 @@ import { HowToPlay } from "../components/HowToPlay.js";
 import { appleBoxDemo } from "../components/demos/apple-box.js";
 import { ResultScreen } from "../components/ResultScreen.js";
 import { StartButton, ToggleRow, optionClass, sectionLabelClass } from "../components/SetupUI.js";
+import { THEMES, TokenBody, TokenSvg } from "../components/AppleBoxToken.js";
 import { playClear, playCorrect, playTick } from "../lib/sfx.js";
 import { BOARD_SIZES, findMoves, makeBoard, pickHint, rectCells, rectSum } from "../lib/apple-box.js";
 export const Route = createFileRoute("/apple-box")({
   head: () => ({
     meta: [
-      { title: "사과 게임 — 두뇌 활동 게임" },
-      { name: "description", content: "드래그로 사과를 묶어 숫자의 합이 10이 되면 지우는 게임. 제한 시간 안에 최대한 많이 지워 보세요." },
-      { property: "og:title", content: "사과 게임 — 두뇌 활동 게임" },
-      { property: "og:description", content: "합이 10이 되는 사과 묶음을 찾아 지우는 수 감각 게임." },
+      { title: "10 만들기 — 두뇌 활동 게임" },
+      { name: "description", content: "드래그로 숫자 그림을 묶어 합이 10이 되면 지우는 게임. 제한 시간 안에 최대한 많이 지워 보세요." },
+      { property: "og:title", content: "10 만들기 — 두뇌 활동 게임" },
+      { property: "og:description", content: "합이 10이 되는 묶음을 찾아 지우는 수 감각 게임." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" }
     ]
@@ -39,22 +40,8 @@ const writeBest = (k, v) => {
   } catch {
   }
 };
-const Apple = memo(function Apple2({ v, gone, lit }) {
-  return /* @__PURE__ */ jsx("div", { className: "flex items-center justify-center p-[6%]", children: /* @__PURE__ */ jsxs(
-    "svg",
-    {
-      viewBox: "0 0 40 40",
-      className: `h-full w-full transition-all duration-300 ${gone ? "scale-50 opacity-0" : lit ? "scale-110 brightness-110" : ""}`,
-      "aria-hidden": "true",
-      children: [
-        /* @__PURE__ */ jsx("path", { d: "M20 9 Q21 4 26 3", stroke: "#6b4423", strokeWidth: "2", fill: "none", strokeLinecap: "round" }),
-        /* @__PURE__ */ jsx("path", { d: "M22 7 Q28 2 31 6 Q27 10 22 7Z", fill: "#4ade80", stroke: "#15803d", strokeWidth: "1" }),
-        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "23", r: "15.5", fill: lit ? "#ff5a4f" : "#e5484d", stroke: "#7f1d1d", strokeWidth: "1.6" }),
-        /* @__PURE__ */ jsx("ellipse", { cx: "13.5", cy: "15.5", rx: "3.6", ry: "2.2", fill: "#fff", opacity: "0.35", transform: "rotate(-35 13.5 15.5)" }),
-        !gone && /* @__PURE__ */ jsx("text", { x: "20", y: "29.5", textAnchor: "middle", fontSize: "19", fontWeight: "900", fill: "#fff", stroke: "#7f1d1d", strokeWidth: "0.6", paintOrder: "stroke", children: v })
-      ]
-    }
-  ) });
+const Cell = memo(function Cell2({ theme, v, gone, lit }) {
+  return /* @__PURE__ */ jsx(TokenSvg, { theme, v, gone, lit });
 });
 function AppleBoxGame() {
   const [phase, setPhase] = useState("setup");
@@ -62,6 +49,8 @@ function AppleBoxGame() {
   const [timeLimit, setTimeLimit] = useState(120);
   const [sizeKey, setSizeKey] = useState("normal");
   const [hintOn, setHintOn] = useState(true);
+  const [theme, setTheme] = useState("fruit");
+  const th = THEMES.find((x) => x.key === theme);
   const size = BOARD_SIZES.find((s) => s.key === sizeKey);
   const { cols, rows } = size;
   const [vals, setVals] = useState([]);
@@ -203,14 +192,14 @@ function AppleBoxGame() {
   };
   if (phase === "setup") {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
-      /* @__PURE__ */ jsx(GameTopBar, { title: "사과 게임", setup: true }),
+      /* @__PURE__ */ jsx(GameTopBar, { title: "10 만들기", setup: true }),
       /* @__PURE__ */ jsxs("div", { className: "setup-boxed mt-8 space-y-4", children: [
         /* @__PURE__ */ jsxs(HowToPlay, { demo: appleBoxDemo, children: [
-          "사과마다 1~9 숫자가 적혀 있어요. 손가락이나 마우스로 ",
+          "그림마다 1~9 숫자가 적혀 있어요. 손가락이나 마우스로 ",
           /* @__PURE__ */ jsx("b", { children: "직사각형" }),
           "을 그려서, 안에 있는 숫자를 모두 더한 값이 ",
           /* @__PURE__ */ jsx("b", { children: "정확히 10" }),
-          "이 되면 그 사과들이 지워져요. 지운 사과는 한 개에 1점! 이미 지운 빈칸은 0으로 계산하니까 빈칸을 가로질러도 돼요. 제한 시간 안에 최대한 많이 지워 보세요."
+          "이 되면 그 그림들이 지워져요. 지운 그림은 한 개에 1점! 이미 지운 빈칸은 0으로 계산하니까 빈칸을 가로질러도 돼요. 제한 시간 안에 최대한 많이 지워 보세요."
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "게임 모드" }),
@@ -240,11 +229,19 @@ function AppleBoxGame() {
               s.cols,
               "×",
               s.rows,
-              " · 사과 ",
+              " · 그림 ",
               s.cols * s.rows,
               "개"
             ] })
           ] }, s.key)) })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "그림 테마" }),
+          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-3 gap-2", children: THEMES.map((x) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setTheme(x.key), className: optionClass(theme === x.key), children: [
+            /* @__PURE__ */ jsx("div", { className: `mx-auto mb-1 flex w-fit items-center gap-0.5 rounded-lg px-1.5 py-1 ${x.board}`, children: [3, 7].map((n) => /* @__PURE__ */ jsx("svg", { viewBox: "0 0 40 40", className: "h-8 w-8", "aria-hidden": "true", children: /* @__PURE__ */ jsx(TokenBody, { theme: x.key, v: n }) }, n)) }),
+            /* @__PURE__ */ jsx("div", { children: x.label }),
+            /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: x.desc })
+          ] }, x.key)) })
         ] }),
         /* @__PURE__ */ jsx("div", { className: "grid gap-3 sm:grid-cols-2", children: /* @__PURE__ */ jsx(ToggleRow, { label: "힌트 쓰기", desc: timed ? `한 판에 ${HINTS_PER_ROUND}번, 지울 수 있는 곳 하나를 알려 줘요.` : "지울 수 있는 곳 하나를 알려 줘요.", checked: hintOn, onChange: setHintOn }) }),
         /* @__PURE__ */ jsx(StartButton, { onClick: startGame })
@@ -253,8 +250,8 @@ function AppleBoxGame() {
   }
   if (phase === "result") {
     const perfect = cleared === total;
-    return /* @__PURE__ */ jsx(ResultScreen, { title: "사과 게임", scores: [score], displayName: () => "나", onNewGame: () => setPhase("setup"), detail: () => `${total}개 중 ${cleared}개 지움`, children: /* @__PURE__ */ jsxs("div", { className: "mt-6 space-y-3 text-center", children: [
-      perfect && /* @__PURE__ */ jsx("p", { className: "text-lg font-black text-success", children: "🍎 퍼펙트! 사과를 모두 지웠어요!" }),
+    return /* @__PURE__ */ jsx(ResultScreen, { title: "10 만들기", scores: [score], displayName: () => "나", onNewGame: () => setPhase("setup"), detail: () => `${total}개 중 ${cleared}개 지움`, children: /* @__PURE__ */ jsxs("div", { className: "mt-6 space-y-3 text-center", children: [
+      perfect && /* @__PURE__ */ jsx("p", { className: "text-lg font-black text-success", children: "🎉 퍼펙트! 모두 지웠어요!" }),
       timed && /* @__PURE__ */ jsxs("p", { className: "text-sm font-semibold text-muted-foreground", children: [
         newBest ? "🎉 새 최고 기록이에요! " : "",
         "이 설정의 최고 기록: ",
@@ -291,7 +288,7 @@ function AppleBoxGame() {
   return /* @__PURE__ */ jsxs("div", { className: "min-h-screen bg-background text-foreground", children: [
     /* @__PURE__ */ jsx("style", { children: `@keyframes ab-float{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-48px) scale(1)}}@keyframes ab-pulse{0%,100%{opacity:.35}50%{opacity:1}}` }),
     /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-[1100px] px-3 py-4 sm:px-4 md:py-6", children: [
-      /* @__PURE__ */ jsx(GameTopBar, { title: "사과 게임", onBack: () => setPhase("setup"), onEnd: finish }),
+      /* @__PURE__ */ jsx(GameTopBar, { title: "10 만들기", onBack: () => setPhase("setup"), onEnd: finish }),
       /* @__PURE__ */ jsxs("div", { className: "mt-4 flex flex-wrap items-center gap-2 sm:gap-3", children: [
         /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card px-4 py-2 shadow-sm", children: [
           /* @__PURE__ */ jsx("span", { className: "text-xs font-bold text-muted-foreground", children: "점수 " }),
@@ -338,7 +335,7 @@ function AppleBoxGame() {
       /* @__PURE__ */ jsx("div", { className: "mt-3 flex justify-center", children: /* @__PURE__ */ jsxs(
         "div",
         {
-          className: "relative select-none rounded-2xl border border-border bg-[#dff3d4] p-2 shadow-sm dark:bg-[#24381f] sm:p-3",
+          className: `relative select-none rounded-2xl border border-border p-2 shadow-sm sm:p-3 ${th.board}`,
           style: { width: `min(100%, calc((100vh - 250px) * ${cols / rows}))`, minWidth: 280 },
           children: [
             /* @__PURE__ */ jsxs(
@@ -353,13 +350,13 @@ function AppleBoxGame() {
                 onPointerCancel: () => setDrag(null),
                 "data-board": true,
                 children: [
-                  vals.map((v, i) => /* @__PURE__ */ jsx(Apple, { v, gone: gone[i], lit: !gone[i] && !!selSet?.has(i) }, i)),
+                  vals.map((v, i) => /* @__PURE__ */ jsx(Cell, { theme, v, gone: gone[i], lit: !gone[i] && !!selSet?.has(i) }, i)),
                   hint && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute rounded-lg border-4 border-dashed border-amber-400 bg-amber-300/20", style: { ...rectStyle(hint), animation: "ab-pulse 0.9s ease-in-out infinite" } }),
                   sel && /* @__PURE__ */ jsx(
                     "div",
                     {
                       className: "pointer-events-none absolute rounded-lg border-[3px]",
-                      style: { ...rectStyle(sel), borderColor: selOk ? "#10b981" : "#2563eb", background: selOk ? "rgba(16,185,129,0.22)" : "rgba(37,99,235,0.14)", boxShadow: selOk ? "0 0 14px rgba(16,185,129,.7)" : void 0 },
+                      style: { ...rectStyle(sel), borderColor: selOk ? "#10b981" : th.sel, background: selOk ? "rgba(16,185,129,0.22)" : "rgba(125,150,255,0.16)", boxShadow: selOk ? "0 0 14px rgba(16,185,129,.7)" : void 0 },
                       children: /* @__PURE__ */ jsxs(
                         "span",
                         {

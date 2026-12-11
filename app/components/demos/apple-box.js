@@ -1,4 +1,5 @@
 import { Fragment, jsx, jsxs } from "../../../vendor/react.js";
+import { TokenG } from "../AppleBoxToken.js";
 import { C, FloatText, Svg, Tap, easeOut, pop, seg } from "./kit.js";
 const COLS = 6;
 const ROWS = 4;
@@ -20,13 +21,7 @@ function Apple({ x, y, v, s = 1, lit = false }) {
   if (s <= 0.01) return null;
   const cx = x + CS / 2;
   const cy = y + CS / 2;
-  return /* @__PURE__ */ jsxs("g", { transform: `translate(${cx} ${cy}) scale(${s * (lit ? 1.08 : 1)}) translate(${-cx} ${-cy})`, children: [
-    /* @__PURE__ */ jsx("path", { d: `M${cx} ${cy - 17} q1 -7 8 -9`, stroke: "#6b4423", strokeWidth: 2.2, fill: "none", strokeLinecap: "round" }),
-    /* @__PURE__ */ jsx("path", { d: `M${cx + 2} ${cy - 20} q8 -7 13 -2 q-5 6 -13 2z`, fill: "#4ade80", stroke: "#15803d", strokeWidth: 1 }),
-    /* @__PURE__ */ jsx("circle", { cx, cy: cy + 2, r: 19.5, fill: lit ? "#ff5a4f" : "#e5484d", stroke: "#7f1d1d", strokeWidth: 2 }),
-    /* @__PURE__ */ jsx("ellipse", { cx: cx - 8, cy: cy - 8, rx: 4.5, ry: 2.8, fill: "#fff", opacity: 0.35, transform: `rotate(-35 ${cx - 8} ${cy - 8})` }),
-    /* @__PURE__ */ jsx("text", { x: cx, y: cy + 9.5, textAnchor: "middle", fontSize: 24, fontWeight: 900, fill: "#fff", stroke: "#7f1d1d", strokeWidth: 0.8, paintOrder: "stroke", children: v })
-  ] });
+  return /* @__PURE__ */ jsx("g", { transform: `translate(${cx} ${cy}) scale(${s * (lit ? 1.08 : 1)}) translate(${-cx} ${-cy})`, children: /* @__PURE__ */ jsx(TokenG, { theme: "fruit", v, x: x + 1, y: y + 1, size: CS - 2, lit }) });
 }
 function Sel({ q, k, ok }) {
   const x1 = px(q.c1);
@@ -40,7 +35,7 @@ function Sel({ q, k, ok }) {
 export const appleBoxDemo = {
   steps: [
     { caption: /* @__PURE__ */ jsxs(Fragment, { children: [
-      "사과마다 ",
+      "그림마다 ",
       /* @__PURE__ */ jsx("b", { children: "1~9 숫자" }),
       "가 적혀 있어요."
     ] }), ms: 3e3 },
@@ -57,7 +52,7 @@ export const appleBoxDemo = {
       "이기만 하면 OK!"
     ] }), ms: 4400 },
     { caption: /* @__PURE__ */ jsxs(Fragment, { children: [
-      "지운 사과 ",
+      "지운 그림 ",
       /* @__PURE__ */ jsx("b", { children: "1개 = 1점" }),
       ". 제한 시간 안에 최대한 많이 지워요. 다 지우면 퍼펙트!"
     ] }), ms: 4200 }

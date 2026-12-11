@@ -119,7 +119,7 @@ const categories = [
       { kind: "scale", to: "/scale", label: "저울 연산", Icon: ScaleIcon, tone: "accent" },
       { kind: "memory", to: "/memory-math", label: "기억 연산", Icon: MemoryIcon, tone: "primary" },
       { kind: "number-names", to: "/number-names", label: "영어 숫자 탐험", Icon: NumberNamesIcon, tone: "primary" },
-      { kind: "apple-box", to: "/apple-box", label: "사과 게임", Icon: AppleBoxIcon, tone: "success", gradient: "from-red-400/20 via-transparent to-green-400/20" }
+      { kind: "apple-box", to: "/apple-box", label: "10 만들기", Icon: AppleBoxIcon, tone: "success", gradient: "from-orange-400/20 via-transparent to-violet-400/20" }
     ]
   },
   {
