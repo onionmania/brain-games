@@ -1,41 +1,103 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 export const THEMES = [
-  { key: "fruit", label: "딸기", desc: "새콤달콤 과일", board: "bg-[#dff3d4] dark:bg-[#24381f]", sel: "#2563eb", ink: "#7f1d1d" },
-  { key: "planet", label: "우주 행성", desc: "반짝이는 별나라", board: "bg-[#1b1f3b]", sel: "#7dd3fc", ink: "#1e1b4b" },
-  { key: "candy", label: "사탕", desc: "알록달록 사탕 상자", board: "bg-[#fde7ef] dark:bg-[#3a2230]", sel: "#2563eb", ink: "#5b2a3f" }
+  { key: "peach", label: "복숭아", desc: "말랑한 분홍 복숭아", board: "bg-[#fff0e0] dark:bg-[#3a2a1f]", sel: "#2563eb", ink: "#9a3412", preview: [3, 7] },
+  { key: "planet", label: "우주 행성", desc: "반짝이는 별나라", board: "bg-[#1b1f3b]", sel: "#7dd3fc", ink: "#1e1b4b", preview: [3, 7] },
+  { key: "mix", label: "과일 모음", desc: "숫자마다 다른 과일", board: "bg-[#eef6e4] dark:bg-[#243320]", sel: "#2563eb", ink: "#4a2c1a", preview: [1, 4, 9] }
 ];
-const PLANET = ["#f87171", "#fb923c", "#facc15", "#4ade80", "#2dd4bf", "#60a5fa", "#a78bfa", "#f472b6", "#94a3b8"];
-const CANDY = ["#ff8fab", "#ffb347", "#ffe66d", "#8be28b", "#6ee7d7", "#7fb8ff", "#b69cff", "#ff9be0", "#ff7a7a"];
-const NUM = (v, theme, y = 26) => /* @__PURE__ */ jsx("text", { x: "20", y, textAnchor: "middle", fontSize: "17", fontWeight: "900", fill: "#fff", stroke: theme.ink, strokeWidth: "2.4", paintOrder: "stroke", strokeLinejoin: "round", children: v });
+const PLANET_COLOR = "#8b93f5";
+const NUM = (v, ink, y = 26) => /* @__PURE__ */ jsx("text", { x: "20", y, textAnchor: "middle", fontSize: "17", fontWeight: "900", fill: "#fff", stroke: ink, strokeWidth: "2.4", paintOrder: "stroke", strokeLinejoin: "round", children: v });
+const Leaf = ({ x, y, rot = 0, s = 1 }) => /* @__PURE__ */ jsx("path", { d: "M0 0 Q6 -9 13 -4 Q8 4 0 0Z", fill: "#4ade80", stroke: "#15803d", strokeWidth: "1.1", strokeLinejoin: "round", transform: `translate(${x} ${y}) rotate(${rot}) scale(${s})` });
+const Shine = ({ x, y }) => /* @__PURE__ */ jsx("ellipse", { cx: x, cy: y, rx: "3.8", ry: "2.3", fill: "#fff", opacity: "0.4", transform: `rotate(-35 ${x} ${y})` });
+function MixFruit({ v, lit, ink }) {
+  const f = lit ? { filter: "brightness(1.12)" } : void 0;
+  switch (v) {
+    case 1:
+      return /* @__PURE__ */ jsxs("g", { children: [
+        /* @__PURE__ */ jsx("path", { d: "M20 12 Q22 6 28 3", stroke: "#4d7c0f", strokeWidth: "2.2", fill: "none", strokeLinecap: "round" }),
+        /* @__PURE__ */ jsx(Leaf, { x: 26, y: 5, rot: -10, s: 0.9 }),
+        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "24", r: "13", fill: "#c81e3a", stroke: ink, strokeWidth: "1.8", style: f }),
+        /* @__PURE__ */ jsx(Shine, { x: 14, y: 17 }),
+        NUM(v, ink, 29.8)
+      ] });
+    case 2:
+      return /* @__PURE__ */ jsxs("g", { children: [
+        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "22.5", r: "14", fill: "#fb923c", stroke: ink, strokeWidth: "1.8", style: f }),
+        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "9.5", r: "2", fill: "#15803d" }),
+        /* @__PURE__ */ jsx(Leaf, { x: 21, y: 9, rot: -20, s: 0.9 }),
+        /* @__PURE__ */ jsx(Shine, { x: 13.5, y: 15.5 }),
+        NUM(v, ink, 28.5)
+      ] });
+    case 3:
+      return /* @__PURE__ */ jsxs("g", { children: [
+        /* @__PURE__ */ jsx("path", { d: "M3 21 L8 17 M37 21 L32 17", stroke: ink, strokeWidth: "1.6" }),
+        /* @__PURE__ */ jsx("ellipse", { cx: "20", cy: "22", rx: "16", ry: "12.5", fill: "#fde047", stroke: ink, strokeWidth: "1.8", style: f }),
+        /* @__PURE__ */ jsx("path", { d: "M2.5 21.5 L8 18.5 L8 24.5Z M37.5 21.5 L32 18.5 L32 24.5Z", fill: "#fde047", stroke: ink, strokeWidth: "1.4", strokeLinejoin: "round" }),
+        /* @__PURE__ */ jsx(Leaf, { x: 21, y: 10, rot: -25, s: 0.9 }),
+        /* @__PURE__ */ jsx(Shine, { x: 13, y: 16.5 }),
+        NUM(v, ink, 28)
+      ] });
+    case 4:
+      return /* @__PURE__ */ jsxs("g", { children: [
+        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "21", r: "15", fill: "#a16207", stroke: ink, strokeWidth: "1.8", style: f }),
+        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "21", r: "12", fill: "#84cc16" }),
+        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "21", r: "12", fill: "none", stroke: "#bef264", strokeWidth: "1.2", strokeDasharray: "1.5 3" }),
+        NUM(v, ink, 27)
+      ] });
+    case 5:
+      return /* @__PURE__ */ jsxs("g", { children: [
+        /* @__PURE__ */ jsx("path", { d: "M20 5 Q21 2 24 1.5", stroke: "#6b4423", strokeWidth: "2", fill: "none", strokeLinecap: "round" }),
+        /* @__PURE__ */ jsx("path", { d: "M20 6 C14 6 13 13 10 18 C6 24 6 34 20 36 C34 34 34 24 30 18 C27 13 26 6 20 6Z", fill: "#a3e635", stroke: ink, strokeWidth: "1.8", strokeLinejoin: "round", style: f }),
+        /* @__PURE__ */ jsx(Shine, { x: 14, y: 22 }),
+        NUM(v, ink, 29)
+      ] });
+    case 6:
+      return /* @__PURE__ */ jsxs("g", { children: [
+        /* @__PURE__ */ jsx("path", { d: "M20 9 Q20 5 24 3", stroke: "#6b4423", strokeWidth: "2", fill: "none", strokeLinecap: "round" }),
+        /* @__PURE__ */ jsx(Leaf, { x: 22, y: 5, rot: -5, s: 0.95 }),
+        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "23", r: "13.5", fill: "#8b5cf6", stroke: ink, strokeWidth: "1.8", style: f }),
+        /* @__PURE__ */ jsx(Shine, { x: 14, y: 16 }),
+        NUM(v, ink, 29)
+      ] });
+    case 7:
+      return /* @__PURE__ */ jsxs("g", { children: [
+        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "21", r: "15", fill: "#22c55e", stroke: ink, strokeWidth: "1.8", style: f }),
+        /* @__PURE__ */ jsx("path", { d: "M20 6 Q15 21 20 36 M11 9 Q5 21 11 33 M29 9 Q35 21 29 33", stroke: "#15803d", strokeWidth: "2", fill: "none", strokeLinecap: "round", opacity: "0.8" }),
+        NUM(v, ink, 27)
+      ] });
+    case 8:
+      return /* @__PURE__ */ jsxs("g", { children: [
+        /* @__PURE__ */ jsx("circle", { cx: "20", cy: "22", r: "14", fill: "#4f6df5", stroke: ink, strokeWidth: "1.8", style: f }),
+        /* @__PURE__ */ jsx("path", { d: "M20 8 L22.5 11.5 L18 11.5 Z M15.5 9.5 L19 11.5 L15 13 Z M24.5 9.5 L25 13 L21 11.5 Z", fill: "#1e3a8a", stroke: "#1e3a8a", strokeWidth: "1", strokeLinejoin: "round" }),
+        /* @__PURE__ */ jsx(Shine, { x: 13.5, y: 16.5 }),
+        NUM(v, ink, 28.5)
+      ] });
+    default:
+      return /* @__PURE__ */ jsx(Peach, { v, lit, ink });
+  }
+}
+function Peach({ v, lit, ink }) {
+  return /* @__PURE__ */ jsxs("g", { children: [
+    /* @__PURE__ */ jsx("path", { d: "M20 11 C10 6 2 14 5 24 C8 33 15 36.5 20 36.5 C25 36.5 32 33 35 24 C38 14 30 6 20 11Z", fill: lit ? "#ffb4a2" : "#ff9a8b", stroke: ink, strokeWidth: "1.8", strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx("path", { d: "M26 9 C33 11 36 18 34 26 C31 33 26 35.5 22 36 C30 31 31 18 26 9Z", fill: "#ff6f6f", opacity: "0.5" }),
+    /* @__PURE__ */ jsx("path", { d: "M20 11 Q17 20 20 36", stroke: "#e8736a", strokeWidth: "1.2", fill: "none", opacity: "0.55" }),
+    /* @__PURE__ */ jsx("path", { d: "M20 11 Q21 6 25 4", stroke: "#6b4423", strokeWidth: "2", fill: "none", strokeLinecap: "round" }),
+    /* @__PURE__ */ jsx(Leaf, { x: 22, y: 7, rot: -15, s: 1.05 }),
+    /* @__PURE__ */ jsx(Shine, { x: 12.5, y: 18 }),
+    NUM(v, ink, 28)
+  ] });
+}
 export function TokenBody({ theme, v, lit = false }) {
   const t = THEMES.find((x) => x.key === theme);
-  const idx = Math.max(0, Math.min(8, v - 1));
   if (theme === "planet") {
-    const c = PLANET[idx];
     return /* @__PURE__ */ jsxs("g", { children: [
       /* @__PURE__ */ jsx("ellipse", { cx: "20", cy: "20", rx: "19", ry: "6.5", transform: "rotate(-22 20 20)", fill: "none", stroke: "#fde68a", strokeWidth: "2.6" }),
-      /* @__PURE__ */ jsx("circle", { cx: "20", cy: "20", r: "13.5", fill: c, stroke: t.ink, strokeWidth: "1.8", style: lit ? { filter: "brightness(1.15)" } : void 0 }),
-      /* @__PURE__ */ jsx("ellipse", { cx: "14.5", cy: "13.5", rx: "4", ry: "2.4", fill: "#fff", opacity: "0.4", transform: "rotate(-35 14.5 13.5)" }),
-      NUM(v, t, 25.8)
+      /* @__PURE__ */ jsx("circle", { cx: "20", cy: "20", r: "13.5", fill: PLANET_COLOR, stroke: t.ink, strokeWidth: "1.8", style: lit ? { filter: "brightness(1.15)" } : void 0 }),
+      /* @__PURE__ */ jsx(Shine, { x: 14.5, y: 13.5 }),
+      NUM(v, t.ink, 25.8)
     ] });
   }
-  if (theme === "candy") {
-    const c = CANDY[idx];
-    return /* @__PURE__ */ jsxs("g", { children: [
-      /* @__PURE__ */ jsx("path", { d: "M9 20 L1.5 12.5 L1.5 27.5 Z", fill: c, stroke: t.ink, strokeWidth: "1.5", strokeLinejoin: "round" }),
-      /* @__PURE__ */ jsx("path", { d: "M31 20 L38.5 12.5 L38.5 27.5 Z", fill: c, stroke: t.ink, strokeWidth: "1.5", strokeLinejoin: "round" }),
-      /* @__PURE__ */ jsx("circle", { cx: "20", cy: "20", r: "13", fill: c, stroke: t.ink, strokeWidth: "1.8", style: lit ? { filter: "brightness(1.12)" } : void 0 }),
-      /* @__PURE__ */ jsx("path", { d: "M10.5 13 Q13.5 9.5 18.5 8.5", stroke: "#fff", strokeWidth: "2", fill: "none", strokeLinecap: "round", opacity: "0.7" }),
-      /* @__PURE__ */ jsx("path", { d: "M29.5 27 Q26.5 30.5 21.5 31.5", stroke: "#fff", strokeWidth: "2", fill: "none", strokeLinecap: "round", opacity: "0.5" }),
-      NUM(v, t, 25.8)
-    ] });
-  }
-  return /* @__PURE__ */ jsxs("g", { children: [
-    /* @__PURE__ */ jsx("path", { d: "M20 36.5 C9 30 5 21 7.5 14.5 C10 10 15 10 20 11.5 C25 10 30 10 32.5 14.5 C35 21 31 30 20 36.5Z", fill: lit ? "#ff5a5f" : "#e5383b", stroke: t.ink, strokeWidth: "1.7", strokeLinejoin: "round" }),
-    /* @__PURE__ */ jsx("path", { d: "M20 12.5 L13.5 6.5 L18.3 8.3 L20 3.5 L21.7 8.3 L26.5 6.5 Z", fill: "#4ade80", stroke: "#15803d", strokeWidth: "1.2", strokeLinejoin: "round" }),
-    [[10.5, 18.5], [29.5, 18.5], [11.5, 26], [28.5, 26], [20, 33]].map(([x, y], i) => /* @__PURE__ */ jsx("ellipse", { cx: x, cy: y, rx: "1", ry: "1.5", fill: "#fde68a" }, i)),
-    NUM(v, t, 26)
-  ] });
+  if (theme === "mix") return /* @__PURE__ */ jsx(MixFruit, { v: Math.max(1, Math.min(9, v)), lit, ink: t.ink });
+  return /* @__PURE__ */ jsx(Peach, { v, lit, ink: t.ink });
 }
 export function TokenSvg({ theme, v, lit = false, gone = false }) {
   return /* @__PURE__ */ jsx("div", { className: "flex items-center justify-center p-[5%]", children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 40 40", className: `h-full w-full transition-all duration-300 ${gone ? "scale-50 opacity-0" : lit ? "scale-110" : ""}`, "aria-hidden": "true", children: !gone && /* @__PURE__ */ jsx(TokenBody, { theme, v, lit }) }) });

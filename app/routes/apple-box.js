@@ -49,7 +49,7 @@ function AppleBoxGame() {
   const [timeLimit, setTimeLimit] = useState(120);
   const [sizeKey, setSizeKey] = useState("normal");
   const [hintOn, setHintOn] = useState(true);
-  const [theme, setTheme] = useState("fruit");
+  const [theme, setTheme] = useState("peach");
   const th = THEMES.find((x) => x.key === theme);
   const size = BOARD_SIZES.find((s) => s.key === sizeKey);
   const { cols, rows } = size;
@@ -238,7 +238,7 @@ function AppleBoxGame() {
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "그림 테마" }),
           /* @__PURE__ */ jsx("div", { className: "grid grid-cols-3 gap-2", children: THEMES.map((x) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setTheme(x.key), className: optionClass(theme === x.key), children: [
-            /* @__PURE__ */ jsx("div", { className: `mx-auto mb-1 flex w-fit items-center gap-0.5 rounded-lg px-1.5 py-1 ${x.board}`, children: [3, 7].map((n) => /* @__PURE__ */ jsx("svg", { viewBox: "0 0 40 40", className: "h-8 w-8", "aria-hidden": "true", children: /* @__PURE__ */ jsx(TokenBody, { theme: x.key, v: n }) }, n)) }),
+            /* @__PURE__ */ jsx("div", { className: `mx-auto mb-1 flex w-fit items-center gap-0.5 rounded-lg px-1.5 py-1 ${x.board}`, children: x.preview.map((n) => /* @__PURE__ */ jsx("svg", { viewBox: "0 0 40 40", className: "h-8 w-8", "aria-hidden": "true", children: /* @__PURE__ */ jsx(TokenBody, { theme: x.key, v: n }) }, n)) }),
             /* @__PURE__ */ jsx("div", { children: x.label }),
             /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: x.desc })
           ] }, x.key)) })

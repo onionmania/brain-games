@@ -21,7 +21,7 @@ function Apple({ x, y, v, s = 1, lit = false }) {
   if (s <= 0.01) return null;
   const cx = x + CS / 2;
   const cy = y + CS / 2;
-  return /* @__PURE__ */ jsx("g", { transform: `translate(${cx} ${cy}) scale(${s * (lit ? 1.08 : 1)}) translate(${-cx} ${-cy})`, children: /* @__PURE__ */ jsx(TokenG, { theme: "fruit", v, x: x + 1, y: y + 1, size: CS - 2, lit }) });
+  return /* @__PURE__ */ jsx("g", { transform: `translate(${cx} ${cy}) scale(${s * (lit ? 1.08 : 1)}) translate(${-cx} ${-cy})`, children: /* @__PURE__ */ jsx(TokenG, { theme: "peach", v, x: x + 1, y: y + 1, size: CS - 2, lit }) });
 }
 function Sel({ q, k, ok }) {
   const x1 = px(q.c1);
@@ -92,7 +92,7 @@ export const appleBoxDemo = {
         /* @__PURE__ */ jsx("rect", { x: OX + 150, y: 14, width: 162, height: 12, rx: 6, fill: C.border, opacity: 0.6 }),
         /* @__PURE__ */ jsx("rect", { x: OX + 150, y: 14, width: 162 * timeFrac, height: 12, rx: 6, fill: C.primary })
       ] }),
-      /* @__PURE__ */ jsx("rect", { x: OX - 8, y: OY - 6, width: COLS * CS + 16, height: ROWS * CS + 12, rx: 14, fill: "#dff3d4", opacity: 0.95 }),
+      /* @__PURE__ */ jsx("rect", { x: OX - 8, y: OY - 6, width: COLS * CS + 16, height: ROWS * CS + 12, rx: 14, fill: "#fff0e0", opacity: 0.95 }),
       VALS.map(
         (row, r) => row.map((v, c) => {
           const appear = step === 0 ? pop(seg(t, (r * COLS + c) * 90, 380)) : 1;

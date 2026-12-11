@@ -1540,14 +1540,14 @@
   .bg-\[\#1d1a2b\] {
     background-color: #1d1a2b;
   }
-  .bg-\[\#dff3d4\] {
-    background-color: #dff3d4;
-  }
   .bg-\[\#e8ecf4\] {
     background-color: #e8ecf4;
   }
-  .bg-\[\#fde7ef\] {
-    background-color: #fde7ef;
+  .bg-\[\#eef6e4\] {
+    background-color: #eef6e4;
+  }
+  .bg-\[\#fff0e0\] {
+    background-color: #fff0e0;
   }
   .bg-accent {
     background-color: var(--accent);
@@ -3642,11 +3642,11 @@
       line-height: var(--tw-leading, var(--text-5xl--line-height));
     }
   }
-  .dark\:bg-\[\#3a2230\]:is(.dark *) {
-    background-color: #3a2230;
+  .dark\:bg-\[\#3a2a1f\]:is(.dark *) {
+    background-color: #3a2a1f;
   }
-  .dark\:bg-\[\#24381f\]:is(.dark *) {
-    background-color: #24381f;
+  .dark\:bg-\[\#243320\]:is(.dark *) {
+    background-color: #243320;
   }
   .dark\:text-emerald-400:is(.dark *) {
     color: var(--color-emerald-400);
