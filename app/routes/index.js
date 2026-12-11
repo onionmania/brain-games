@@ -82,17 +82,11 @@ const TV_SHOWS = {
   }
 };
 const SHOW_ICON = { garnet: "💎", blood: "🩸", college: "🎓", devil: "😈" };
-const SHOW_LEGEND = [
-  { icon: SHOW_ICON.garnet, name: "더 지니어스" },
-  { icon: SHOW_ICON.blood, name: "피의 게임" },
-  { icon: SHOW_ICON.devil, name: "데블스 플랜" },
-  { icon: SHOW_ICON.college, name: "대학전쟁" }
-];
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "두뇌 활동 게임" },
-      { name: "description", content: "두뇌 활동을 위한 게임 모음 — 수 연산, 논리·추론, 공간·관찰, 탐험·기억 20가지 게임." },
+      { name: "description", content: "두뇌 활동을 위한 게임 모음 — 수 연산, 논리·추론, 공간·관찰, 탐험·기억 21가지 게임." },
       { property: "og:title", content: "두뇌 활동 게임" },
       { property: "og:description", content: "수·연산, 논리·추론, 공간·관찰, 탐험·기억 게임을 즐겨보세요." },
       { property: "og:type", content: "website" },
@@ -159,11 +153,11 @@ function GameCard({ game }) {
   const { Icon } = game;
   if (game.disabled) {
     return /* @__PURE__ */ jsxs("div", { className: "relative", "aria-disabled": "true", title: "준비 중인 게임이에요", children: [
-      /* @__PURE__ */ jsxs("div", { className: "relative block aspect-square cursor-not-allowed select-none overflow-hidden rounded-2xl border border-dashed border-border bg-muted/40 px-2 py-3 opacity-55 grayscale sm:p-4 lg:p-5", children: [
-        /* @__PURE__ */ jsx(Icon, { className: "absolute left-1/2 top-[40%] h-[62px] w-[62px] shrink-0 -translate-x-1/2 -translate-y-1/2 text-foreground sm:h-[70px] sm:w-[70px] lg:h-[88px] lg:w-[88px]" }),
-        /* @__PURE__ */ jsx("span", { className: "absolute inset-x-1 top-[76%] -translate-y-1/2 break-keep text-center text-lg font-extrabold leading-tight text-foreground sm:text-xl lg:text-2xl", children: game.label })
+      /* @__PURE__ */ jsxs("div", { className: "relative flex aspect-square cursor-not-allowed select-none flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-dashed border-border bg-muted/40 p-2 opacity-55 grayscale sm:gap-2", children: [
+        /* @__PURE__ */ jsx(Icon, { className: "h-11 w-11 shrink-0 text-foreground sm:h-12 sm:w-12 lg:h-16 lg:w-16" }),
+        /* @__PURE__ */ jsx("span", { className: "break-keep text-center text-sm font-extrabold leading-tight text-foreground sm:text-base", children: game.label })
       ] }),
-      /* @__PURE__ */ jsx("span", { className: "absolute right-2.5 top-2.5 rounded-full border border-border bg-card px-2 py-0.5 text-xs font-bold text-muted-foreground shadow-sm", children: "준비 중" })
+      /* @__PURE__ */ jsx("span", { className: "absolute right-1.5 top-1.5 rounded-full border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm", children: "준비 중" })
     ] });
   }
   return /* @__PURE__ */ jsxs("div", { className: "group/card relative transition-transform duration-200 hover:-translate-y-1.5", children: [
@@ -171,11 +165,11 @@ function GameCard({ game }) {
       Link,
       {
         to: game.to,
-        className: `group relative block aspect-square cursor-pointer overflow-hidden rounded-2xl border border-border bg-card px-2 py-3 transition-all duration-200 hover:scale-105 hover:shadow-xl sm:p-4 lg:p-5 ${TONE_HOVER[game.tone]}`,
+        className: `group relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-border bg-card p-2 transition-all duration-200 hover:scale-105 hover:shadow-xl sm:gap-2 ${TONE_HOVER[game.tone]}`,
         children: [
           /* @__PURE__ */ jsx("div", { className: `absolute inset-0 bg-gradient-to-br opacity-70 transition-opacity duration-200 group-hover:opacity-100 ${game.gradient ?? TONE_GRADIENT[game.tone]}` }),
-          /* @__PURE__ */ jsx(Icon, { className: "absolute left-1/2 top-[40%] h-[62px] w-[62px] shrink-0 -translate-x-1/2 -translate-y-1/2 text-foreground drop-shadow-md transition-transform duration-200 group-hover:scale-110 sm:h-[70px] sm:w-[70px] lg:h-[88px] lg:w-[88px]" }),
-          /* @__PURE__ */ jsx("span", { className: "absolute inset-x-1 top-[76%] -translate-y-1/2 break-keep text-center text-lg font-extrabold leading-tight text-foreground sm:text-xl lg:text-2xl", children: game.label })
+          /* @__PURE__ */ jsx(Icon, { className: "relative h-11 w-11 shrink-0 text-foreground drop-shadow-md transition-transform duration-200 group-hover:scale-110 sm:h-12 sm:w-12 lg:h-16 lg:w-16" }),
+          /* @__PURE__ */ jsx("span", { className: "relative break-keep text-center text-sm font-extrabold leading-tight text-foreground sm:text-base", children: game.label })
         ]
       }
     ),
@@ -185,7 +179,7 @@ function GameCard({ game }) {
         {
           type: "button",
           "aria-label": `${tv.show} 출처`,
-          className: "absolute left-2.5 top-2.5 z-10 flex h-7 w-7 cursor-help items-center justify-center rounded-full border border-border/60 bg-card text-sm shadow-sm",
+          className: "absolute left-1.5 top-1.5 z-10 flex h-6 w-6 cursor-help items-center justify-center rounded-full border border-border/60 bg-card text-xs shadow-sm",
           children: SHOW_ICON[tv.iconType]
         }
       ) }),
@@ -220,11 +214,12 @@ function GameCard({ game }) {
 }
 function Dashboard() {
   const { theme, toggle } = useTheme();
-  return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background text-foreground", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-6xl px-4 py-4 sm:px-6 md:py-6", children: [
-    /* @__PURE__ */ jsxs("header", { className: "mb-8 text-center", children: [
+  const total = categories.reduce((n, c) => n + c.games.length, 0);
+  return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background text-foreground", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-7xl px-3 py-3 sm:px-6 md:py-5", children: [
+    /* @__PURE__ */ jsxs("header", { className: "mb-5 text-center", children: [
       /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-[1fr_auto_1fr] items-center gap-2", children: [
         /* @__PURE__ */ jsx("span", { "aria-hidden": "true" }),
-        /* @__PURE__ */ jsx("h1", { className: "text-3xl font-extrabold tracking-tight md:text-5xl", children: "두뇌 활동 게임" }),
+        /* @__PURE__ */ jsx("h1", { className: "text-3xl font-extrabold tracking-tight md:text-4xl", children: "두뇌 활동 게임" }),
         /* @__PURE__ */ jsx("div", { className: "flex justify-end", children: /* @__PURE__ */ jsxs(
           "button",
           {
@@ -238,15 +233,19 @@ function Dashboard() {
           }
         ) })
       ] }),
-      /* @__PURE__ */ jsx("p", { className: "mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-semibold text-muted-foreground sm:text-sm", children: SHOW_LEGEND.map((s) => /* @__PURE__ */ jsxs("span", { className: "inline-flex items-center gap-1", children: [
-        /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: s.icon }),
-        s.name
-      ] }, s.name)) })
+      /* @__PURE__ */ jsxs("p", { className: "mt-2 text-sm font-semibold text-muted-foreground", children: [
+        "게임 ",
+        total,
+        "가지"
+      ] })
     ] }),
-    /* @__PURE__ */ jsx("div", { className: "space-y-12", children: categories.map((category) => /* @__PURE__ */ jsxs("section", { "aria-label": category.title, children: [
-      /* @__PURE__ */ jsx("h2", { className: "mb-5 border-b border-border pb-3 text-xl font-bold text-foreground sm:text-2xl", children: category.title }),
-      /* @__PURE__ */ jsx("div", { className: "mx-auto grid grid-cols-2 gap-3 sm:max-w-[80%] sm:grid-cols-3 sm:gap-4 lg:grid-cols-4", children: category.games.map((game) => /* @__PURE__ */ jsx(GameCard, { game }, game.kind)) })
+    /* @__PURE__ */ jsx("div", { className: "space-y-7", children: categories.map((category) => /* @__PURE__ */ jsxs("section", { "aria-label": category.title, children: [
+      /* @__PURE__ */ jsxs("h2", { className: "mb-3 flex items-center gap-1.5 border-b border-border pb-2 text-lg font-bold text-foreground sm:text-xl", children: [
+        category.title,
+        /* @__PURE__ */ jsx("span", { className: "text-sm font-semibold text-muted-foreground", children: category.games.length })
+      ] }),
+      /* @__PURE__ */ jsx("div", { className: "grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7", children: category.games.map((game) => /* @__PURE__ */ jsx(GameCard, { game }, game.kind)) })
     ] }, category.title)) }),
-    /* @__PURE__ */ jsx("footer", { className: "mt-12 flex justify-center pb-4", children: /* @__PURE__ */ jsx("span", { className: "inline-flex items-center gap-1.5 rounded-full border border-border bg-card/60 px-4 py-1.5 text-xs font-semibold text-muted-foreground", children: "Made by 🧅 onion_mania" }) })
+    /* @__PURE__ */ jsx("footer", { className: "mt-10 flex justify-center pb-4", children: /* @__PURE__ */ jsx("span", { className: "inline-flex items-center gap-1.5 rounded-full border border-border bg-card/60 px-4 py-1.5 text-xs font-semibold text-muted-foreground", children: "Made by 🧅 onion_mania" }) })
   ] }) });
 }

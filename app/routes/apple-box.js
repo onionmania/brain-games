@@ -49,7 +49,7 @@ function AppleBoxGame() {
   const [timeLimit, setTimeLimit] = useState(120);
   const [sizeKey, setSizeKey] = useState("normal");
   const [hintOn, setHintOn] = useState(true);
-  const [theme, setTheme] = useState("peach");
+  const [theme, setTheme] = useState("avocado");
   const th = THEMES.find((x) => x.key === theme);
   const size = BOARD_SIZES.find((s) => s.key === sizeKey);
   const { cols, rows } = size;

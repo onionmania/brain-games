@@ -1,11 +1,11 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 export const THEMES = [
-  { key: "peach", label: "복숭아", desc: "말랑한 분홍 복숭아", board: "bg-[#fff0e0] dark:bg-[#3a2a1f]", sel: "#2563eb", ink: "#9a3412", preview: [3, 7] },
-  { key: "planet", label: "우주 행성", desc: "반짝이는 별나라", board: "bg-[#1b1f3b]", sel: "#7dd3fc", ink: "#1e1b4b", preview: [3, 7] },
-  { key: "mix", label: "과일 모음", desc: "숫자마다 다른 과일", board: "bg-[#eef6e4] dark:bg-[#243320]", sel: "#2563eb", ink: "#4a2c1a", preview: [1, 4, 9] }
+  { key: "avocado", label: "아보카도", desc: "고소한 초록 아보카도", board: "bg-[#f1efdc] dark:bg-[#2c2f1f]", sel: "#2563eb", ink: "#2f3a12", preview: [3, 7] },
+  { key: "mix", label: "과일 모음", desc: "숫자마다 다른 과일", board: "bg-[#eef6e4] dark:bg-[#243320]", sel: "#2563eb", ink: "#4a2c1a", preview: [1, 4, 9] },
+  { key: "planet", label: "우주 행성", desc: "반짝이는 별나라", board: "bg-[#1b1f3b]", sel: "#7dd3fc", ink: "#1e1b4b", preview: [3, 7] }
 ];
 const PLANET_COLOR = "#8b93f5";
-const NUM = (v, ink, y = 26) => /* @__PURE__ */ jsx("text", { x: "20", y, textAnchor: "middle", fontSize: "17", fontWeight: "900", fill: "#fff", stroke: ink, strokeWidth: "2.4", paintOrder: "stroke", strokeLinejoin: "round", children: v });
+const NUM = (v, ink, y = 26, size = 17) => /* @__PURE__ */ jsx("text", { x: "20", y, textAnchor: "middle", fontSize: size, fontWeight: "900", fill: "#fff", stroke: ink, strokeWidth: "2.4", paintOrder: "stroke", strokeLinejoin: "round", children: v });
 const Leaf = ({ x, y, rot = 0, s = 1 }) => /* @__PURE__ */ jsx("path", { d: "M0 0 Q6 -9 13 -4 Q8 4 0 0Z", fill: "#4ade80", stroke: "#15803d", strokeWidth: "1.1", strokeLinejoin: "round", transform: `translate(${x} ${y}) rotate(${rot}) scale(${s})` });
 const Shine = ({ x, y }) => /* @__PURE__ */ jsx("ellipse", { cx: x, cy: y, rx: "3.8", ry: "2.3", fill: "#fff", opacity: "0.4", transform: `rotate(-35 ${x} ${y})` });
 function MixFruit({ v, lit, ink }) {
@@ -86,6 +86,16 @@ function Peach({ v, lit, ink }) {
     NUM(v, ink, 28)
   ] });
 }
+function Avocado({ v, lit, ink }) {
+  return /* @__PURE__ */ jsxs("g", { children: [
+    /* @__PURE__ */ jsx("path", { d: "M20 2.5 C14 2.5 12 11 9 17 C5 24 6 36.5 20 37.5 C34 36.5 35 24 31 17 C28 11 26 2.5 20 2.5Z", fill: lit ? "#4d7c0f" : "#3f6212", stroke: ink, strokeWidth: "1.8", strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx("path", { d: "M20 6.5 C15.5 6.5 14 13 11.8 18 C9 24 9.5 33.5 20 34 C30.5 33.5 31 24 28.2 18 C26 13 24.5 6.5 20 6.5Z", fill: lit ? "#ecfccb" : "#d9f99d" }),
+    /* @__PURE__ */ jsx("path", { d: "M20 6.5 C15.5 6.5 14 13 11.8 18 C9 24 9.5 33.5 20 34 C30.5 33.5 31 24 28.2 18 C26 13 24.5 6.5 20 6.5Z", fill: "none", stroke: "#a3e635", strokeWidth: "1.4" }),
+    /* @__PURE__ */ jsx("circle", { cx: "20", cy: "26", r: "8.8", fill: "#92400e", stroke: "#5b2a0e", strokeWidth: "1.5" }),
+    /* @__PURE__ */ jsx("ellipse", { cx: "16.5", cy: "21.8", rx: "2.6", ry: "1.5", fill: "#fff", opacity: "0.3", transform: "rotate(-35 16.5 21.8)" }),
+    NUM(v, "#4a2c1a", 31.4, 15)
+  ] });
+}
 export function TokenBody({ theme, v, lit = false }) {
   const t = THEMES.find((x) => x.key === theme);
   if (theme === "planet") {
@@ -97,7 +107,7 @@ export function TokenBody({ theme, v, lit = false }) {
     ] });
   }
   if (theme === "mix") return /* @__PURE__ */ jsx(MixFruit, { v: Math.max(1, Math.min(9, v)), lit, ink: t.ink });
-  return /* @__PURE__ */ jsx(Peach, { v, lit, ink: t.ink });
+  return /* @__PURE__ */ jsx(Avocado, { v, lit, ink: t.ink });
 }
 export function TokenSvg({ theme, v, lit = false, gone = false }) {
   return /* @__PURE__ */ jsx("div", { className: "flex items-center justify-center p-[5%]", children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 40 40", className: `h-full w-full transition-all duration-300 ${gone ? "scale-50 opacity-0" : lit ? "scale-110" : ""}`, "aria-hidden": "true", children: !gone && /* @__PURE__ */ jsx(TokenBody, { theme, v, lit }) }) });
