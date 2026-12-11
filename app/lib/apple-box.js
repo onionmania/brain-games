@@ -2,14 +2,32 @@ export const BOARD_SIZES = [
   { key: "small", label: "작은 판", cols: 12, rows: 8 },
   { key: "normal", label: "기본 판", cols: 17, rows: 10 }
 ];
+const WEIGHTS = [14.4, 15.8, 12.7, 11.2, 9.8, 8.9, 9.5, 10.7, 7.1];
+const PAIR_CHANCE = 0.15;
+function weighted(rng) {
+  const total = WEIGHTS.reduce((a, b) => a + b, 0);
+  let x = rng() * total;
+  for (let i = 0; i < WEIGHTS.length; i++) {
+    x -= WEIGHTS[i];
+    if (x < 0) return i + 1;
+  }
+  return 9;
+}
 export function makeBoard(cols, rows, rng = Math.random) {
-  const n = cols * rows;
-  const v = Array.from({ length: n }, () => 1 + Math.floor(rng() * 9));
-  for (let guard = 0; guard < 200; guard++) {
+  const v = new Array(cols * rows).fill(0);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const nb = [];
+      if (x > 0) nb.push(v[y * cols + x - 1]);
+      if (y > 0) nb.push(v[(y - 1) * cols + x]);
+      v[y * cols + x] = nb.length > 0 && rng() < PAIR_CHANCE ? 10 - nb[Math.floor(rng() * nb.length)] : weighted(rng);
+    }
+  }
+  for (let guard = 0; guard < 300; guard++) {
     const s = v.reduce((a, b) => a + b, 0);
     const need = (10 - s % 10) % 10;
     if (need === 0) break;
-    const i = Math.floor(rng() * n);
+    const i = Math.floor(rng() * v.length);
     const nv = v[i] + need;
     if (nv <= 9) v[i] = nv;
     else if (v[i] - (10 - need) >= 1) v[i] = v[i] - (10 - need);
