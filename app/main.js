@@ -24,7 +24,8 @@ const ROUTES = {
   "/number-names": () => import("./routes/number-names.js"),
   "/mix-match": () => import("./routes/mix-match.js"),
   "/cube-count": () => import("./routes/cube-count.js"),
-  "/secret-code": () => import("./routes/secret-code.js")
+  "/secret-code": () => import("./routes/secret-code.js"),
+  "/apple-box": () => import("./routes/apple-box.js")
 };
 const titles = {};
 const screens = {};

@@ -2,7 +2,7 @@ import { jsx, jsxs } from "../../vendor/react.js";
 import { createFileRoute, Link } from "../shims/router.js";
 import { Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
 import { useTheme } from "../hooks/use-theme.js";
-import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon } from "../components/GameIcons.js";
+import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon, AppleBoxIcon } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
 const TV_SHOWS = {
   "cube-count": {
@@ -118,7 +118,8 @@ const categories = [
       { kind: "crossmath", to: "/crossmath", label: "크로스매스", Icon: CrossmathIcon, tone: "accent" },
       { kind: "scale", to: "/scale", label: "저울 연산", Icon: ScaleIcon, tone: "accent" },
       { kind: "memory", to: "/memory-math", label: "기억 연산", Icon: MemoryIcon, tone: "primary" },
-      { kind: "number-names", to: "/number-names", label: "영어 숫자 탐험", Icon: NumberNamesIcon, tone: "primary" }
+      { kind: "number-names", to: "/number-names", label: "영어 숫자 탐험", Icon: NumberNamesIcon, tone: "primary" },
+      { kind: "apple-box", to: "/apple-box", label: "사과 게임", Icon: AppleBoxIcon, tone: "success", gradient: "from-red-400/20 via-transparent to-green-400/20" }
     ]
   },
   {
