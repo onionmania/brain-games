@@ -148,9 +148,9 @@ const categories = [
     ]
   }
 ];
-const CARD_BOX = { containerType: "inline-size", gap: "4cqw" };
+const CARD_BOX = { containerType: "inline-size" };
 const ICON_BOX = { width: "50cqw", height: "50cqw", minWidth: 44, minHeight: 44 };
-const LABEL_BOX = { fontSize: "clamp(13px, 9.5cqw, 26px)" };
+const LABEL_BOX = { fontSize: "clamp(13px, 9.5cqw, 26px)", marginTop: "3cqw" };
 function GameCard({ game }) {
   const tv = TV_SHOWS[game.kind];
   const { Icon } = game;

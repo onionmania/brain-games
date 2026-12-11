@@ -27,7 +27,7 @@ export const Route = createFileRoute("/flag-garland")({
   }),
   component: FlagGarlandGame
 });
-const flagSrc = (key) => `https://flagcdn.com/w320/${key.replace("flag:", "")}.png`;
+const flagSrc = (key) => `https://flagcdn.com/${key.replace("flag:", "")}.svg`;
 const flagName = (key) => FLAG_NAMES[key] ?? key;
 const TIMING = {
   intro: { interval: 2, repeats: 2, wait: 5 },
@@ -321,10 +321,10 @@ ${sign}점`, "bad");
   if (phase === "show") {
     const key = data.targets[step % data.targets.length];
     const turn = Math.floor(step / data.targets.length) + 1;
-    return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6", children: [
+    return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-[1800px] px-3 py-3 md:py-4", children: [
       bar,
-      /* @__PURE__ */ jsxs("div", { className: "mt-6 flex flex-col items-center rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]", children: [
-        /* @__PURE__ */ jsxs("div", { className: "mb-4 text-sm font-bold text-muted-foreground", children: [
+      /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-col items-center rounded-3xl border border-border bg-card p-3 shadow-[var(--shadow-card)] md:p-5", children: [
+        /* @__PURE__ */ jsxs("div", { className: "mb-2 text-sm font-bold text-muted-foreground", children: [
           progress,
           " · ",
           turn,
@@ -335,7 +335,7 @@ ${sign}점`, "bad");
           " / ",
           data.targets.length
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "flex h-[min(52vh,420px)] w-full items-center justify-center", children: /* @__PURE__ */ jsx(FlagImg, { k: key, className: "max-h-full max-w-full rounded-lg object-contain shadow-lg" }, step) })
+        /* @__PURE__ */ jsx("div", { className: "flex h-[calc(100dvh-170px)] min-h-[260px] w-full items-center justify-center", children: /* @__PURE__ */ jsx(FlagImg, { k: key, className: "h-full w-full rounded-lg object-contain drop-shadow-lg" }, step) })
       ] })
     ] }) });
   }
@@ -355,12 +355,12 @@ ${sign}점`, "bad");
   const colName = (c) => String.fromCharCode(65 + c);
   const canSubmit = !isReview && team !== null && marked.length === marks;
   const labelCls = "flex items-center justify-center text-lg font-extrabold text-muted-foreground";
-  return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-[1400px] px-3 py-4 md:py-6", children: [
+  return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-[1800px] px-3 py-3 md:py-4", children: [
     bar,
-    /* @__PURE__ */ jsxs("div", { className: "mt-3 grid gap-4 " + (solo ? "" : "lg:grid-cols-[1fr_300px]"), children: [
-      /* @__PURE__ */ jsxs("div", { className: "relative rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
+    /* @__PURE__ */ jsxs("div", { className: "mt-2 grid gap-3 " + (solo ? "" : "lg:grid-cols-[1fr_300px]"), children: [
+      /* @__PURE__ */ jsxs("div", { className: "relative rounded-3xl border border-border bg-card p-3 shadow-[var(--shadow-card)] md:p-4", children: [
         /* @__PURE__ */ jsx(FeedbackPopup, { flash: fb.flash }),
-        /* @__PURE__ */ jsxs("div", { className: "mb-3 flex flex-wrap items-center justify-between gap-2", children: [
+        /* @__PURE__ */ jsxs("div", { className: "mb-2 flex flex-wrap items-center justify-between gap-2", children: [
           /* @__PURE__ */ jsx("h2", { className: "text-lg font-extrabold", children: isReview ? "정답 확인" : `본 국기 ${marks}개를 찾아 눌러요` }),
           /* @__PURE__ */ jsxs("span", { className: "rounded-full bg-secondary px-3 py-1 text-sm font-bold", children: [
             progress,
@@ -373,7 +373,7 @@ ${sign}점`, "bad");
           "div",
           {
             className: "mx-auto grid w-full gap-2",
-            style: { gridTemplateColumns: `32px repeat(${gridN}, minmax(0, 1fr))`, maxWidth: `max(420px, calc((100dvh - 380px) * 1.5 + ${32 + 8 * gridN}px))` },
+            style: { gridTemplateColumns: `32px repeat(${gridN}, minmax(0, 1fr))`, maxWidth: `max(420px, calc((100dvh - 285px) * 1.5 + ${32 + 8 * gridN}px))` },
             children: [
               /* @__PURE__ */ jsx("div", {}),
               Array.from({ length: gridN }).map((_, c) => /* @__PURE__ */ jsx("div", { className: labelCls, children: colName(c) }, c)),
