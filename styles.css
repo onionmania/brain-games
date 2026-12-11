@@ -1522,11 +1522,11 @@
   .bg-\[\#e8ecf4\] {
     background-color: #e8ecf4;
   }
+  .bg-\[\#eef3f8\] {
+    background-color: #eef3f8;
+  }
   .bg-\[\#eef6e4\] {
     background-color: #eef6e4;
-  }
-  .bg-\[\#f1efdc\] {
-    background-color: #f1efdc;
   }
   .bg-accent {
     background-color: var(--accent);
@@ -3592,8 +3592,8 @@
       grid-template-columns: repeat(7, minmax(0, 1fr));
     }
   }
-  .dark\:bg-\[\#2c2f1f\]:is(.dark *) {
-    background-color: #2c2f1f;
+  .dark\:bg-\[\#1f2937\]:is(.dark *) {
+    background-color: #1f2937;
   }
   .dark\:bg-\[\#243320\]:is(.dark *) {
     background-color: #243320;
