@@ -3287,17 +3287,11 @@
     .sm\:h-9 {
       height: calc(var(--spacing) * 9);
     }
-    .sm\:h-12 {
-      height: calc(var(--spacing) * 12);
-    }
     .sm\:h-\[440px\] {
       height: 440px;
     }
     .sm\:w-9 {
       width: calc(var(--spacing) * 9);
-    }
-    .sm\:w-12 {
-      width: calc(var(--spacing) * 12);
     }
     .sm\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3360,10 +3354,6 @@
     }
     .sm\:text-left {
       text-align: left;
-    }
-    .sm\:text-base {
-      font-size: var(--text-base);
-      line-height: var(--tw-leading, var(--text-base--line-height));
     }
     .sm\:text-lg {
       font-size: var(--text-lg);
@@ -3517,9 +3507,6 @@
     .lg\:aspect-auto {
       aspect-ratio: auto;
     }
-    .lg\:h-16 {
-      height: calc(var(--spacing) * 16);
-    }
     .lg\:h-32 {
       height: calc(var(--spacing) * 32);
     }
@@ -3528,9 +3515,6 @@
     }
     .lg\:min-h-\[420px\] {
       min-height: 420px;
-    }
-    .lg\:w-16 {
-      width: calc(var(--spacing) * 16);
     }
     .lg\:w-32 {
       width: calc(var(--spacing) * 32);

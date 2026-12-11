@@ -148,14 +148,17 @@ const categories = [
     ]
   }
 ];
+const CARD_BOX = { containerType: "inline-size", gap: "4cqw" };
+const ICON_BOX = { width: "50cqw", height: "50cqw", minWidth: 44, minHeight: 44 };
+const LABEL_BOX = { fontSize: "clamp(13px, 9.5cqw, 26px)" };
 function GameCard({ game }) {
   const tv = TV_SHOWS[game.kind];
   const { Icon } = game;
   if (game.disabled) {
     return /* @__PURE__ */ jsxs("div", { className: "relative", "aria-disabled": "true", title: "준비 중인 게임이에요", children: [
-      /* @__PURE__ */ jsxs("div", { className: "relative flex aspect-square cursor-not-allowed select-none flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-dashed border-border bg-muted/40 p-2 opacity-55 grayscale sm:gap-2", children: [
-        /* @__PURE__ */ jsx(Icon, { className: "h-11 w-11 shrink-0 text-foreground sm:h-12 sm:w-12 lg:h-16 lg:w-16" }),
-        /* @__PURE__ */ jsx("span", { className: "break-keep text-center text-sm font-extrabold leading-tight text-foreground sm:text-base", children: game.label })
+      /* @__PURE__ */ jsxs("div", { className: "relative flex aspect-square cursor-not-allowed select-none flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-muted/40 p-2 opacity-55 grayscale", style: CARD_BOX, children: [
+        /* @__PURE__ */ jsx("div", { className: "shrink-0", style: ICON_BOX, children: /* @__PURE__ */ jsx(Icon, { className: "h-full w-full text-foreground" }) }),
+        /* @__PURE__ */ jsx("span", { className: "break-keep text-center font-extrabold leading-tight text-foreground", style: LABEL_BOX, children: game.label })
       ] }),
       /* @__PURE__ */ jsx("span", { className: "absolute right-1.5 top-1.5 rounded-full border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm", children: "준비 중" })
     ] });
@@ -165,11 +168,12 @@ function GameCard({ game }) {
       Link,
       {
         to: game.to,
-        className: `group relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-border bg-card p-2 transition-all duration-200 hover:scale-105 hover:shadow-xl sm:gap-2 ${TONE_HOVER[game.tone]}`,
+        className: `group relative flex aspect-square cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-border bg-card p-2 transition-all duration-200 hover:scale-105 hover:shadow-xl ${TONE_HOVER[game.tone]}`,
+        style: CARD_BOX,
         children: [
           /* @__PURE__ */ jsx("div", { className: `absolute inset-0 bg-gradient-to-br opacity-70 transition-opacity duration-200 group-hover:opacity-100 ${game.gradient ?? TONE_GRADIENT[game.tone]}` }),
-          /* @__PURE__ */ jsx(Icon, { className: "relative h-11 w-11 shrink-0 text-foreground drop-shadow-md transition-transform duration-200 group-hover:scale-110 sm:h-12 sm:w-12 lg:h-16 lg:w-16" }),
-          /* @__PURE__ */ jsx("span", { className: "relative break-keep text-center text-sm font-extrabold leading-tight text-foreground sm:text-base", children: game.label })
+          /* @__PURE__ */ jsx("div", { className: "relative shrink-0 transition-transform duration-200 group-hover:scale-110", style: ICON_BOX, children: /* @__PURE__ */ jsx(Icon, { className: "h-full w-full text-foreground drop-shadow-md" }) }),
+          /* @__PURE__ */ jsx("span", { className: "relative break-keep text-center font-extrabold leading-tight text-foreground", style: LABEL_BOX, children: game.label })
         ]
       }
     ),
