@@ -116,7 +116,7 @@ export const appleBoxDemo = {
       step === 2 && /* @__PURE__ */ jsx(Tap, { x: px(4) + CS / 2, y: py(0) + CS / 2, t, at: 600 }),
       step === 1 && /* @__PURE__ */ jsx(FloatText, { x: px(1), y: py(0) + 20, t, at: 2600, text: "+2점" }),
       step === 2 && /* @__PURE__ */ jsx(FloatText, { x: px(5) - 20, y: py(1) + 10, t, at: 2500, text: "+4점" }),
-      step === 3 && t > 3e3 && /* @__PURE__ */ jsx("g", { opacity: seg(t, 3e3, 400), children: /* @__PURE__ */ jsx("text", { x: px(3), y: OY + ROWS * CS + 26, textAnchor: "middle", fontSize: 13, fontWeight: 800, fill: C.ok, children: "🍎 170개를 모두 지우면 퍼펙트 클리어!" }) })
+      step === 3 && t > 3e3 && /* @__PURE__ */ jsx("g", { opacity: seg(t, 3e3, 400), children: /* @__PURE__ */ jsx("text", { x: px(3), y: OY + ROWS * CS + 26, textAnchor: "middle", fontSize: 13, fontWeight: 800, fill: C.ok, children: "판을 모두 지우면 퍼펙트 클리어!" }) })
     ] });
   }
 };

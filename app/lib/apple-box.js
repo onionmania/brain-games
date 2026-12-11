@@ -1,8 +1,8 @@
 export const BOARD_SIZES = [
   { key: "beginner", label: "입문", cols: 9, rows: 6 },
   { key: "easy", label: "쉬움", cols: 12, rows: 8 },
-  { key: "normal", label: "보통", cols: 15, rows: 9 },
-  { key: "hard", label: "어려움", cols: 17, rows: 10 }
+  { key: "normal", label: "보통", cols: 15, rows: 10 },
+  { key: "hard", label: "어려움", cols: 18, rows: 11 }
 ];
 const WEIGHTS = {
   10: [14.4, 15.8, 12.7, 11.2, 9.8, 8.9, 9.5, 10.7, 7.1],
