@@ -79,7 +79,7 @@ const flagsFor = (continent) => {
   const pool = continent === "all" ? ALL_FLAGS : continent === "major" ? ALL_FLAGS.filter((f) => MAJOR_FLAG_CODES.includes(f.code)) : FLAG_REGIONS[continent];
   return pool.map((f) => ({ name: f.name, english: f.english, face: `https://flagcdn.com/w160/${f.code}.png` }));
 };
-const pokeImg = (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+const pokeImg = (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 const POKEMON = pairsOf("25:피카츄 1:이상해씨 4:파이리 7:꼬부기 39:푸린 52:나옹 54:고라파덕 133:이브이 143:잠만보 150:뮤츠 151:뮤 94:팬텀 131:라프라스 129:잉어킹 130:갸라도스 6:리자몽 9:거북왕 3:이상해꽃 152:치코리타 155:브케인 158:리아코 175:토게피 196:에브이 197:블래키 26:라이츄 35:삐삐 37:식스테일 58:가디 63:캐이시 66:알통몬 74:꼬마돌 79:야돈 92:고오스 104:탕구리 113:럭키 147:미뇽 149:망나뇽 172:피츄 183:마릴 245:스이쿤 249:루기아 448:루카리오").map(([id, name]) => ({ face: pokeImg(Number(id)), name }));
 const DINOS = [
   { face: dino01, name: "티라노사우루스", english: "Tyrannosaurus" },
@@ -168,9 +168,9 @@ function FittingName({ name }) {
 }
 function CardContent({ card, showName, isFlag }) {
   if (card.kind === "text") return /* @__PURE__ */ jsx(FittingName, { name: card.name });
-  return /* @__PURE__ */ jsxs("div", { className: "flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden p-2 [container-type:size]", "data-card-content": true, "data-show-name": showName, children: [
-    /* @__PURE__ */ jsx("div", { "data-card-picture": true, className: `flex w-full min-h-0 shrink-0 items-center justify-center ${showName ? "h-[65%]" : "h-full"}`, children: isUrl(card.face) ? /* @__PURE__ */ jsx(SmartImg, { src: card.face, label: card.name, alt: "", draggable: false, className: `h-full object-contain ${isFlag ? "w-3/4 rounded shadow" : "w-full"}` }) : /* @__PURE__ */ jsx("span", { className: "flex h-full w-full items-center justify-center text-[min(4.5rem,58cqh)] leading-none", children: card.face }) }),
-    showName && /* @__PURE__ */ jsx("span", { className: "max-w-full shrink-0 truncate text-[min(1.1rem,12cqh)] font-bold leading-tight", children: card.name })
+  return /* @__PURE__ */ jsxs("div", { className: "flex h-full w-full flex-col items-center justify-center gap-1 overflow-hidden p-1.5 [container-type:size]", "data-card-content": true, "data-show-name": showName, children: [
+    /* @__PURE__ */ jsx("div", { "data-card-picture": true, className: `flex w-full min-h-0 shrink-0 items-center justify-center ${showName ? "h-[74%]" : "h-full"}`, children: isUrl(card.face) ? /* @__PURE__ */ jsx(SmartImg, { src: card.face, label: card.name, alt: "", draggable: false, className: `h-full object-contain ${isFlag ? "w-3/4 rounded shadow" : "w-full"}` }) : /* @__PURE__ */ jsx("span", { className: "flex h-full w-full items-center justify-center text-[min(4.5rem,58cqh)] leading-none", children: card.face }) }),
+    showName && /* @__PURE__ */ jsx("span", { className: "max-w-full shrink-0 truncate text-[min(1.1rem,13cqh)] font-bold leading-tight", children: card.name })
   ] });
 }
 function MemoryPairs() {

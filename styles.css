@@ -621,11 +621,11 @@
   .h-\[1em\] {
     height: 1em;
   }
-  .h-\[65\%\] {
-    height: 65%;
-  }
   .h-\[70vh\] {
     height: 70vh;
+  }
+  .h-\[74\%\] {
+    height: 74%;
   }
   .h-\[80\%\] {
     height: 80%;
@@ -2367,8 +2367,8 @@
   .text-\[clamp\(11px\,1\.5vw\,22px\)\] {
     font-size: clamp(11px, 1.5vw, 22px);
   }
-  .text-\[min\(1\.1rem\,12cqh\)\] {
-    font-size: min(1.1rem, 12cqh);
+  .text-\[min\(1\.1rem\,13cqh\)\] {
+    font-size: min(1.1rem, 13cqh);
   }
   .text-\[min\(4\.5rem\,58cqh\)\] {
     font-size: min(4.5rem, 58cqh);
