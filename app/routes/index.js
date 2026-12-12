@@ -1,6 +1,7 @@
 import { jsx, jsxs } from "../../vendor/react.js";
 import { createFileRoute, Link } from "../shims/router.js";
-import { Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
+import { Download, Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
+import { useEffect, useState } from "../../vendor/react.js";
 import { useTheme } from "../hooks/use-theme.js";
 import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon, AppleBoxIcon } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
@@ -216,13 +217,44 @@ function GameCard({ game }) {
     ] })
   ] });
 }
+function InstallButton() {
+  const [ev, setEv] = useState(null);
+  useEffect(() => {
+    const onPrompt = (e) => {
+      e.preventDefault();
+      setEv(e);
+    };
+    const onInstalled = () => setEv(null);
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+  if (!ev) return /* @__PURE__ */ jsx("span", { "aria-hidden": "true" });
+  return /* @__PURE__ */ jsx("div", { className: "flex justify-start", children: /* @__PURE__ */ jsxs(
+    "button",
+    {
+      onClick: () => {
+        void ev.prompt();
+        setEv(null);
+      },
+      className: "inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-2 text-sm font-bold text-primary transition-all hover:-translate-y-0.5 hover:shadow-lg sm:px-4",
+      children: [
+        /* @__PURE__ */ jsx(Download, { className: "h-4 w-4" }),
+        /* @__PURE__ */ jsx("span", { className: "hidden sm:inline", children: "앱 설치" })
+      ]
+    }
+  ) });
+}
 function Dashboard() {
   const { theme, toggle } = useTheme();
   const total = categories.reduce((n, c) => n + c.games.length, 0);
   return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background text-foreground", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-7xl px-3 py-3 sm:px-6 md:py-5", children: [
     /* @__PURE__ */ jsxs("header", { className: "mb-5 text-center", children: [
       /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-[1fr_auto_1fr] items-center gap-2", children: [
-        /* @__PURE__ */ jsx("span", { "aria-hidden": "true" }),
+        /* @__PURE__ */ jsx(InstallButton, {}),
         /* @__PURE__ */ jsx("h1", { className: "text-3xl font-extrabold tracking-tight md:text-4xl", children: "두뇌 활동 게임" }),
         /* @__PURE__ */ jsx("div", { className: "flex justify-end", children: /* @__PURE__ */ jsxs(
           "button",
