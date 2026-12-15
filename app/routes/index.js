@@ -1,7 +1,7 @@
 import { jsx, jsxs } from "../../vendor/react.js";
-import { createFileRoute, Link } from "../shims/router.js";
+import { createFileRoute, Link, useNavigate } from "../shims/router.js";
 import { Download, Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
-import { useEffect, useState } from "../../vendor/react.js";
+import { useEffect, useRef, useState } from "../../vendor/react.js";
 import { useTheme } from "../hooks/use-theme.js";
 import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon, AppleBoxIcon, HiddenWordIcon } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
@@ -131,7 +131,7 @@ const categories = [
       { kind: "mystery", to: "/mystery-sign", label: "미스터리 사인", Icon: MysteryIcon, tone: "primary" },
       { kind: "mix-match", to: "/mix-match", label: "믹스 앤 매치", Icon: MixMatchIcon, tone: "primary" },
       { kind: "secret-code", to: "/secret-code", label: "비밀 코드", Icon: SecretCodeIcon, tone: "accent", gradient: "from-violet-400/20 via-transparent to-amber-300/20" },
-      { kind: "hidden-word", to: "/hidden-word", label: "히든 워드", Icon: HiddenWordIcon, tone: "success", gradient: "from-amber-300/20 via-transparent to-emerald-400/15" }
+      { kind: "hidden-word", to: "/hidden-word", label: "히든 워드", Icon: HiddenWordIcon, tone: "success", gradient: "from-amber-300/20 via-transparent to-emerald-400/15", disabled: true }
     ]
   },
   {
@@ -162,8 +162,19 @@ const LABEL_BOX = { fontSize: "clamp(13px, 9.5cqw, 26px)", marginTop: "3cqw" };
 function GameCard({ game }) {
   const tv = TV_SHOWS[game.kind];
   const { Icon } = game;
+  const navigate = useNavigate();
+  const taps = useRef({ n: 0, t: 0 });
+  const secretTap = () => {
+    const now = Date.now();
+    taps.current.n = now - taps.current.t > 2e3 ? 1 : taps.current.n + 1;
+    taps.current.t = now;
+    if (taps.current.n >= 7) {
+      taps.current.n = 0;
+      void navigate({ to: game.to });
+    }
+  };
   if (game.disabled) {
-    return /* @__PURE__ */ jsxs("div", { className: "relative", "aria-disabled": "true", title: "준비 중인 게임이에요", children: [
+    return /* @__PURE__ */ jsxs("div", { className: "relative", "aria-disabled": "true", title: "준비 중인 게임이에요", onClick: secretTap, children: [
       /* @__PURE__ */ jsxs("div", { className: "relative flex aspect-square cursor-not-allowed select-none flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-muted/40 p-2 opacity-55 grayscale", style: CARD_BOX, children: [
         /* @__PURE__ */ jsx("div", { className: "shrink-0", style: ICON_BOX, children: /* @__PURE__ */ jsx(Icon, { className: "h-full w-full text-foreground" }) }),
         /* @__PURE__ */ jsx("span", { className: "break-keep text-center font-extrabold leading-tight text-foreground", style: LABEL_BOX, children: game.label })
@@ -257,7 +268,7 @@ function InstallButton() {
 }
 function Dashboard() {
   const { theme, toggle } = useTheme();
-  const total = categories.reduce((n, c) => n + c.games.length, 0);
+  const total = categories.reduce((n, c) => n + c.games.filter((g) => !g.disabled).length, 0);
   return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background text-foreground", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-7xl px-3 py-3 sm:px-6 md:py-5", children: [
     /* @__PURE__ */ jsxs("header", { className: "mb-5 text-center", children: [
       /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-[1fr_auto_1fr] items-center gap-2", children: [
