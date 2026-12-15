@@ -273,7 +273,10 @@ function Dashboard() {
     /* @__PURE__ */ jsxs("header", { className: "mb-5 text-center", children: [
       /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-[1fr_auto_1fr] items-center gap-2", children: [
         /* @__PURE__ */ jsx(InstallButton, {}),
-        /* @__PURE__ */ jsx("h1", { className: "text-3xl font-extrabold tracking-tight md:text-4xl", children: "두뇌 활동 게임" }),
+        /* @__PURE__ */ jsxs("h1", { className: "text-3xl font-extrabold tracking-tight md:text-4xl", children: [
+          /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "mr-2", children: "🧠" }),
+          "두뇌 활동 게임"
+        ] }),
         /* @__PURE__ */ jsx("div", { className: "flex justify-end", children: /* @__PURE__ */ jsxs(
           "button",
           {
