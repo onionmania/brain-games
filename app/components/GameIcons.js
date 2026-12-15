@@ -446,6 +446,18 @@ export function SecretCodeIcon({ className }) {
     /* @__PURE__ */ jsx("text", { x: c.x, y: 57, textAnchor: "middle", fontSize: 24, fontWeight: 900, fill: "#1f2937", fontFamily: "Georgia, 'Times New Roman', serif", children: c.l })
   ] }, i)) }) });
 }
+export function HiddenWordIcon({ className }) {
+  return /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 100 100", className, "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsx("rect", { x: 14, y: 18, width: 72, height: 40, rx: 9, fill: "#1e293b" }),
+    /* @__PURE__ */ jsx("text", { x: 50, y: 46, textAnchor: "middle", fontSize: 22, fontWeight: 900, fill: "#fde68a", letterSpacing: 3, children: "??" }),
+    /* @__PURE__ */ jsx("rect", { x: 64, y: 10, width: 20, height: 16, rx: 4, fill: "#f59e0b" }),
+    /* @__PURE__ */ jsx("path", { d: "M68 10 v-4 a6 6 0 0 1 12 0 v4", fill: "none", stroke: "#f59e0b", strokeWidth: 3 }),
+    /* @__PURE__ */ jsx("rect", { x: 14, y: 66, width: 72, height: 9, rx: 4.5, fill: "#e2e8f0" }),
+    /* @__PURE__ */ jsx("rect", { x: 14, y: 66, width: 52, height: 9, rx: 4.5, fill: "#f59e0b" }),
+    /* @__PURE__ */ jsx("rect", { x: 14, y: 80, width: 72, height: 9, rx: 4.5, fill: "#e2e8f0" }),
+    /* @__PURE__ */ jsx("rect", { x: 14, y: 80, width: 69, height: 9, rx: 4.5, fill: "#10b981" })
+  ] });
+}
 const GAME_ICONS = {
   "칠교": TangramIcon,
   "결! 합!": GyulHapIcon,
@@ -467,7 +479,8 @@ const GAME_ICONS = {
   "기억의 조각": MemoryPiecesIcon,
   "만국기": FlagGarlandIcon,
   "비밀 코드": SecretCodeIcon,
-  "10 만들기": AppleBoxIcon
+  "10 만들기": AppleBoxIcon,
+  "히든 워드": HiddenWordIcon
 };
 export function GameTitleIcon({ title, className }) {
   const Icon = GAME_ICONS[title];

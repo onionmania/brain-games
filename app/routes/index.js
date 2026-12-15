@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "../shims/router.js";
 import { Download, Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
 import { useEffect, useState } from "../../vendor/react.js";
 import { useTheme } from "../hooks/use-theme.js";
-import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon, AppleBoxIcon } from "../components/GameIcons.js";
+import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon, AppleBoxIcon, HiddenWordIcon } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
 const TV_SHOWS = {
   "cube-count": {
@@ -17,6 +17,12 @@ const TV_SHOWS = {
     iconType: "devil",
     // 방송 영상 주소를 알게 되면 url에 넣어 주세요.
     episodes: [{ title: "데블스 플랜 시즌3 (유배지 매치)", url: null }]
+  },
+  "hidden-word": {
+    show: "데블스 플랜",
+    iconType: "devil",
+    // 방송 영상 주소를 알게 되면 url에 넣어 주세요.
+    episodes: [{ title: "데블스 플랜: 데드 어게인 5일차", url: null }]
   },
   "flag-garland": {
     show: "데블스 플랜",
@@ -124,7 +130,8 @@ const categories = [
       { kind: "prime", to: "/prime-hunt", label: "소수 찾기", Icon: PrimeHuntIcon, tone: "success" },
       { kind: "mystery", to: "/mystery-sign", label: "미스터리 사인", Icon: MysteryIcon, tone: "primary" },
       { kind: "mix-match", to: "/mix-match", label: "믹스 앤 매치", Icon: MixMatchIcon, tone: "primary" },
-      { kind: "secret-code", to: "/secret-code", label: "비밀 코드", Icon: SecretCodeIcon, tone: "accent", gradient: "from-violet-400/20 via-transparent to-amber-300/20" }
+      { kind: "secret-code", to: "/secret-code", label: "비밀 코드", Icon: SecretCodeIcon, tone: "accent", gradient: "from-violet-400/20 via-transparent to-amber-300/20" },
+      { kind: "hidden-word", to: "/hidden-word", label: "히든 워드", Icon: HiddenWordIcon, tone: "success", gradient: "from-amber-300/20 via-transparent to-emerald-400/15" }
     ]
   },
   {

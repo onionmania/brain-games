@@ -10,17 +10,24 @@
     --color-orange-500: oklch(70.5% 0.213 47.604);
     --color-amber-300: oklch(87.9% 0.169 91.605);
     --color-amber-400: oklch(82.8% 0.189 84.429);
+    --color-amber-500: oklch(76.9% 0.188 70.08);
     --color-amber-600: oklch(66.6% 0.179 58.318);
     --color-green-500: oklch(72.3% 0.219 149.579);
+    --color-emerald-300: oklch(84.5% 0.143 164.978);
     --color-emerald-400: oklch(76.5% 0.177 163.223);
     --color-emerald-500: oklch(69.6% 0.17 162.48);
     --color-emerald-600: oklch(59.6% 0.145 163.225);
     --color-emerald-700: oklch(50.8% 0.118 165.612);
     --color-teal-300: oklch(85.5% 0.138 181.071);
+    --color-sky-300: oklch(82.8% 0.111 230.318);
     --color-sky-400: oklch(74.6% 0.16 232.661);
     --color-sky-500: oklch(68.5% 0.169 237.323);
     --color-sky-600: oklch(58.8% 0.158 241.966);
+    --color-sky-700: oklch(50% 0.134 242.749);
+    --color-violet-300: oklch(81.1% 0.111 293.571);
     --color-violet-400: oklch(70.2% 0.183 293.541);
+    --color-violet-500: oklch(60.6% 0.25 292.717);
+    --color-violet-700: oklch(49.1% 0.27 292.581);
     --color-purple-400: oklch(71.4% 0.203 305.504);
     --color-purple-600: oklch(55.8% 0.288 302.321);
     --color-fuchsia-400: oklch(74% 0.238 322.16);
@@ -29,6 +36,7 @@
     --color-rose-400: oklch(71.2% 0.194 13.428);
     --color-rose-500: oklch(64.5% 0.246 16.439);
     --color-rose-600: oklch(58.6% 0.253 17.585);
+    --color-slate-400: oklch(70.4% 0.04 256.788);
     --color-slate-900: oklch(20.8% 0.042 265.755);
     --color-black: #000;
     --color-white: #fff;
@@ -1018,6 +1026,9 @@
   .resize {
     resize: both;
   }
+  .list-disc {
+    list-style-type: disc;
+  }
   .grid-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
@@ -1035,6 +1046,12 @@
   }
   .grid-cols-6 {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .grid-cols-\[1\.8rem_minmax\(0\,1fr\)_minmax\(0\,1\.2fr\)_5rem\] {
+    grid-template-columns: 1.8rem minmax(0,1fr) minmax(0,1.2fr) 5rem;
+  }
+  .grid-cols-\[1\.25rem_minmax\(0\,1fr\)_minmax\(0\,1\.5fr\)_5\.2rem\] {
+    grid-template-columns: 1.25rem minmax(0,1fr) minmax(0,1.5fr) 5.2rem;
   }
   .grid-cols-\[1fr_2fr_1fr\] {
     grid-template-columns: 1fr 2fr 1fr;
@@ -1325,6 +1342,12 @@
   .border-amber-400 {
     border-color: var(--color-amber-400);
   }
+  .border-amber-400\/60 {
+    border-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-amber-400) 60%, transparent);
+    }
+  }
   .border-amber-400\/70 {
     border-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 70%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -1559,11 +1582,20 @@
       background-color: color-mix(in oklab, var(--color-amber-300) 20%, transparent);
     }
   }
+  .bg-amber-400\/10 {
+    background-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 10%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-amber-400) 10%, transparent);
+    }
+  }
   .bg-amber-400\/15 {
     background-color: color-mix(in srgb, oklch(82.8% 0.189 84.429) 15%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-amber-400) 15%, transparent);
     }
+  }
+  .bg-amber-500 {
+    background-color: var(--color-amber-500);
   }
   .bg-background {
     background-color: var(--background);
@@ -1697,6 +1729,9 @@
       background-color: color-mix(in oklab, var(--destructive) 20%, transparent);
     }
   }
+  .bg-emerald-500 {
+    background-color: var(--color-emerald-500);
+  }
   .bg-emerald-500\/5 {
     background-color: color-mix(in srgb, oklch(69.6% 0.17 162.48) 5%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -1714,6 +1749,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-emerald-500) 15%, transparent);
     }
+  }
+  .bg-emerald-600 {
+    background-color: var(--color-emerald-600);
   }
   .bg-foreground\/50 {
     background-color: var(--foreground);
@@ -1856,6 +1894,12 @@
       background-color: color-mix(in oklab, var(--color-sky-400) 10%, transparent);
     }
   }
+  .bg-sky-500 {
+    background-color: var(--color-sky-500);
+  }
+  .bg-slate-400 {
+    background-color: var(--color-slate-400);
+  }
   .bg-success {
     background-color: var(--success);
   }
@@ -1879,6 +1923,12 @@
   }
   .bg-transparent {
     background-color: transparent;
+  }
+  .bg-violet-500\/15 {
+    background-color: color-mix(in srgb, oklch(60.6% 0.25 292.717) 15%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-violet-500) 15%, transparent);
+    }
   }
   .bg-white\/85 {
     background-color: color-mix(in srgb, #fff 85%, transparent);
@@ -1904,6 +1954,13 @@
     --tw-gradient-from: var(--accent);
     @supports (color: color-mix(in lab, red, red)) {
       --tw-gradient-from: color-mix(in oklab, var(--accent) 15%, transparent);
+    }
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-amber-300\/20 {
+    --tw-gradient-from: color-mix(in srgb, oklch(87.9% 0.169 91.605) 20%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-from: color-mix(in oklab, var(--color-amber-300) 20%, transparent);
     }
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
@@ -2281,6 +2338,9 @@
   .pl-2 {
     padding-left: calc(var(--spacing) * 2);
   }
+  .pl-5 {
+    padding-left: calc(var(--spacing) * 5);
+  }
   .text-center {
     text-align: center;
   }
@@ -2463,6 +2523,9 @@
   .text-amber-400 {
     color: var(--color-amber-400);
   }
+  .text-amber-500 {
+    color: var(--color-amber-500);
+  }
   .text-amber-600 {
     color: var(--color-amber-600);
   }
@@ -2565,11 +2628,17 @@
   .text-sky-600 {
     color: var(--color-sky-600);
   }
+  .text-sky-700 {
+    color: var(--color-sky-700);
+  }
   .text-slate-900 {
     color: var(--color-slate-900);
   }
   .text-success {
     color: var(--success);
+  }
+  .text-violet-700 {
+    color: var(--color-violet-700);
   }
   .text-white {
     color: var(--color-white);
@@ -2856,6 +2925,10 @@
   .duration-500 {
     --tw-duration: 500ms;
     transition-duration: 500ms;
+  }
+  .duration-700 {
+    --tw-duration: 700ms;
+    transition-duration: 700ms;
   }
   .duration-1000 {
     --tw-duration: 1000ms;
@@ -3425,6 +3498,12 @@
     .md\:grid-cols-7 {
       grid-template-columns: repeat(7, minmax(0, 1fr));
     }
+    .md\:grid-cols-\[2\.2rem_minmax\(0\,1fr\)_minmax\(0\,1\.6fr\)_5\.5rem\] {
+      grid-template-columns: 2.2rem minmax(0,1fr) minmax(0,1.6fr) 5.5rem;
+    }
+    .md\:grid-cols-\[2rem_minmax\(0\,1fr\)_minmax\(0\,2fr\)_6rem\] {
+      grid-template-columns: 2rem minmax(0,1fr) minmax(0,2fr) 6rem;
+    }
     .md\:grid-cols-\[240px_minmax\(0\,1fr\)\] {
       grid-template-columns: 240px minmax(0,1fr);
     }
@@ -3494,9 +3573,17 @@
       font-size: var(--text-4xl);
       line-height: var(--tw-leading, var(--text-4xl--line-height));
     }
+    .md\:text-5xl {
+      font-size: var(--text-5xl);
+      line-height: var(--tw-leading, var(--text-5xl--line-height));
+    }
     .md\:text-6xl {
       font-size: var(--text-6xl);
       line-height: var(--tw-leading, var(--text-6xl--line-height));
+    }
+    .md\:text-7xl {
+      font-size: var(--text-7xl);
+      line-height: var(--tw-leading, var(--text-7xl--line-height));
     }
     .md\:text-base {
       font-size: var(--text-base);
@@ -3610,6 +3697,12 @@
   .dark\:bg-\[\#243320\]:is(.dark *) {
     background-color: #243320;
   }
+  .dark\:text-amber-400:is(.dark *) {
+    color: var(--color-amber-400);
+  }
+  .dark\:text-emerald-300:is(.dark *) {
+    color: var(--color-emerald-300);
+  }
   .dark\:text-emerald-400:is(.dark *) {
     color: var(--color-emerald-400);
   }
@@ -3618,6 +3711,12 @@
   }
   .dark\:text-rose-400:is(.dark *) {
     color: var(--color-rose-400);
+  }
+  .dark\:text-sky-300:is(.dark *) {
+    color: var(--color-sky-300);
+  }
+  .dark\:text-violet-300:is(.dark *) {
+    color: var(--color-violet-300);
   }
   .\[\&_svg\]\:pointer-events-none svg {
     pointer-events: none;

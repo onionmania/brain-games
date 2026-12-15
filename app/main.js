@@ -25,7 +25,8 @@ const ROUTES = {
   "/mix-match": () => import("./routes/mix-match.js"),
   "/cube-count": () => import("./routes/cube-count.js"),
   "/secret-code": () => import("./routes/secret-code.js"),
-  "/apple-box": () => import("./routes/apple-box.js")
+  "/apple-box": () => import("./routes/apple-box.js"),
+  "/hidden-word": () => import("./routes/hidden-word.js")
 };
 const titles = {};
 const screens = {};
