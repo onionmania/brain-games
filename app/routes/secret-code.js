@@ -307,7 +307,7 @@ function SecretCodeGame() {
               "초"
             ] })
           ] }),
-          /* @__PURE__ */ jsx("ol", { className: "space-y-2", children: puzzle.conditions.map((c, i) => {
+          /* @__PURE__ */ jsx("ol", { className: "grid gap-2 sm:grid-cols-2", children: puzzle.conditions.map((c, i) => {
             const visible = i < shown;
             const fail = fails?.[i];
             return /* @__PURE__ */ jsxs(
