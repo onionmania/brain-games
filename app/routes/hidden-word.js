@@ -528,6 +528,8 @@ function HiddenWordGame() {
                   " 버튼을 눌러요. 프로젝트를 고르라고 하면 새 프로젝트를 만들거나 기본 프로젝트를 골라요."
                 ] }),
                 /* @__PURE__ */ jsxs("li", { children: [
+                  /* @__PURE__ */ jsx("b", { children: "AQ." }),
+                  " 또는 ",
                   /* @__PURE__ */ jsx("b", { children: "AIza" }),
                   "로 시작하는 긴 글자가 나오면 복사해서 위 칸에 붙여 넣어요."
                 ] }),
