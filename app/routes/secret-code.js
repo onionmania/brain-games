@@ -32,8 +32,8 @@ function SecretCodeGame() {
   const [phase, setPhase] = useState("setup");
   const [numPlayers, setNumPlayers] = useState(1);
   const [names, setNames] = useState([]);
-  const [revealMode, setRevealMode] = useState("all");
-  const [stepSec, setStepSec] = useState(30);
+  const revealMode = "all";
+  const stepSec = 30;
   const [numProblems, setNumProblems] = useState(5);
   const [diff, setDiff] = useState("easy");
   const [answerTimer, setAnswerTimer] = useState(true);
@@ -205,26 +205,6 @@ function SecretCodeGame() {
           /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: PLAYER_HINT }),
           /* @__PURE__ */ jsx(PlayerNameInputs, { count: numPlayers, names, onChange: setNames })
-        ] }),
-        /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "게임 모드" }),
-          /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
-            /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setRevealMode("all"), className: optionClass(revealMode === "all"), children: [
-              /* @__PURE__ */ jsx("div", { children: "조건 한 번에 공개" }),
-              /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: "처음부터 조건이 모두 보여요 · 정답 +1점" })
-            ] }),
-            /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setRevealMode("step"), className: optionClass(revealMode === "step"), children: [
-              /* @__PURE__ */ jsx("div", { children: "조건 하나씩 공개" }),
-              /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: "일찍 맞히면 숨은 조건 수만큼 보너스" })
-            ] })
-          ] }),
-          revealMode === "step" && /* @__PURE__ */ jsxs("div", { className: "mt-3", children: [
-            /* @__PURE__ */ jsx("p", { className: "mb-2 text-xs font-semibold text-muted-foreground", children: "다음 조건이 열리는 간격" }),
-            /* @__PURE__ */ jsx("div", { className: "grid grid-cols-3 gap-2", children: STEP_PRESETS.map((s) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setStepSec(s), className: optionClass(stepSec === s), children: [
-              s,
-              "초"
-            ] }, s)) })
-          ] })
         ] }),
         /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(CountPicker, { value: numProblems, onChange: setNumProblems }) }),
         /* @__PURE__ */ jsxs("div", { children: [
