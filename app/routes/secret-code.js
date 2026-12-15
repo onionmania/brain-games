@@ -199,7 +199,7 @@ function SecretCodeGame() {
         /* @__PURE__ */ jsxs(HowToPlay, { demo: secretCodeDemo, children: [
           "알파벳·숫자·색·도형이 그려진 카드 중에서 ",
           /* @__PURE__ */ jsx("b", { children: "화면의 조건을 모두 만족하는 카드" }),
-          '를 찾아보세요. 찾은 카드의 알파벳을 순서대로 늘어놓은 것이 비밀 코드예요. 숫자는 알파벳 순서와 같아요(A=1, B=2 … Z=26). "첫 번째 카드"는 알파벳 순서로 늘어놓았을 때 맨 앞 카드예요. 답이 떠오르면 버저를 누르고 10초 안에 카드를 말해요. 틀리면 그 문제에서는 다시 도전할 수 없어요.'
+          '를 찾아보세요. 찾은 카드의 알파벳을 순서대로 늘어놓은 것이 비밀 코드예요. 숫자는 알파벳 순서와 같아요(A=1, B=2 … Z=26). "첫 번째 카드"처럼 순서를 말하는 조건은, 정답 카드들을 알파벳이 빠른 순서(A→Z, 숫자가 작은 쪽이 앞)로 늘어놓았을 때의 순서예요. 답이 떠오르면 버저를 누르고 10초 안에 카드를 말해요. 틀리면 그 문제에서는 다시 도전할 수 없어요.'
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(Counter, { label: "참가자(모둠) 수", value: numPlayers, min: 1, max: 8, onChange: setNumPlayers }),
@@ -346,6 +346,7 @@ function SecretCodeGame() {
               i
             );
           }) }),
+          puzzle.conditions.slice(0, shown).some((c) => c.text.some((t) => typeof t === "string" && t.includes("번째 카드"))) && /* @__PURE__ */ jsx("p", { className: "mt-2 rounded-lg bg-primary/10 px-3 py-2 text-sm font-bold text-foreground", children: "💡 “N번째 카드”는 정답 카드들을 알파벳이 빠른 순서(A→Z, 숫자가 작은 쪽이 앞)로 늘어놓았을 때의 순서예요." }),
           fails && fails.some(Boolean) && /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs font-semibold text-destructive", children: "✗ 표시는 방금 고른 카드가 맞지 않는 조건이에요." })
         ] })
       ] }),
