@@ -28,21 +28,26 @@ async function fail(res) {
   }
   if (res.status === 400 && /api key/i.test(msg)) throw new Error("API 키가 올바르지 않아요");
   if (res.status === 401 || res.status === 403) throw new Error("API 키가 올바르지 않거나 권한이 없어요");
-  if (res.status === 429) throw new Error("사용량 한도를 넘었어요 (잠시 뒤 다시 하거나 요금제를 확인해 주세요)");
+  if (res.status === 429) throw new Error("사용량 한도를 넘었어요. 무료 키는 1분에 쓸 수 있는 양이 정해져 있어요. 1분쯤 뒤에 다시 하거나, 계속 같으면 키를 새로 만들어 보세요");
   throw new Error(`AI 연결 실패 (${res.status}) ${msg}`.trim());
 }
 async function embedGemini(key, texts) {
   const model = PROVIDERS[0].model;
   const out = [];
-  for (let i = 0; i < texts.length; i += 100) {
-    const part = texts.slice(i, i + 100);
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:batchEmbedContents`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        requests: part.map((t) => ({ model: `models/${model}`, content: { parts: [{ text: t }] }, taskType: "SEMANTIC_SIMILARITY" }))
-      })
-    });
+  for (let i = 0; i < texts.length; i += 50) {
+    const part = texts.slice(i, i + 50);
+    let res;
+    for (let tryNo = 0; tryNo < 5; tryNo++) {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:batchEmbedContents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          requests: part.map((t) => ({ model: `models/${model}`, content: { parts: [{ text: t }] }, taskType: "SEMANTIC_SIMILARITY" }))
+        })
+      });
+      if (res.status !== 429) break;
+      await new Promise((r) => setTimeout(r, 15e3));
+    }
     if (!res.ok) await fail(res);
     const j = await res.json();
     out.push(...j.embeddings.map((e) => e.values));
@@ -71,13 +76,14 @@ const cos = (a, b) => {
 export class AiScorer {
   constructor(cfg, refWords, lexiconSize) {
     this.cfg = cfg;
-    this.refWords = refWords;
     this.lexiconSize = lexiconSize;
+    const step = Math.max(1, Math.floor(refWords.length / 100));
+    this.refWords = refWords.filter((_, i) => i % step === 0).slice(0, 100);
   }
   cfg;
-  refWords;
   lexiconSize;
   cache = /* @__PURE__ */ new Map();
+  refWords;
   async embed(texts) {
     const need = [...new Set(texts.filter((t) => !this.cache.has(t)))];
     if (need.length) {
