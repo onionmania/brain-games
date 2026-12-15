@@ -507,17 +507,67 @@ function HiddenWordGame() {
               }
             ),
             /* @__PURE__ */ jsx(ToggleRow, { label: "이 기기에 키 저장", desc: "끄면 이번 게임에만 쓰고 저장하지 않아요", checked: remember, onChange: setRemember }),
-            /* @__PURE__ */ jsxs("ul", { className: "list-disc space-y-1 pl-5 text-xs text-muted-foreground", children: [
-              /* @__PURE__ */ jsxs("li", { children: [
-                "키는 ",
-                /* @__PURE__ */ jsx("b", { children: prov.site }),
-                "에서 만들 수 있어요. ",
-                provider === "gemini" ? "Gemini는 무료 사용량이 있어요." : "사용한 만큼 OpenAI 요금이 나가요 (아주 적어요)."
+            /* @__PURE__ */ jsxs("details", { className: "rounded-xl border border-border bg-background/60 px-3 py-2 text-sm", children: [
+              /* @__PURE__ */ jsxs("summary", { className: "cursor-pointer font-bold", children: [
+                prov.label,
+                " 키 받는 방법 (눌러서 보기)"
               ] }),
+              provider === "gemini" ? /* @__PURE__ */ jsxs("ol", { className: "mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-muted-foreground", children: [
+                /* @__PURE__ */ jsxs("li", { children: [
+                  "인터넷 주소창에 ",
+                  /* @__PURE__ */ jsx("b", { children: "aistudio.google.com/apikey" }),
+                  "를 입력해 들어가요."
+                ] }),
+                /* @__PURE__ */ jsxs("li", { children: [
+                  "평소 쓰는 ",
+                  /* @__PURE__ */ jsx("b", { children: "구글 계정" }),
+                  "으로 로그인하고, 이용 약관이 나오면 동의해요. (만 18세 이상만 쓸 수 있어요)"
+                ] }),
+                /* @__PURE__ */ jsxs("li", { children: [
+                  /* @__PURE__ */ jsx("b", { children: "API 키 만들기(Create API key)" }),
+                  " 버튼을 눌러요. 프로젝트를 고르라고 하면 새 프로젝트를 만들거나 기본 프로젝트를 골라요."
+                ] }),
+                /* @__PURE__ */ jsxs("li", { children: [
+                  /* @__PURE__ */ jsx("b", { children: "AIza" }),
+                  "로 시작하는 긴 글자가 나오면 복사해서 위 칸에 붙여 넣어요."
+                ] }),
+                /* @__PURE__ */ jsx("li", { children: "무료 사용량 안에서 쓰면 돈이 들지 않아요. 카드 등록도 필요 없어요." })
+              ] }) : /* @__PURE__ */ jsxs("ol", { className: "mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-muted-foreground", children: [
+                /* @__PURE__ */ jsxs("li", { children: [
+                  /* @__PURE__ */ jsx("b", { children: "챗GPT 구독(Plus 등)으로는 쓸 수 없어요." }),
+                  " 챗GPT 사이트(chatgpt.com)와 달리 ",
+                  /* @__PURE__ */ jsx("b", { children: "platform.openai.com" }),
+                  "이라는 개발자용 사이트에서 따로 키를 만들고, 요금도 따로 내요."
+                ] }),
+                /* @__PURE__ */ jsxs("li", { children: [
+                  /* @__PURE__ */ jsx("b", { children: "platform.openai.com" }),
+                  "에 들어가 가입하거나 로그인해요. (이메일·전화번호 인증이 나올 수 있어요)"
+                ] }),
+                /* @__PURE__ */ jsxs("li", { children: [
+                  /* @__PURE__ */ jsx("b", { children: "결제 수단을 등록하고 크레딧을 미리 충전" }),
+                  "해요. 이 게임은 단어만 보내서 아주 적게 들어요."
+                ] }),
+                /* @__PURE__ */ jsxs("li", { children: [
+                  "왼쪽 메뉴 ",
+                  /* @__PURE__ */ jsx("b", { children: "API keys" }),
+                  " → ",
+                  /* @__PURE__ */ jsx("b", { children: "Create new secret key" }),
+                  "를 눌러 이름을 정하고 만들어요."
+                ] }),
+                /* @__PURE__ */ jsxs("li", { children: [
+                  /* @__PURE__ */ jsx("b", { children: "sk-" }),
+                  "로 시작하는 글자는 ",
+                  /* @__PURE__ */ jsx("b", { children: "한 번만 보여 줘요." }),
+                  " 바로 복사해서 위 칸에 붙여 넣어요. 잃어버리면 새로 만들어야 해요."
+                ] })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxs("ul", { className: "list-disc space-y-1 pl-5 text-xs text-muted-foreground", children: [
+              /* @__PURE__ */ jsx("li", { children: provider === "gemini" ? "무료 사용량이 있어요. 다만 무료 사용 때는 입력한 내용을 구글이 서비스 개선에 쓸 수 있으니, 단어만 입력하고 학생 이름 같은 개인 정보는 쓰지 마세요." : "사용한 만큼 요금이 나가요 (아주 적어요)." }),
               /* @__PURE__ */ jsxs("li", { children: [
                 "키는 이 기기에서 ",
                 prov.label,
-                "로만 바로 보내요. 이 사이트는 키를 받거나 모으지 않아요."
+                "(으)로만 바로 보내요. 이 사이트는 키를 받거나 모으지 않아요."
               ] }),
               /* @__PURE__ */ jsxs("li", { children: [
                 /* @__PURE__ */ jsx("b", { children: "학교 공용 기기·전자칠판" }),

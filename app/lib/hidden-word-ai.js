@@ -1,7 +1,7 @@
 import { pctFromRank } from "./hidden-word.js";
 export const PROVIDERS = [
-  { key: "gemini", label: "Google Gemini", model: "gemini-embedding-001", keyHint: "AIza…로 시작해요", site: "aistudio.google.com" },
-  { key: "openai", label: "OpenAI", model: "text-embedding-3-small", keyHint: "sk-…로 시작해요", site: "platform.openai.com" }
+  { key: "gemini", label: "구글 제미나이", model: "gemini-embedding-001", keyHint: "AIza…로 시작해요", site: "aistudio.google.com" },
+  { key: "openai", label: "오픈AI 챗GPT", model: "text-embedding-3-small", keyHint: "sk-…로 시작해요", site: "platform.openai.com" }
 ];
 const STORE = "hidden-word-ai";
 export function loadSavedKey() {
