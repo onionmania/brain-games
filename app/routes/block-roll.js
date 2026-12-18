@@ -6,7 +6,7 @@ import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
 import { blockRollDemo } from "../components/demos/block-roll.js";
 import { StartButton, ToggleRow, optionClass, sectionLabelClass } from "../components/SetupUI.js";
-import { DIRS, LEVELS, judge, parseLevel, roll, solve, startState } from "../lib/block-roll.js";
+import { DIFFS, judge, makePuzzle, roll, solve, startState } from "../lib/block-roll.js";
 import { drawScene } from "../lib/block-render.js";
 import { playBreak, playFall, playHit, playPreview, playWin, setSoundOn } from "../lib/block-sfx.js";
 export const Route = createFileRoute("/block-roll")({
@@ -51,22 +51,21 @@ const PAD = [
   { dir: "xp", glyph: "↘", label: "오른쪽 아래로 굴리기" }
 ];
 const starsFor = (moves, min) => moves <= min ? 3 : moves <= Math.ceil(min * 1.4) ? 2 : 1;
-const bestKey = (i) => `block-roll-best-${i}`;
-function readBest(i) {
+const solvedKey = (d) => `block-roll-solved-${d}`;
+function readSolved(d) {
   try {
-    return Number(localStorage.getItem(bestKey(i))) || 0;
+    return Number(localStorage.getItem(solvedKey(d))) || 0;
   } catch {
     return 0;
   }
 }
-function writeBest(i, moves) {
+function addSolved(d) {
   try {
-    const old = readBest(i);
-    if (!old || moves < old) localStorage.setItem(bestKey(i), String(moves));
+    localStorage.setItem(solvedKey(d), String(readSolved(d) + 1));
   } catch {
   }
 }
-const MIN_MOVES = LEVELS.map((lv) => solve(parseLevel(lv))?.length ?? 0);
+const randomSeed = () => 1 + Math.floor(Math.random() * 99999);
 function BlockRollGame() {
   const [phase, setPhase] = useState("setup");
   const [material, setMaterial] = useState(() => {
@@ -77,13 +76,22 @@ function BlockRollGame() {
     }
   });
   const [sound, setSound] = useState(true);
-  const [stage, setStage] = useState(0);
+  const [diff, setDiff] = useState(() => {
+    try {
+      const v = localStorage.getItem("block-roll-diff");
+      return v && DIFFS.some((d) => d.key === v) ? v : "intro";
+    } catch {
+      return "intro";
+    }
+  });
+  const [seedText, setSeedText] = useState("");
+  const [puzzle, setPuzzle] = useState(null);
   const [moves, setMoves] = useState(0);
   const [clearInfo, setClearInfo] = useState(null);
   const [toast, setToast] = useState(null);
   const [hintDir, setHintDir] = useState(null);
   const [runId, setRunId] = useState(0);
-  const [bests, setBests] = useState(() => LEVELS.map((_, i) => readBest(i)));
+  const [solved, setSolved] = useState(() => Object.fromEntries(DIFFS.map((d) => [d.key, readSolved(d.key)])));
   const engine = useRef(null);
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
@@ -100,21 +108,21 @@ function BlockRollGame() {
     }
     playPreview(m);
   };
-  const goStage = (i) => {
+  const startPuzzle = (seed) => {
     setClearInfo(null);
-    setStage(i);
+    setPuzzle(makePuzzle(diff, seed ?? randomSeed()));
     setRunId((n) => n + 1);
     setPhase("playing");
   };
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || !puzzle) return;
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const board = parseLevel(LEVELS[stage]);
-    const min = MIN_MOVES[stage];
+    const board = puzzle.board;
+    const min = puzzle.min;
     let st = startState(board);
     let hist = [];
     let mv = 0;
@@ -250,8 +258,8 @@ function BlockRollGame() {
           if (q >= 1) {
             anim = null;
             const stars = starsFor(mv, min);
-            writeBest(stage, mv);
-            setBests(LEVELS.map((_, i) => readBest(i)));
+            addSolved(puzzle.diff);
+            setSolved(Object.fromEntries(DIFFS.map((d) => [d.key, readSolved(d.key)])));
             setClearInfo({ moves: mv, min, stars });
           }
         } else {
@@ -320,7 +328,7 @@ function BlockRollGame() {
       window.clearTimeout(toastTimer);
       engine.current = null;
     };
-  }, [phase, stage, runId]);
+  }, [phase, puzzle, runId]);
   const press = useCallback((d) => engine.current?.move(d), []);
   if (phase === "setup") {
     return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-3xl px-4 py-6 md:py-10", children: [
@@ -346,35 +354,61 @@ function BlockRollGame() {
           ] }, m.key)) })
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "시작할 스테이지" }),
-          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-4 gap-2 sm:grid-cols-6", children: LEVELS.map((lv, i) => {
-            const best = bests[i];
-            const stars = best ? starsFor(best, MIN_MOVES[i]) : 0;
-            return /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setStage(i), className: optionClass(stage === i), children: [
-              /* @__PURE__ */ jsx("div", { className: "text-base font-black tabular-nums", children: i + 1 }),
-              /* @__PURE__ */ jsx("div", { className: "mt-0.5 flex justify-center gap-0.5", "aria-label": stars ? `별 ${stars}개` : "아직 안 깸", children: [1, 2, 3].map((n) => /* @__PURE__ */ jsx(Star, { className: `h-3 w-3 ${n <= stars ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"}` }, n)) })
-            ] }, lv.name);
-          }) }),
-          /* @__PURE__ */ jsxs("p", { className: "mt-2 text-xs text-muted-foreground", children: [
-            stage + 1,
-            "단계 · ",
-            LEVELS[stage].name,
-            " (스테이지는 모두 12개, 앞에서부터 차례로 어려워져요)"
-          ] })
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "난이도 (문제는 매번 새로 만들어져요)" }),
+          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-4", children: DIFFS.map((d) => /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => {
+                setDiff(d.key);
+                try {
+                  localStorage.setItem("block-roll-diff", d.key);
+                } catch {
+                }
+              },
+              className: optionClass(diff === d.key),
+              children: [
+                /* @__PURE__ */ jsx("div", { children: d.label }),
+                /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: d.desc }),
+                /* @__PURE__ */ jsx("div", { className: "mt-1 text-[11px] font-bold text-primary", children: solved[d.key] ? `${solved[d.key]}문제 해결` : "아직 없음" })
+              ]
+            },
+            d.key
+          )) })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, htmlFor: "block-seed", children: "문제 번호 (선택)" }),
+          /* @__PURE__ */ jsx(
+            "input",
+            {
+              id: "block-seed",
+              inputMode: "numeric",
+              value: seedText,
+              onChange: (e) => setSeedText(e.target.value.replace(/\D/g, "").slice(0, 6)),
+              placeholder: "비워 두면 무작위",
+              className: "w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm"
+            }
+          ),
+          /* @__PURE__ */ jsx("p", { className: "mt-1.5 text-xs text-muted-foreground", children: "같은 난이도에서 같은 번호를 넣으면 누구나 똑같은 문제가 나와요. 모둠이 같은 문제로 겨룰 때 쓰세요." })
         ] }),
         /* @__PURE__ */ jsx(ToggleRow, { label: "효과음", desc: "굴릴 때 닿는 소리, 떨어지는 소리, 구멍에 들어가는 소리", checked: sound, onChange: setSound }),
-        /* @__PURE__ */ jsx(StartButton, { onClick: () => goStage(stage) })
+        /* @__PURE__ */ jsx(StartButton, { onClick: () => startPuzzle(seedText ? Number(seedText) : void 0) })
       ] })
     ] }) });
   }
-  const last = stage === LEVELS.length - 1;
+  const dlabel = DIFFS.find((d) => d.key === diff)?.label ?? "";
   return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background text-foreground", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-[1000px] px-3 py-4 sm:px-4 md:py-6", children: [
-    /* @__PURE__ */ jsx(GameTopBar, { title: "블록 굴리기", onBack: () => setPhase("setup"), subtitle: `스테이지 ${stage + 1} / ${LEVELS.length} · ${LEVELS[stage].name}` }),
+    /* @__PURE__ */ jsx(GameTopBar, { title: "블록 굴리기", onBack: () => setPhase("setup"), subtitle: puzzle ? `${DIFFS.find((d) => d.key === puzzle.diff)?.label} · 문제 ${puzzle.seed}` : "" }),
     /* @__PURE__ */ jsxs("div", { className: "mt-3 flex items-center justify-between gap-2", children: [
       /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card px-4 py-2 shadow-sm", children: [
         /* @__PURE__ */ jsx("span", { className: "text-xs font-bold text-muted-foreground", children: "움직임 " }),
         /* @__PURE__ */ jsx("span", { className: "text-2xl font-black tabular-nums", children: moves }),
-        /* @__PURE__ */ jsx("span", { className: "text-xs font-semibold text-muted-foreground", children: " 번" })
+        /* @__PURE__ */ jsx("span", { className: "text-xs font-semibold text-muted-foreground", children: " 번" }),
+        puzzle && /* @__PURE__ */ jsxs("span", { className: "ml-2 text-xs font-semibold text-muted-foreground", children: [
+          "· 가장 적게 ",
+          puzzle.min,
+          "번에 가능"
+        ] })
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
         /* @__PURE__ */ jsx(Btn, { onClick: () => engine.current?.undo(), label: "되돌리기", icon: /* @__PURE__ */ jsx(Undo2, { className: "h-4 w-4" }) }),
@@ -394,12 +428,11 @@ function BlockRollGame() {
           toast && /* @__PURE__ */ jsx("div", { className: "pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit rounded-full bg-black/60 px-4 py-1.5 text-sm font-bold text-white", children: toast }),
           clearInfo && /* @__PURE__ */ jsx("div", { className: "absolute inset-0 flex items-center justify-center bg-black/45 p-4", children: /* @__PURE__ */ jsxs("div", { className: "w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-2xl", children: [
             /* @__PURE__ */ jsxs("p", { className: "text-sm font-bold text-muted-foreground", children: [
-              "스테이지 ",
-              stage + 1,
-              " · ",
-              LEVELS[stage].name
+              dlabel,
+              " · 문제 ",
+              puzzle?.seed
             ] }),
-            /* @__PURE__ */ jsx("p", { className: "mt-1 text-2xl font-black", children: last ? "🎉 모두 깼어요!" : "클리어!" }),
+            /* @__PURE__ */ jsx("p", { className: "mt-1 text-2xl font-black", children: "클리어!" }),
             /* @__PURE__ */ jsx("div", { className: "my-3 flex justify-center gap-1.5", children: [1, 2, 3].map((n) => /* @__PURE__ */ jsx(Star, { className: `h-9 w-9 ${n <= clearInfo.stars ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}` }, n)) }),
             /* @__PURE__ */ jsxs("p", { className: "text-sm font-semibold", children: [
               clearInfo.moves,
@@ -411,10 +444,10 @@ function BlockRollGame() {
               ] })
             ] }),
             /* @__PURE__ */ jsxs("div", { className: "mt-4 grid gap-2", children: [
-              !last && /* @__PURE__ */ jsx("button", { type: "button", onClick: () => goStage(stage + 1), className: "cursor-pointer rounded-xl bg-primary px-4 py-3 text-base font-black text-primary-foreground shadow transition-all hover:-translate-y-0.5", children: "다음 스테이지" }),
+              /* @__PURE__ */ jsx("button", { type: "button", onClick: () => startPuzzle(), className: "cursor-pointer rounded-xl bg-primary px-4 py-3 text-base font-black text-primary-foreground shadow transition-all hover:-translate-y-0.5", children: "다음 문제" }),
               /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
-                /* @__PURE__ */ jsx("button", { type: "button", onClick: () => goStage(stage), className: "cursor-pointer rounded-xl border border-border bg-card px-3 py-2 text-sm font-bold hover:bg-secondary", children: "다시 하기" }),
-                /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setPhase("setup"), className: "cursor-pointer rounded-xl border border-border bg-card px-3 py-2 text-sm font-bold hover:bg-secondary", children: "스테이지 고르기" })
+                /* @__PURE__ */ jsx("button", { type: "button", onClick: () => startPuzzle(puzzle?.seed), className: "cursor-pointer rounded-xl border border-border bg-card px-3 py-2 text-sm font-bold hover:bg-secondary", children: "다시 하기" }),
+                /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setPhase("setup"), className: "cursor-pointer rounded-xl border border-border bg-card px-3 py-2 text-sm font-bold hover:bg-secondary", children: "난이도 바꾸기" })
               ] })
             ] })
           ] }) })
@@ -457,4 +490,3 @@ function Btn({ onClick, label, icon, iconOnly }) {
     }
   );
 }
-void DIRS;

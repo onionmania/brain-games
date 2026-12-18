@@ -4,6 +4,42 @@ let enabled = true;
 export const setSoundOn = (v) => {
   enabled = v;
 };
+const custom = /* @__PURE__ */ new Map();
+let customVolume = 1;
+let customStarted = false;
+async function loadCustom(ctx) {
+  if (customStarted) return;
+  customStarted = true;
+  try {
+    const res = await fetch("./block-roll/sounds/sounds.json", { cache: "no-cache" });
+    if (!res.ok) return;
+    const j = await res.json();
+    if (typeof j.volume === "number") customVolume = Math.max(0, Math.min(2, j.volume));
+    await Promise.all(
+      Object.entries(j.files ?? {}).map(async ([k, f]) => {
+        try {
+          const r = await fetch(`./block-roll/sounds/${encodeURIComponent(f)}`);
+          if (!r.ok) return;
+          custom.set(k, await ctx.decodeAudioData(await r.arrayBuffer()));
+        } catch {
+        }
+      })
+    );
+  } catch {
+  }
+}
+function playCustom(a, name, varyRate = false) {
+  const buf = custom.get(name);
+  if (!buf) return false;
+  const src = a.ctx.createBufferSource();
+  src.buffer = buf;
+  if (varyRate) src.playbackRate.value = 0.96 + Math.random() * 0.08;
+  const g = a.ctx.createGain();
+  g.gain.value = customVolume;
+  src.connect(g).connect(a.out);
+  src.start(a.ctx.currentTime + 5e-3);
+  return true;
+}
 function ensure() {
   if (!enabled || typeof window === "undefined") return null;
   try {
@@ -17,6 +53,7 @@ function ensure() {
       master.connect(comp).connect(shared.destination);
     }
     if (shared.state === "suspended") void shared.resume();
+    void loadCustom(shared);
     return { ctx: shared, out: master };
   } catch {
     return null;
@@ -184,23 +221,36 @@ export const winSfx = (ctx, out, t, m) => winSound(ctx, out, t, m);
 export const breakSfx = (ctx, out, t) => breakSound(ctx, out, t);
 export function playHit(m, land) {
   const a = ensure();
-  if (a) hitSound(a.ctx, a.out, a.ctx.currentTime + 5e-3, m, land);
+  if (!a) return;
+  if (playCustom(a, `${m}-${land}`, true)) return;
+  hitSound(a.ctx, a.out, a.ctx.currentTime + 5e-3, m, land);
 }
 export function playFall(m) {
   const a = ensure();
-  if (a) fallSfx(a.ctx, a.out, a.ctx.currentTime + 5e-3, m);
+  if (!a) return;
+  if (playCustom(a, "fall")) return;
+  fallSfx(a.ctx, a.out, a.ctx.currentTime + 5e-3, m);
 }
 export function playWin(m) {
   const a = ensure();
-  if (a) winSfx(a.ctx, a.out, a.ctx.currentTime + 5e-3, m);
+  if (!a) return;
+  if (playCustom(a, "win")) return;
+  winSfx(a.ctx, a.out, a.ctx.currentTime + 5e-3, m);
 }
 export function playBreak() {
   const a = ensure();
-  if (a) breakSfx(a.ctx, a.out, a.ctx.currentTime + 5e-3);
+  if (!a) return;
+  if (playCustom(a, "break")) return;
+  breakSfx(a.ctx, a.out, a.ctx.currentTime + 5e-3);
 }
 export function playPreview(m) {
   const a = ensure();
   if (!a) return;
+  if (custom.has(`${m}-lie`) || custom.has(`${m}-stand`)) {
+    playCustom(a, `${m}-lie`, true);
+    window.setTimeout(() => playCustom(a, `${m}-stand`, true), 450);
+    return;
+  }
   const t = a.ctx.currentTime + 5e-3;
   hitSound(a.ctx, a.out, t, m, "lie", 0.5);
   hitSound(a.ctx, a.out, t + 0.45, m, "stand", 0.5);

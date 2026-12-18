@@ -89,141 +89,143 @@ export function solve(b, from = startState(b)) {
   }
   return null;
 }
-export const LEVELS = [
-  {
-    name: "첫걸음",
-    rows: [
-      "ooo.......",
-      "oSooooo...",
-      "ooooooooo.",
-      "....oooGoo",
-      "....ooooo."
-    ]
-  },
-  {
-    name: "지그재그",
-    rows: [
-      "ooo.....",
-      "oSo.....",
-      "ooo.....",
-      ".ooooo..",
-      ".oooooo.",
-      ".....ooo",
-      ".....oGo",
-      ".....ooo"
-    ]
-  },
-  {
-    name: "돌아가기",
-    rows: [
-      "oooo....oooo",
-      "oSoo....ooGo",
-      "oooo....oooo",
-      "..oooooooo..",
-      "..oooooooo.."
-    ]
-  },
-  {
-    name: "좁은 길",
-    rows: [
-      "ooo.......",
-      "oSoo......",
-      "ooooooo...",
-      "..oooooooo",
-      "......ooGo",
-      ".......ooo"
-    ]
-  },
-  {
-    name: "긴 복도",
-    rows: [
-      "oooooo......",
-      "oSoooo......",
-      "oooooo......",
-      "...ooo..ooo.",
-      "...ooooooooo",
-      "........oGoo",
-      "........ooo."
-    ]
-  },
-  {
-    name: "미로 같은 길",
-    rows: [
-      "oooooooo..",
-      "oSooooooo.",
-      "oooo.ooooo",
-      "..oo.ooooo",
-      "..oooooo.o",
-      "..oo..ooGo",
-      "..oo..oooo"
-    ]
-  },
-  {
-    name: "계단",
-    rows: [
-      "ooo.......",
-      "oSoo......",
-      "ooooo.....",
-      "..ooooo...",
-      "....ooooo.",
-      "......oooo",
-      "........Go"
-    ]
-  },
-  {
-    name: "섬 건너기",
-    rows: [
-      "ooo......ooo",
-      "oSo......oGo",
-      "ooo..ooo.ooo",
-      ".oooooooooo.",
-      "..ooo..ooo..",
-      "..ooo..ooo.."
-    ]
-  },
-  {
-    name: "부서지는 다리",
-    rows: [
-      "ooo.......",
-      "oSoo......",
-      "ooooooo...",
-      "...fffoooo",
-      "...fffooGo",
-      "...ooo.ooo"
-    ]
-  },
-  {
-    name: "약한 길",
-    rows: [
-      "ooo........",
-      "oSoo.......",
-      "ooffffooo..",
-      "..oooofooo.",
-      "......fooGo",
-      "......ooooo"
-    ]
-  },
-  {
-    name: "마지막 시험",
-    rows: [
-      "oooo......ooo",
-      "oSoo..oooooGo",
-      "oooffffoooooo",
-      "..ooooofoo...",
-      "..ooo..fooo..",
-      "..ooo..ooooo.",
-      "..oooooffooo."
-    ]
-  },
-  {
-    name: "깨질라",
-    rows: [
-      "ooo.......oo",
-      "oSo.fffff.oo",
-      "ooo.fooof.oG",
-      ".ooofooofoo.",
-      "..oofffffoo.",
-      "..oooo..ooo."
-    ]
-  }
+export const DIFFS = [
+  { key: "intro", label: "입문", desc: "넓은 길 · 5~9번", w: 7, h: 6, tiles: [20, 32], moves: [5, 9], fragile: [0, 0], mustMatter: false },
+  { key: "easy", label: "쉬움", desc: "조금 구불구불 · 9~14번", w: 9, h: 7, tiles: [26, 42], moves: [9, 14], fragile: [0, 0], mustMatter: false },
+  { key: "normal", label: "보통", desc: "약한 칸 등장 · 13~21번", w: 11, h: 8, tiles: [34, 56], moves: [13, 21], fragile: [3, 6], mustMatter: false },
+  { key: "hard", label: "어려움", desc: "약한 칸 많음 · 20~34번", w: 13, h: 9, tiles: [44, 74], moves: [20, 34], fragile: [6, 12], mustMatter: true }
 ];
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 1831565813 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+function carve(d, r) {
+  const g = Array.from({ length: d.h }, () => Array(d.w).fill(false));
+  const put = (x0, y0, w, h) => {
+    for (let y = Math.max(0, y0); y < Math.min(d.h, y0 + h); y++) for (let x = Math.max(0, x0); x < Math.min(d.w, x0 + w); x++) g[y][x] = true;
+  };
+  const count = () => g.flat().filter(Boolean).length;
+  const first = ri(r, 2, 3);
+  put(ri(r, 0, Math.max(0, d.w - first - 4)), ri(r, 0, Math.max(0, d.h - first - 3)), first, first);
+  for (let guard = 0; guard < 80 && count() < d.tiles[1]; guard++) {
+    const open = [];
+    for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (g[y][x]) open.push([x, y]);
+    const [ax, ay] = open[ri(r, 0, open.length - 1)];
+    const wide = d.key === "intro" || d.key === "easy" ? ri(r, 2, 3) : ri(r, 1, 3);
+    const len = ri(r, 2, d.key === "intro" ? 4 : 6);
+    const dir = ri(r, 0, 3);
+    if (dir === 0) put(ax + 1, ay - ri(r, 0, wide - 1), len, wide);
+    else if (dir === 1) put(ax - len, ay - ri(r, 0, wide - 1), len, wide);
+    else if (dir === 2) put(ax - ri(r, 0, wide - 1), ay + 1, wide, len);
+    else put(ax - ri(r, 0, wide - 1), ay - len, wide, len);
+    if (count() >= d.tiles[0] && r() < 0.12) break;
+  }
+  const n = count();
+  return n >= d.tiles[0] && n <= d.tiles[1] ? g : null;
+}
+function distances(b, from) {
+  const seen = /* @__PURE__ */ new Map();
+  const dist = /* @__PURE__ */ new Map();
+  seen.set(key(from), 0);
+  const q = [from];
+  for (let i = 0; i < q.length; i++) {
+    const cur = q[i];
+    const dc = seen.get(key(cur));
+    for (const d of DIRS) {
+      const nx = roll(cur, d);
+      const r = judge(b, nx);
+      if (r === "fall" || r === "break") continue;
+      const nk = key(nx);
+      if (seen.has(nk)) continue;
+      seen.set(nk, dc + 1);
+      if (nx.o === 0) {
+        const ck = nx.y * 64 + nx.x;
+        if (!dist.has(ck)) dist.set(ck, dc + 1);
+      }
+      q.push(nx);
+    }
+  }
+  return dist;
+}
+const toRows = (b) => b.tiles.map((row, y) => row.map((t, x) => b.start.x === x && b.start.y === y ? "S" : t === "G" ? "G" : t === "f" ? "f" : t === "o" ? "o" : ".").join(""));
+export function makePuzzle(diff, seed) {
+  const d = DIFFS.find((x) => x.key === diff);
+  const r = mulberry32(seed * 7919 + diff.length * 104729);
+  for (let attempt = 0; attempt < 600; attempt++) {
+    const g = carve(d, r);
+    if (!g) continue;
+    const cellsList = [];
+    g.forEach((row, y) => row.forEach((v, x) => v && cellsList.push([x, y])));
+    const [sx, sy] = cellsList[ri(r, 0, cellsList.length - 1)];
+    const base = {
+      w: d.w,
+      h: d.h,
+      tiles: g.map((row) => row.map((v) => v ? "o" : null)),
+      start: { x: sx, y: sy },
+      goal: { x: -1, y: -1 }
+    };
+    const dist = distances(base, { x: sx, y: sy, o: 0 });
+    const goals = [];
+    const lo = d.mustMatter ? Math.max(8, d.moves[0] - 8) : d.moves[0];
+    dist.forEach((m, ck) => {
+      if (m >= lo && m <= d.moves[1]) goals.push([ck % 64, Math.floor(ck / 64)]);
+    });
+    if (!goals.length) continue;
+    const [gx, gy] = goals[ri(r, 0, goals.length - 1)];
+    base.tiles[gy][gx] = "G";
+    base.goal = { x: gx, y: gy };
+    const plain = solve(base);
+    if (!plain) continue;
+    const finish = (b) => {
+      const path = solve(b);
+      if (!path || path.length < d.moves[0] || path.length > d.moves[1]) return null;
+      const rows2 = toRows(b);
+      return { level: { name: `${d.label} ${seed}`, rows: rows2 }, board: parseLevel({ name: "", rows: rows2 }), min: path.length, seed, diff };
+    };
+    if (d.fragile[1] === 0) {
+      const p = finish(base);
+      if (p) return p;
+      continue;
+    }
+    const onPath = [];
+    {
+      let cur = startState(base);
+      for (const dd of plain) {
+        cur = roll(cur, dd);
+        if (cur.o === 0 && !(cur.x === gx && cur.y === gy)) onPath.push([cur.x, cur.y]);
+      }
+    }
+    for (let t = 0; t < 40; t++) {
+      const b = { ...base, tiles: base.tiles.map((row) => row.slice()) };
+      const want = ri(r, d.fragile[0], d.fragile[1]);
+      let placed = 0;
+      const onWant = onPath.length ? Math.min(onPath.length, d.mustMatter ? ri(r, 1, 3) : ri(r, 0, 1), want) : 0;
+      for (let guard = 0; guard < 40 && placed < onWant; guard++) {
+        const [fx, fy] = onPath[ri(r, 0, onPath.length - 1)];
+        if (b.tiles[fy][fx] !== "o" || fx === sx && fy === sy) continue;
+        b.tiles[fy][fx] = "f";
+        placed++;
+      }
+      for (let guard = 0; guard < 200 && placed < want; guard++) {
+        const [fx, fy] = cellsList[ri(r, 0, cellsList.length - 1)];
+        if (b.tiles[fy][fx] !== "o" || fx === sx && fy === sy) continue;
+        b.tiles[fy][fx] = "f";
+        placed++;
+      }
+      const p = finish(b);
+      if (!p) continue;
+      if (d.mustMatter && p.min < plain.length + 2) continue;
+      return p;
+    }
+  }
+  const rows = ["ooooo", "oSooo", "ooooo", "oooGo"];
+  const board = parseLevel({ name: "", rows });
+  return { level: { name: "기본", rows }, board, min: solve(board).length, seed, diff };
+}
