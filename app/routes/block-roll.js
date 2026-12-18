@@ -28,7 +28,8 @@ const SINK_MS = 650;
 const FALL_MS = 950;
 const MATERIALS = [
   { key: "stone", label: "돌 블록", desc: "둔탁한 '툭' 소리", swatch: "linear-gradient(135deg,#b9a898,#8a7a6a)" },
-  { key: "metal", label: "금속 블록", desc: "묵직하게 울리는 '쿵—' 소리", swatch: "linear-gradient(135deg,#e6edf5,#9aa7b8 55%,#6b7787)" }
+  { key: "metal", label: "금속 블록", desc: "묵직하게 울리는 '쿵—' 소리", swatch: "linear-gradient(135deg,#e6edf5,#9aa7b8 55%,#6b7787)" },
+  { key: "wood", label: "나무 블록", desc: "맑게 울리는 '딱·통' 소리", swatch: "linear-gradient(135deg,#d6a56a,#b9864f 55%,#8a5e33)" }
 ];
 const KEY_DIR = {
   ArrowUp: "ym",
@@ -70,7 +71,8 @@ function BlockRollGame() {
   const [phase, setPhase] = useState("setup");
   const [material, setMaterial] = useState(() => {
     try {
-      return localStorage.getItem("block-roll-material") === "metal" ? "metal" : "stone";
+      const v = localStorage.getItem("block-roll-material");
+      return v === "metal" || v === "wood" ? v : "stone";
     } catch {
       return "stone";
     }
@@ -347,7 +349,7 @@ function BlockRollGame() {
         ] }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "블록 재질 (눌러서 소리 들어 보기)" }),
-          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2", children: MATERIALS.map((m) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => pickMaterial(m.key), className: optionClass(material === m.key), children: [
+          /* @__PURE__ */ jsx("div", { className: "grid grid-cols-3 gap-2", children: MATERIALS.map((m) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => pickMaterial(m.key), className: optionClass(material === m.key), children: [
             /* @__PURE__ */ jsx("div", { className: "mx-auto mb-1.5 h-9 w-14 rounded-lg border border-black/20 shadow-inner", style: { background: m.swatch } }),
             /* @__PURE__ */ jsx("div", { children: m.label }),
             /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: m.desc })

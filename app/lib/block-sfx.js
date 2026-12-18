@@ -155,7 +155,42 @@ function metalHit(ctx, out, t, land, v) {
   n.connect(hp).connect(g).connect(out);
   n.start(t);
 }
-export const hitSound = (ctx, out, t, m, land, v = Math.random()) => m === "metal" ? metalHit(ctx, out, t, land, v) : stoneHit(ctx, out, t, land, v);
+export const hitSound = (ctx, out, t, m, land, v = Math.random()) => m === "metal" ? metalHit(ctx, out, t, land, v) : m === "wood" ? woodHit(ctx, out, t, land, v) : stoneHit(ctx, out, t, land, v);
+function woodHit(ctx, out, t, land, v) {
+  const heavy = land === "stand";
+  const base = (heavy ? 190 : 250) * (0.95 + v * 0.1);
+  thump(ctx, out, t, base * 1.1, base * 0.6, heavy ? 0.16 : 0.11, heavy ? 0.55 : 0.45);
+  const partials = [
+    [1, 0.24, heavy ? 0.2 : 0.14],
+    [2.4, 0.15, 0.1],
+    [4.1, 0.06, 0.06]
+  ];
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 2600;
+  lp.connect(out);
+  for (const [m, vol, dur] of partials) {
+    const o = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = base * m;
+    g2.gain.setValueAtTime(vol, t);
+    g2.gain.exponentialRampToValueAtTime(1e-4, t + dur);
+    o.connect(g2).connect(lp);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+  const n = noiseBurst(ctx, 0.05);
+  const bp = ctx.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = 1300;
+  bp.Q.value = 1.1;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.4, t);
+  g.gain.exponentialRampToValueAtTime(1e-4, t + 0.05);
+  n.connect(bp).connect(g).connect(out);
+  n.start(t);
+}
 function fallSound(ctx, out, t, m) {
   const o = ctx.createOscillator();
   const g = ctx.createGain();

@@ -62,6 +62,27 @@ function speckles(ctx) {
   speckle = ctx.createPattern(cv, "repeat");
   return speckle;
 }
+let grain = null;
+function grainPattern(ctx) {
+  if (grain) return grain;
+  const cv = document.createElement("canvas");
+  cv.width = 96;
+  cv.height = 48;
+  const g = cv.getContext("2d");
+  let seed = 11;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) {
+    g.strokeStyle = rnd() < 0.7 ? "rgba(70,38,14,0.22)" : "rgba(255,225,170,0.16)";
+    g.lineWidth = 0.6 + rnd() * 1.6;
+    const y = rnd() * 48;
+    g.beginPath();
+    g.moveTo(0, y);
+    g.bezierCurveTo(30, y + (rnd() - 0.5) * 7, 62, y + (rnd() - 0.5) * 7, 96, y);
+    g.stroke();
+  }
+  grain = ctx.createPattern(cv, "repeat");
+  return grain;
+}
 function drawBox(ctx, verts, rot, look, S, ox, oy, alpha = 1) {
   const pts = verts.map((v) => {
     const r = rot ? rot(v, false) : v;
@@ -112,14 +133,24 @@ function drawBox(ctx, verts, rot, look, S, ox, oy, alpha = 1) {
         ctx.restore();
       }
     }
+    if (look.kind === "wood") {
+      const pat = grainPattern(ctx);
+      if (pat) {
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = pat;
+        ctx.fillRect(ox - 2e3, oy - 2e3, 4e3, 4e3);
+        ctx.restore();
+      }
+    }
     ctx.lineWidth = Math.max(1, S * 0.03);
     ctx.lineJoin = "round";
-    ctx.strokeStyle = look.kind === "metal" ? "rgba(255,255,255,0.55)" : look.kind === "stone" ? "rgba(40,30,24,0.5)" : "rgba(0,0,0,0.28)";
+    ctx.strokeStyle = look.kind === "wood" ? "rgba(60,32,12,0.55)" : look.kind === "metal" ? "rgba(255,255,255,0.55)" : look.kind === "stone" ? "rgba(40,30,24,0.5)" : "rgba(0,0,0,0.28)";
     ctx.stroke();
   }
   ctx.restore();
 }
-const BASE = { stone: [166, 150, 134], metal: [174, 184, 198] };
+const BASE = { stone: [166, 150, 134], metal: [174, 184, 198], wood: [186, 134, 82] };
 export function fitView(board, cw, ch) {
   let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
   for (let y = 0; y < board.h; y++)

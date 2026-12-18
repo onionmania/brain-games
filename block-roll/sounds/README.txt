@@ -16,6 +16,8 @@
 - stone-lie   : 돌 블록이 누운 채로 닿을 때
 - metal-stand : 금속 블록이 세워진 채로 닿을 때
 - metal-lie   : 금속 블록이 누운 채로 닿을 때
+- wood-stand  : 나무 블록이 세워진 채로 닿을 때
+- wood-lie    : 나무 블록이 누운 채로 닿을 때
 - fall        : 판 밖으로 떨어질 때
 - win         : 구멍에 들어갈 때
 - break       : 약한 칸이 부서질 때
