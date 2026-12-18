@@ -419,6 +419,19 @@ export function FlagGarlandIcon({ className }) {
     ] }, i))
   ] });
 }
+export function BlockRollIcon({ className }) {
+  return /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 100 100", className, "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsx("polygon", { points: "50,52 92,73 50,94 8,73", fill: "#cbd5e1", stroke: "#475569", strokeWidth: 2.5, strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx("polygon", { points: "8,73 50,94 50,99 8,78", fill: "#64748b" }),
+    /* @__PURE__ */ jsx("polygon", { points: "50,94 92,73 92,78 50,99", fill: "#475569" }),
+    /* @__PURE__ */ jsx("polygon", { points: "64,73 74,78 64,83 54,78", fill: "#1c0a05", stroke: "#7c2d12", strokeWidth: 2 }),
+    /* @__PURE__ */ jsx("polygon", { points: "30,14 44,21 30,28 16,21", fill: "#a8a29e", stroke: "#44403c", strokeWidth: 2, strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx("polygon", { points: "16,21 30,28 30,62 16,55", fill: "#78716c", stroke: "#44403c", strokeWidth: 2, strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx("polygon", { points: "30,28 44,21 44,55 30,62", fill: "#57534e", stroke: "#44403c", strokeWidth: 2, strokeLinejoin: "round" }),
+    /* @__PURE__ */ jsx("path", { d: "M52 40 q12 -10 22 2", fill: "none", stroke: "#f59e0b", strokeWidth: 3.5, strokeLinecap: "round" }),
+    /* @__PURE__ */ jsx("polygon", { points: "76,36 78,48 67,44", fill: "#f59e0b" })
+  ] });
+}
 export function AppleBoxIcon({ className }) {
   const tok = (cx, n, fill, ring) => /* @__PURE__ */ jsxs("g", { children: [
     ring && /* @__PURE__ */ jsx("ellipse", { cx, cy: 47, rx: 21, ry: 7, transform: `rotate(-22 ${cx} 47)`, fill: "none", stroke: "#fde68a", strokeWidth: 3 }),
@@ -480,7 +493,8 @@ const GAME_ICONS = {
   "만국기": FlagGarlandIcon,
   "비밀 코드": SecretCodeIcon,
   "10 만들기": AppleBoxIcon,
-  "히든 워드": HiddenWordIcon
+  "히든 워드": HiddenWordIcon,
+  "블록 굴리기": BlockRollIcon
 };
 export function GameTitleIcon({ title, className }) {
   const Icon = GAME_ICONS[title];

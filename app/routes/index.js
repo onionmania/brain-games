@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "../shims/router.js";
 import { Download, Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
 import { useEffect, useRef, useState } from "../../vendor/react.js";
 import { useTheme } from "../hooks/use-theme.js";
-import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon, AppleBoxIcon, HiddenWordIcon } from "../components/GameIcons.js";
+import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon, AppleBoxIcon, HiddenWordIcon, BlockRollIcon } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
 const TV_SHOWS = {
   "cube-count": {
@@ -142,7 +142,8 @@ const categories = [
       { kind: "dobble", to: "/dobble", label: "같은 그림 찾기", Icon: DobbleIcon, tone: "primary" },
       { kind: "color", to: "/color-code", label: "컬러 코드", Icon: ColorCodeIcon, tone: "accent" },
       { kind: "maze", to: "/maze-code", label: "미로 코드", Icon: MazeIcon, tone: "accent" },
-      { kind: "cube-count", to: "/cube-count", label: "큐브 세기", Icon: CubeCountIcon, tone: "primary" }
+      { kind: "cube-count", to: "/cube-count", label: "큐브 세기", Icon: CubeCountIcon, tone: "primary" },
+      { kind: "block-roll", to: "/block-roll", label: "블록 굴리기", Icon: BlockRollIcon, tone: "success", gradient: "from-orange-500/20 via-transparent to-slate-400/20" }
     ]
   },
   {

@@ -26,6 +26,7 @@ const ROUTES = {
   "/cube-count": () => import("./routes/cube-count.js"),
   "/secret-code": () => import("./routes/secret-code.js"),
   "/apple-box": () => import("./routes/apple-box.js"),
+  "/block-roll": () => import("./routes/block-roll.js"),
   "/hidden-word": () => import("./routes/hidden-word.js")
 };
 const titles = {};
