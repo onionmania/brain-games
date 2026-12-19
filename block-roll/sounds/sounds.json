@@ -1,9 +1,9 @@
 {
   "volume": 1,
   "files": {
-    "stone-stand": "stone-stand.mp3",
+    "stone-stand": "stone-lie.mp3",
     "stone-lie": "stone-lie.mp3",
-    "metal-stand": "metal-stand.mp3",
+    "metal-stand": "metal-lie.mp3",
     "metal-lie": "metal-lie.mp3",
     "wood-stand": "wood.mp3",
     "wood-lie": "wood.mp3",

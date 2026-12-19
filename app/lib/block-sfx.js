@@ -290,8 +290,7 @@ export function playPreview(m) {
   const a = ensure();
   if (!a) return;
   if (source === "custom" && (custom.has(`${m}-lie`) || custom.has(`${m}-stand`))) {
-    playCustom(a, `${m}-lie`, true);
-    window.setTimeout(() => playCustom(a, `${m}-stand`, true), 450);
+    playCustom(a, custom.has(`${m}-lie`) ? `${m}-lie` : `${m}-stand`, true);
     return;
   }
   const t = a.ctx.currentTime + 5e-3;

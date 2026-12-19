@@ -24,3 +24,5 @@
 
 "volume" 은 전체 소리 크기예요 (1 = 그대로, 0.5 = 절반, 최대 2).
 파일은 짧게(0.2~1초) 만들어야 연속으로 굴릴 때 소리가 겹치지 않아요.
+
+[현재 설정] 돌·금속은 세웠을 때도 "넓은 면이 닿는 소리(lie)" 파일을 쓴다 (sounds.json 에서 stone-stand→stone-lie.mp3, metal-stand→metal-lie.mp3). 나무는 wood.mp3 하나.
