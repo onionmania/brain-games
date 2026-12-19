@@ -32,6 +32,20 @@ function rollRot(s, dir, p) {
     return [x, py + dy * c + sg * z * sn, -sg * dy * sn + z * c];
   };
 }
+function edgeRot(sp) {
+  const c = Math.cos(sp.rad);
+  const sn = Math.sin(sp.rad);
+  const sg = sp.sg;
+  return (v, asVec) => {
+    const [x, y, z] = v;
+    if (sp.axis === "y") {
+      const dx = x - (asVec ? 0 : sp.e);
+      return [(asVec ? 0 : sp.e) + dx * c + sg * z * sn, y, -sg * dx * sn + z * c];
+    }
+    const dy = y - (asVec ? 0 : sp.e);
+    return [x, (asVec ? 0 : sp.e) + dy * c + sg * z * sn, -sg * dy * sn + z * c];
+  };
+}
 function boxVerts(x0, y0, z0, w, d, h) {
   const out = [];
   for (let i = 0; i < 8; i++) out.push([x0 + (i & 1 ? w : 0), y0 + (i & 2 ? d : 0), z0 + (i & 4 ? h : 0)]);
@@ -183,10 +197,18 @@ export function drawScene(ctx, cw, ch, a) {
     const s = pose.state;
     const [w, d, h] = dims(s.o);
     const verts = boxVerts(s.x, s.y, 0 + (pose.dz ?? 0), w, d, h);
-    let rot = pose.roll ? rollRot(s, pose.roll.dir, pose.roll.p) : null;
+    let rot = pose.spin ? edgeRot(pose.spin) : pose.roll ? rollRot(s, pose.roll.dir, pose.roll.p) : null;
     if (pose.tilt && !pose.roll) {
       const base = rollRot(s, pose.tilt.dir, Math.min(1, pose.tilt.deg / 90));
       rot = base;
+    }
+    if (pose.shift) {
+      const inner = rot;
+      const [sx, sy, sz] = pose.shift;
+      rot = (v, asVec) => {
+        const r = inner ? inner(v, asVec) : v;
+        return asVec ? r : [r[0] + sx, r[1] + sy, r[2] + sz];
+      };
     }
     drawBox(ctx, verts, rot, { base: BASE[material], kind: material }, S, ox, oy, pose.alpha ?? 1);
   };

@@ -58,6 +58,13 @@ export function judge(b, s) {
   }
   return "ok";
 }
+export function planFall(b, to) {
+  const cs = cells(to);
+  const on = cs.map(([x, y]) => !!tileAt(b, x, y));
+  if (cs.length !== 2 || on[0] === on[1]) return { mode: "open" };
+  const sg = on[0] ? 1 : -1;
+  return to.o === 1 ? { mode: "edge", axis: "y", e: to.x + 1, sg } : { mode: "edge", axis: "x", e: to.y + 1, sg };
+}
 export const startState = (b) => ({ x: b.start.x, y: b.start.y, o: 0 });
 const key = (s) => (s.y * 64 + s.x + 8) * 3 + s.o;
 export function solve(b, from = startState(b)) {

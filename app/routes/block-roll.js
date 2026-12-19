@@ -6,7 +6,7 @@ import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
 import { blockRollDemo } from "../components/demos/block-roll.js";
 import { StartButton, ToggleRow, optionClass, sectionLabelClass } from "../components/SetupUI.js";
-import { DIFFS, judge, makePuzzle, roll, solve, startState } from "../lib/block-roll.js";
+import { DIFFS, judge, makePuzzle, planFall, roll, solve, startState } from "../lib/block-roll.js";
 import { drawScene } from "../lib/block-render.js";
 import { playBreak, playFall, playHit, playPreview, playWin, setSoundOn, warmUp } from "../lib/block-sfx.js";
 export const Route = createFileRoute("/block-roll")({
@@ -26,6 +26,8 @@ const ROLL_MS = 210;
 const INTRO_MS = 520;
 const SINK_MS = 650;
 const FALL_MS = 950;
+const TIP_MS = 900;
+const OPEN_MS = 560;
 const MATERIALS = [
   { key: "wood", label: "나무 블록", desc: "맑게 울리는 '딱·통' 소리", swatch: "linear-gradient(135deg,#d6a56a,#b9864f 55%,#8a5e33)" },
   { key: "stone", label: "돌 블록", desc: "둔탁한 '툭' 소리", swatch: "linear-gradient(135deg,#b9a898,#8a7a6a)" },
@@ -182,6 +184,11 @@ function BlockRollGame() {
       mv += 1;
       setMoves(mv);
       anim = { kind: "roll", t0: performance.now(), from: st, to, dir: d, out };
+      if (out === "fall") {
+        anim.plan = planFall(board, to);
+        over = "dead";
+        queued = [];
+      }
     };
     const finishRoll = (a, now) => {
       hist.push(a.from);
@@ -247,6 +254,42 @@ function BlockRollGame() {
             playHit(materialRef.current, "stand");
             const q2 = queued.shift();
             if (q2) step(q2);
+          }
+        } else if (anim.kind === "roll" && anim.out === "fall" && anim.plan) {
+          const a = anim;
+          const t = now - a.t0;
+          const plan = a.plan;
+          const sound2 = () => {
+            if (a.sounded) return;
+            a.sounded = true;
+            playFall(materialRef.current);
+            showToast("떨어졌어요! 다시 해 봐요");
+          };
+          if (plan.mode === "edge") {
+            if (t < ROLL_MS) {
+              const q = t / ROLL_MS;
+              const e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+              pose = { state: a.from, roll: { dir: a.dir, p: e } };
+            } else {
+              sound2();
+              const s2 = Math.min(1, (t - ROLL_MS) / TIP_MS);
+              const u = Math.max(0, s2 - 0.3);
+              const slide = plan.sg * 2.2 * u * u;
+              pose = {
+                state: a.to,
+                spin: { axis: plan.axis, e: plan.e, sg: plan.sg, rad: 0.05 + 1.8 * Math.pow(s2, 1.8) },
+                shift: [plan.axis === "y" ? slide : 0, plan.axis === "x" ? slide : 0, -15 * u * u],
+                alpha: 1 - Math.max(0, s2 - 0.55) / 0.45
+              };
+              if (s2 >= 1) reset();
+            }
+          } else {
+            const x = Math.min(1, t / OPEN_MS);
+            const e = x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+            const ft = Math.max(0, t - 200) / 1e3;
+            if (t > 200) sound2();
+            pose = { state: a.from, roll: { dir: a.dir, p: 1.45 * e }, shift: [0, 0, -13 * ft * ft], alpha: 1 - Math.max(0, t - 450) / 550 };
+            if (t >= 1e3) reset();
           }
         } else if (anim.kind === "roll") {
           const q = Math.min(1, (now - anim.t0) / ROLL_MS);
