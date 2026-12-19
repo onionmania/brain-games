@@ -185,31 +185,39 @@ export function fitView(board, cw, ch) {
   const S = Math.min(cw * 0.94 / bw, ch * 0.94 / bh);
   return { S, ox: cw / 2 - (minX + maxX) / 2 * S, oy: ch / 2 - (minY + maxY) / 2 * S };
 }
+function poseRot(pose) {
+  const s = pose.state;
+  let rot = pose.spin ? edgeRot(pose.spin) : pose.roll ? rollRot(s, pose.roll.dir, pose.roll.p) : null;
+  if (pose.tilt && !pose.roll && !pose.spin) rot = rollRot(s, pose.tilt.dir, Math.min(1, pose.tilt.deg / 90));
+  if (pose.shift) {
+    const inner = rot;
+    const [sx, sy, sz] = pose.shift;
+    rot = (v, asVec) => {
+      const r = inner ? inner(v, asVec) : v;
+      return asVec ? r : [r[0] + sx, r[1] + sy, r[2] + sz];
+    };
+  }
+  return rot;
+}
 export function drawScene(ctx, cw, ch, a) {
   const { board, pose, material } = a;
   const { S, ox, oy } = fitView(board, cw, ch);
   ctx.clearRect(0, 0, cw, ch);
   const occupied = [...cells(pose.state), ...pose.roll ? cells(roll(pose.state, pose.roll.dir)) : []];
-  const blockSum = Math.max(...occupied.map(([x, y]) => x + y));
+  let blockSum = Math.max(...occupied.map(([x, y]) => x + y));
+  if (pose.shift) {
+    const [w, d, h] = dims(pose.state.o);
+    const rot = poseRot(pose);
+    const c = rot([pose.state.x + w / 2, pose.state.y + d / 2, h / 2], false);
+    if (c[2] < 0.05) blockSum = Math.min(blockSum, c[0] + c[1] - 1);
+  }
   let blockDrawn = false;
   const drawBlock = () => {
     blockDrawn = true;
     const s = pose.state;
     const [w, d, h] = dims(s.o);
     const verts = boxVerts(s.x, s.y, 0 + (pose.dz ?? 0), w, d, h);
-    let rot = pose.spin ? edgeRot(pose.spin) : pose.roll ? rollRot(s, pose.roll.dir, pose.roll.p) : null;
-    if (pose.tilt && !pose.roll) {
-      const base = rollRot(s, pose.tilt.dir, Math.min(1, pose.tilt.deg / 90));
-      rot = base;
-    }
-    if (pose.shift) {
-      const inner = rot;
-      const [sx, sy, sz] = pose.shift;
-      rot = (v, asVec) => {
-        const r = inner ? inner(v, asVec) : v;
-        return asVec ? r : [r[0] + sx, r[1] + sy, r[2] + sz];
-      };
-    }
+    const rot = poseRot(pose);
     drawBox(ctx, verts, rot, { base: BASE[material], kind: material }, S, ox, oy, pose.alpha ?? 1);
   };
   const order = [];
