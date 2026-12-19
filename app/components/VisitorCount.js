@@ -24,7 +24,8 @@ export function VisitorCount() {
     };
   }, []);
   if (!v) return null;
-  return /* @__PURE__ */ jsxs("p", { className: "mt-1 text-xs font-medium text-muted-foreground", children: [
+  return /* @__PURE__ */ jsxs("span", { className: "font-medium", children: [
+    " · ",
     "오늘 ",
     /* @__PURE__ */ jsx("b", { className: "text-foreground", children: v.today }),
     " · 전체 ",

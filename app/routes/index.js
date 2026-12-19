@@ -295,9 +295,9 @@ function Dashboard() {
       /* @__PURE__ */ jsxs("p", { className: "mt-2 text-sm font-semibold text-muted-foreground", children: [
         "게임 ",
         total,
-        "가지"
-      ] }),
-      /* @__PURE__ */ jsx(VisitorCount, {})
+        "가지",
+        /* @__PURE__ */ jsx(VisitorCount, {})
+      ] })
     ] }),
     /* @__PURE__ */ jsx("div", { className: "space-y-7", children: categories.map((category) => /* @__PURE__ */ jsxs("section", { "aria-label": category.title, children: [
       /* @__PURE__ */ jsxs("h2", { className: "mb-3 flex items-center gap-1.5 border-b border-border pb-2 text-lg font-bold text-foreground sm:text-xl", children: [
