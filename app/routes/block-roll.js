@@ -8,7 +8,7 @@ import { blockRollDemo } from "../components/demos/block-roll.js";
 import { StartButton, ToggleRow, optionClass, sectionLabelClass } from "../components/SetupUI.js";
 import { DIFFS, judge, makePuzzle, roll, solve, startState } from "../lib/block-roll.js";
 import { drawScene } from "../lib/block-render.js";
-import { playBreak, playFall, playHit, playPreview, playWin, setSoundOn } from "../lib/block-sfx.js";
+import { playBreak, playFall, playHit, playPreview, playWin, setSoundOn, setSoundSource, warmUp } from "../lib/block-sfx.js";
 export const Route = createFileRoute("/block-roll")({
   head: () => ({
     meta: [
@@ -78,6 +78,13 @@ function BlockRollGame() {
     }
   });
   const [sound, setSound] = useState(true);
+  const [soundSrc, setSoundSrc] = useState(() => {
+    try {
+      return localStorage.getItem("block-roll-sound-src") === "synth" ? "synth" : "custom";
+    } catch {
+      return "custom";
+    }
+  });
   const [diff, setDiff] = useState(() => {
     try {
       const v = localStorage.getItem("block-roll-diff");
@@ -102,6 +109,19 @@ function BlockRollGame() {
   useEffect(() => {
     setSoundOn(sound);
   }, [sound]);
+  setSoundSource(soundSrc);
+  useEffect(() => {
+    warmUp();
+  }, []);
+  const pickSoundSrc = (v) => {
+    setSoundSrc(v);
+    setSoundSource(v);
+    try {
+      localStorage.setItem("block-roll-sound-src", v);
+    } catch {
+    }
+    playPreview(material);
+  };
   const pickMaterial = (m) => {
     setMaterial(m);
     try {
@@ -394,6 +414,19 @@ function BlockRollGame() {
           /* @__PURE__ */ jsx("p", { className: "mt-1.5 text-xs text-muted-foreground", children: "같은 난이도에서 같은 번호를 넣으면 누구나 똑같은 문제가 나와요. 모둠이 같은 문제로 겨룰 때 쓰세요." })
         ] }),
         /* @__PURE__ */ jsx(ToggleRow, { label: "효과음", desc: "굴릴 때 닿는 소리, 떨어지는 소리, 구멍에 들어가는 소리", checked: sound, onChange: setSound }),
+        sound && /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "효과음 종류 (눌러서 들어 보기)" }),
+          /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
+            /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => pickSoundSrc("custom"), className: optionClass(soundSrc === "custom"), children: [
+              /* @__PURE__ */ jsx("div", { children: "내가 만든 소리" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: "파일이 없는 소리는 기본음" })
+            ] }),
+            /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => pickSoundSrc("synth"), className: optionClass(soundSrc === "synth"), children: [
+              /* @__PURE__ */ jsx("div", { children: "기본 합성음" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-0.5 text-[11px] font-medium text-muted-foreground", children: "컴퓨터가 만든 소리" })
+            ] })
+          ] })
+        ] }),
         /* @__PURE__ */ jsx(StartButton, { onClick: () => startPuzzle(seedText ? Number(seedText) : void 0) })
       ] })
     ] }) });

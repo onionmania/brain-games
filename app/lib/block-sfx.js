@@ -1,9 +1,17 @@
 let shared = null;
 let master = null;
 let enabled = true;
+let source = "custom";
 export const setSoundOn = (v) => {
   enabled = v;
 };
+export const setSoundSource = (v) => {
+  source = v;
+};
+export function warmUp() {
+  ensure();
+}
+export const hasCustomSounds = () => custom.size > 0;
 const custom = /* @__PURE__ */ new Map();
 let customVolume = 1;
 let customStarted = false;
@@ -29,7 +37,7 @@ async function loadCustom(ctx) {
   }
 }
 function playCustom(a, name, varyRate = false) {
-  const buf = custom.get(name);
+  const buf = source === "custom" ? custom.get(name) : void 0;
   if (!buf) return false;
   const src = a.ctx.createBufferSource();
   src.buffer = buf;
@@ -281,7 +289,7 @@ export function playBreak() {
 export function playPreview(m) {
   const a = ensure();
   if (!a) return;
-  if (custom.has(`${m}-lie`) || custom.has(`${m}-stand`)) {
+  if (source === "custom" && (custom.has(`${m}-lie`) || custom.has(`${m}-stand`))) {
     playCustom(a, `${m}-lie`, true);
     window.setTimeout(() => playCustom(a, `${m}-stand`, true), 450);
     return;
