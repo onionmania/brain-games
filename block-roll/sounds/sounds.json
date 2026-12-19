@@ -6,6 +6,9 @@
     "metal-stand": "metal-stand.mp3",
     "metal-lie": "metal-lie.mp3",
     "wood-stand": "wood.mp3",
-    "wood-lie": "wood.mp3"
+    "wood-lie": "wood.mp3",
+    "fall": "fall.mp3",
+    "win": "win.mp3",
+    "break": "break.mp3"
   }
 }
