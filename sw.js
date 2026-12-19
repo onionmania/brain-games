@@ -1,5 +1,5 @@
 // 설치용 서비스 워커: 인터넷이 되면 항상 새 파일을 받고, 안 되면 저장해 둔 파일로 열어요.
-const CACHE = "brain-games-v1";
+const CACHE = "brain-games-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
@@ -11,6 +11,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || !req.url.startsWith("http")) return;
+  if (/goatcounter\.com|zgo\.at/.test(req.url)) return; // 접속 통계는 항상 새로 (저장본 금지)
   const same = new URL(req.url).origin === self.location.origin;
   e.respondWith(
     (async () => {

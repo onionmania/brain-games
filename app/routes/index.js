@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "../shims/router.js";
 import { Download, Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
 import { useEffect, useRef, useState } from "../../vendor/react.js";
 import { useTheme } from "../hooks/use-theme.js";
+import { VisitorCount } from "../components/VisitorCount.js";
 import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon, AppleBoxIcon, HiddenWordIcon, BlockRollIcon } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
 const TV_SHOWS = {
@@ -295,7 +296,8 @@ function Dashboard() {
         "게임 ",
         total,
         "가지"
-      ] })
+      ] }),
+      /* @__PURE__ */ jsx(VisitorCount, {})
     ] }),
     /* @__PURE__ */ jsx("div", { className: "space-y-7", children: categories.map((category) => /* @__PURE__ */ jsxs("section", { "aria-label": category.title, children: [
       /* @__PURE__ */ jsxs("h2", { className: "mb-3 flex items-center gap-1.5 border-b border-border pb-2 text-lg font-bold text-foreground sm:text-xl", children: [
