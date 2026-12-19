@@ -37,5 +37,24 @@
     window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
   }
 </script>
+<!-- 접속 통계(GoatCounter): 개인정보·쿠키 없이 방문 수와 게임별 인기만 센다. 게임 화면은 #/주소 라서 직접 센다 -->
+<script data-goatcounter="https://onionmania.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
+<script>
+  (function () {
+    var last = "";
+    function hit() {
+      var path = (location.hash || "#/").replace(/^#/, "") || "/";
+      if (path === last) return;
+      last = path;
+      var n = 0;
+      (function go() {
+        if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path });
+        else if (n++ < 40) setTimeout(go, 250);
+      })();
+    }
+    window.addEventListener("hashchange", hit);
+    window.addEventListener("load", hit);
+  })();
+</script>
 </body>
 </html>
