@@ -1,4 +1,5 @@
 import { jsx, jsxs } from "../../vendor/react.js";
+import { useId } from "../../vendor/react.js";
 import { KOREA_SILHOUETTE_PATH } from "../lib/korea-silhouette.js";
 import { SEG_KEYS, SEG_POINTS } from "../lib/mix-match.js";
 export function NumberNamesIcon({ className }) {
@@ -471,32 +472,21 @@ export function HiddenWordIcon({ className }) {
     /* @__PURE__ */ jsx("rect", { x: 14, y: 80, width: 69, height: 9, rx: 4.5, fill: "#10b981" })
   ] });
 }
-const GAME_ICONS = {
-  "칠교": TangramIcon,
-  "결! 합!": GyulHapIcon,
-  "기억 연산": MemoryIcon,
-  "저울 연산": ScaleIcon,
-  "미스터리 사인": MysteryIcon,
-  "지구본 탐험": GlobeGameIcon,
-  "같은 그림 찾기": DobbleIcon,
-  "크로스매스": CrossmathIcon,
-  "대한민국 탐험": KoreaIcon,
-  "미로 코드": MazeIcon,
-  "소수 찾기": PrimeHuntIcon,
-  "컬러 코드": ColorCodeIcon,
-  "짝 맞추기": PictureMatchIcon,
-  "믹스 앤 매치": MixMatchIcon,
-  "영어 숫자 탐험": NumberNamesIcon,
-  "큐브 세기": CubeCountIcon,
-  "구슬 퍼즐": MarblePuzzleIcon,
-  "기억의 조각": MemoryPiecesIcon,
-  "만국기": FlagGarlandIcon,
-  "비밀 코드": SecretCodeIcon,
-  "10 만들기": AppleBoxIcon,
-  "히든 워드": HiddenWordIcon,
-  "블록 굴리기": BlockRollIcon
-};
+import { THUMBS } from "../lib/thumbs-data.js";
+export function Thumb({ title, className }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const art = THUMBS[title];
+  if (!art) return null;
+  return /* @__PURE__ */ jsx(
+    "svg",
+    {
+      viewBox: "0 0 100 100",
+      className,
+      "aria-hidden": "true",
+      dangerouslySetInnerHTML: { __html: art.split("__U__").join(uid) }
+    }
+  );
+}
 export function GameTitleIcon({ title, className }) {
-  const Icon = GAME_ICONS[title];
-  return Icon ? /* @__PURE__ */ jsx(Icon, { className }) : null;
+  return THUMBS[title] ? /* @__PURE__ */ jsx(Thumb, { title, className }) : null;
 }

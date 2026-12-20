@@ -4,7 +4,7 @@ import { Download, Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
 import { useEffect, useRef, useState } from "../../vendor/react.js";
 import { useTheme } from "../hooks/use-theme.js";
 import { VisitorCount } from "../components/VisitorCount.js";
-import { NumberNamesIcon, MixMatchIcon, MazeIcon, PrimeHuntIcon, ColorCodeIcon, TangramIcon, GyulHapIcon, MemoryIcon, ScaleIcon, GlobeGameIcon, CrossmathIcon, PictureMatchIcon, DobbleIcon, KoreaIcon, MysteryIcon, CubeCountIcon, MarblePuzzleIcon, MemoryPiecesIcon, FlagGarlandIcon, SecretCodeIcon, AppleBoxIcon, HiddenWordIcon, BlockRollIcon } from "../components/GameIcons.js";
+import { Thumb } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
 const TV_SHOWS = {
   "cube-count": {
@@ -117,50 +117,50 @@ const categories = [
   {
     title: "수 연산",
     games: [
-      { kind: "crossmath", to: "/crossmath", label: "크로스매스", Icon: CrossmathIcon, tone: "accent" },
-      { kind: "scale", to: "/scale", label: "저울 연산", Icon: ScaleIcon, tone: "accent" },
-      { kind: "memory", to: "/memory-math", label: "기억 연산", Icon: MemoryIcon, tone: "primary" },
-      { kind: "number-names", to: "/number-names", label: "영어 숫자 탐험", Icon: NumberNamesIcon, tone: "primary" },
-      { kind: "apple-box", to: "/apple-box", label: "10 만들기", Icon: AppleBoxIcon, tone: "success", gradient: "from-orange-400/20 via-transparent to-violet-400/20" }
+      { kind: "crossmath", to: "/crossmath", label: "크로스매스", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "크로스매스", ...props }), tone: "accent" },
+      { kind: "scale", to: "/scale", label: "저울 연산", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "저울 연산", ...props }), tone: "accent" },
+      { kind: "memory", to: "/memory-math", label: "기억 연산", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "기억 연산", ...props }), tone: "primary" },
+      { kind: "number-names", to: "/number-names", label: "영어 숫자 탐험", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "영어 숫자 탐험", ...props }), tone: "primary" },
+      { kind: "apple-box", to: "/apple-box", label: "10 만들기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "10 만들기", ...props }), tone: "success", gradient: "from-orange-400/20 via-transparent to-violet-400/20" }
     ]
   },
   {
     title: "논리·추론",
     games: [
-      { kind: "gyul", to: "/gyul-hap", label: "결! 합!", Icon: GyulHapIcon, tone: "accent" },
-      { kind: "prime", to: "/prime-hunt", label: "소수 찾기", Icon: PrimeHuntIcon, tone: "success" },
-      { kind: "mystery", to: "/mystery-sign", label: "미스터리 사인", Icon: MysteryIcon, tone: "primary" },
-      { kind: "mix-match", to: "/mix-match", label: "믹스 앤 매치", Icon: MixMatchIcon, tone: "primary" },
-      { kind: "secret-code", to: "/secret-code", label: "비밀 코드", Icon: SecretCodeIcon, tone: "accent", gradient: "from-violet-400/20 via-transparent to-amber-300/20" },
-      { kind: "hidden-word", to: "/hidden-word", label: "히든 워드", Icon: HiddenWordIcon, tone: "success", gradient: "from-amber-300/20 via-transparent to-emerald-400/15", disabled: true }
+      { kind: "gyul", to: "/gyul-hap", label: "결! 합!", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "결! 합!", ...props }), tone: "accent" },
+      { kind: "prime", to: "/prime-hunt", label: "소수 찾기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "소수 찾기", ...props }), tone: "success" },
+      { kind: "mystery", to: "/mystery-sign", label: "미스터리 사인", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "미스터리 사인", ...props }), tone: "primary" },
+      { kind: "mix-match", to: "/mix-match", label: "믹스 앤 매치", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "믹스 앤 매치", ...props }), tone: "primary" },
+      { kind: "secret-code", to: "/secret-code", label: "비밀 코드", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "비밀 코드", ...props }), tone: "accent", gradient: "from-violet-400/20 via-transparent to-amber-300/20" },
+      { kind: "hidden-word", to: "/hidden-word", label: "히든 워드", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "히든 워드", ...props }), tone: "success", gradient: "from-amber-300/20 via-transparent to-emerald-400/15", disabled: true }
     ]
   },
   {
     title: "공간·관찰",
     games: [
-      { kind: "tangram", to: "/tangram", label: "칠교", Icon: TangramIcon, tone: "primary" },
-      { kind: "marble", to: "/marble-puzzle", label: "구슬 퍼즐", Icon: MarblePuzzleIcon, tone: "accent", gradient: "from-fuchsia-400/15 via-transparent to-amber-300/20" },
-      { kind: "dobble", to: "/dobble", label: "같은 그림 찾기", Icon: DobbleIcon, tone: "primary" },
-      { kind: "color", to: "/color-code", label: "컬러 코드", Icon: ColorCodeIcon, tone: "accent" },
-      { kind: "maze", to: "/maze-code", label: "미로 코드", Icon: MazeIcon, tone: "accent" },
-      { kind: "cube-count", to: "/cube-count", label: "큐브 세기", Icon: CubeCountIcon, tone: "primary" },
-      { kind: "block-roll", to: "/block-roll", label: "블록 굴리기", Icon: BlockRollIcon, tone: "success", gradient: "from-orange-500/20 via-transparent to-slate-400/20" }
+      { kind: "tangram", to: "/tangram", label: "칠교", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "칠교", ...props }), tone: "primary" },
+      { kind: "marble", to: "/marble-puzzle", label: "구슬 퍼즐", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "구슬 퍼즐", ...props }), tone: "accent", gradient: "from-fuchsia-400/15 via-transparent to-amber-300/20" },
+      { kind: "dobble", to: "/dobble", label: "같은 그림 찾기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "같은 그림 찾기", ...props }), tone: "primary" },
+      { kind: "color", to: "/color-code", label: "컬러 코드", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "컬러 코드", ...props }), tone: "accent" },
+      { kind: "maze", to: "/maze-code", label: "미로 코드", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "미로 코드", ...props }), tone: "accent" },
+      { kind: "cube-count", to: "/cube-count", label: "큐브 세기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "큐브 세기", ...props }), tone: "primary" },
+      { kind: "block-roll", to: "/block-roll", label: "블록 굴리기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "블록 굴리기", ...props }), tone: "success", gradient: "from-orange-500/20 via-transparent to-slate-400/20" }
     ]
   },
   {
     title: "탐험·기억",
     games: [
-      { kind: "picture-match", to: "/picture-match", label: "짝 맞추기", Icon: PictureMatchIcon, tone: "primary" },
-      { kind: "memory-pieces", to: "/memory-pieces", label: "기억의 조각", Icon: MemoryPiecesIcon, tone: "accent", gradient: "from-teal-300/20 via-transparent to-violet-400/15", disabled: true },
-      { kind: "flag-garland", to: "/flag-garland", label: "만국기", Icon: FlagGarlandIcon, tone: "accent", gradient: "from-rose-400/20 via-transparent to-sky-400/15" },
-      { kind: "korea", to: "/korea-explorer", label: "대한민국 탐험", Icon: KoreaIcon, tone: "primary", gradient: "from-sky-400/20 via-transparent to-rose-400/15" },
-      { kind: "globe", to: "/globe-explorer", label: "지구본 탐험", Icon: GlobeGameIcon, tone: "accent", gradient: "from-sky-400/20 via-transparent to-emerald-400/15" }
+      { kind: "picture-match", to: "/picture-match", label: "짝 맞추기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "짝 맞추기", ...props }), tone: "primary" },
+      { kind: "memory-pieces", to: "/memory-pieces", label: "기억의 조각", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "기억의 조각", ...props }), tone: "accent", gradient: "from-teal-300/20 via-transparent to-violet-400/15", disabled: true },
+      { kind: "flag-garland", to: "/flag-garland", label: "만국기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "만국기", ...props }), tone: "accent", gradient: "from-rose-400/20 via-transparent to-sky-400/15" },
+      { kind: "korea", to: "/korea-explorer", label: "대한민국 탐험", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "대한민국 탐험", ...props }), tone: "primary", gradient: "from-sky-400/20 via-transparent to-rose-400/15" },
+      { kind: "globe", to: "/globe-explorer", label: "지구본 탐험", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "지구본 탐험", ...props }), tone: "accent", gradient: "from-sky-400/20 via-transparent to-emerald-400/15" }
     ]
   }
 ];
 const CARD_BOX = { containerType: "inline-size" };
-const ICON_BOX = { width: "50cqw", height: "50cqw", minWidth: 44, minHeight: 44 };
-const LABEL_BOX = { fontSize: "clamp(13px, 9.5cqw, 26px)", marginTop: "3cqw" };
+const ICON_BOX = { width: "58cqw", height: "58cqw", minWidth: 44, minHeight: 44 };
+const LABEL_BOX = { fontSize: "clamp(13px, 9.5cqw, 26px)", marginTop: "8cqw" };
 function GameCard({ game }) {
   const tv = TV_SHOWS[game.kind];
   const { Icon } = game;
