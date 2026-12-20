@@ -27,7 +27,8 @@ const ROUTES = {
   "/secret-code": () => import("./routes/secret-code.js"),
   "/apple-box": () => import("./routes/apple-box.js"),
   "/block-roll": () => import("./routes/block-roll.js"),
-  "/hidden-word": () => import("./routes/hidden-word.js")
+  "/hidden-word": () => import("./routes/hidden-word.js"),
+  "/shape-count": () => import("./routes/shape-count.js")
 };
 const titles = {};
 const screens = {};
