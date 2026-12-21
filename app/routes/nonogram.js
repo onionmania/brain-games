@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "../../vendor/
 import { Lightbulb, RotateCcw, Square, Undo2, X } from "../shims/lucide.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
-import { ToolBtn, fmtTime } from "../components/PuzzleTools.js";
+import { RevealButton, ToolBtn, fmtTime } from "../components/PuzzleTools.js";
 import { StartButton, ToggleRow, optionClass, sectionLabelClass } from "../components/SetupUI.js";
 import { playClear } from "../lib/sfx.js";
 import { DIFFS, lineClue, makeNono, matchesClues } from "../lib/nonogram.js";
@@ -30,6 +30,7 @@ function NonogramGame() {
   const [hints, setHints] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [won, setWon] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [focus, setFocus] = useState(-1);
   const history = useRef([]);
   const used = useRef([]);
@@ -46,6 +47,7 @@ function NonogramGame() {
     setHints(0);
     setElapsed(0);
     setWon(false);
+    setRevealed(false);
     setFocus(-1);
     history.current = [];
     startAt.current = Date.now();
@@ -266,17 +268,13 @@ function NonogramGame() {
           ] })
         ] }),
         won ? /* @__PURE__ */ jsxs("div", { className: "space-y-3 rounded-2xl border-2 p-5 text-center shadow-sm", style: { borderColor: q.color, background: `color-mix(in oklab, ${q.color} 12%, transparent)` }, children: [
-          /* @__PURE__ */ jsx("p", { className: "text-3xl font-black", style: { color: q.color }, children: "완성! 🎉" }),
+          /* @__PURE__ */ jsx("p", { className: "text-3xl font-black", style: { color: q.color }, children: revealed ? "정답이에요 👀" : "완성! 🎉" }),
           q.name && /* @__PURE__ */ jsxs("p", { className: "text-xl font-extrabold", children: [
             "숨은 그림은 「",
             q.name,
             "」"
           ] }),
-          /* @__PURE__ */ jsxs("p", { className: "font-bold", children: [
-            fmtTime(elapsed),
-            " 걸렸어요",
-            hints ? ` · 힌트 ${hints}번` : " · 힌트 없이!"
-          ] }),
+          /* @__PURE__ */ jsx("p", { className: "font-bold", children: revealed ? "다음엔 끝까지 도전해 봐요!" : `${fmtTime(elapsed)} 걸렸어요${hints ? ` · 힌트 ${hints}번` : " · 힌트 없이!"}` }),
           /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
             /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setPhase("setup"), className: "cursor-pointer rounded-xl border border-border bg-background px-3 py-3 font-bold shadow-sm transition-all hover:scale-[1.02] hover:shadow-lg", children: "설정 바꾸기" }),
             /* @__PURE__ */ jsx("button", { type: "button", onClick: newPuzzle, className: "cursor-pointer rounded-xl bg-primary px-3 py-3 font-extrabold text-primary-foreground shadow-sm transition-all hover:scale-[1.02] hover:shadow-lg", children: "새 문제" })
@@ -313,6 +311,16 @@ function NonogramGame() {
             /* @__PURE__ */ jsx(ToolBtn, { onClick: hint, icon: /* @__PURE__ */ jsx(Lightbulb, { className: "h-5 w-5" }), label: "힌트" }),
             /* @__PURE__ */ jsx(ToolBtn, { onClick: restart, icon: /* @__PURE__ */ jsx(RotateCcw, { className: "h-5 w-5" }), label: "처음부터" })
           ] }),
+          /* @__PURE__ */ jsx(
+            RevealButton,
+            {
+              onReveal: () => {
+                setCells(q.solution.flat().map((v) => v ? 1 : 0));
+                setRevealed(true);
+                setWon(true);
+              }
+            }
+          ),
           /* @__PURE__ */ jsx("p", { className: "text-center text-xs text-muted-foreground", children: "다 맞춘 줄의 숫자는 흐려져요. 칠한 칸을 다시 누르면 지워져요. (마우스 오른쪽 단추: X 표시)" })
         ] })
       ] })

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "../../vendor/
 import { Eraser, Lightbulb, PenLine, RotateCcw, Undo2 } from "../shims/lucide.js";
 import { GameTopBar } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
-import { ToolBtn, fmtTime } from "../components/PuzzleTools.js";
+import { RevealButton, ToolBtn, fmtTime } from "../components/PuzzleTools.js";
 import { StartButton, ToggleRow, optionClass, sectionLabelClass } from "../components/SetupUI.js";
 import { playClear, playWrong } from "../lib/sfx.js";
 import { BOX, DIFFS, makePuzzle } from "../lib/sudoku.js";
@@ -38,6 +38,7 @@ function SudokuGame() {
   const [hints, setHints] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [won, setWon] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const history = useRef([]);
   const startAt = useRef(0);
   const n = size;
@@ -53,6 +54,7 @@ function SudokuGame() {
     setHints(0);
     setElapsed(0);
     setWon(false);
+    setRevealed(false);
     history.current = [];
     startAt.current = Date.now();
     setPhase("playing");
@@ -206,7 +208,7 @@ function SudokuGame() {
                   borderRight: c === n - 1 ? "none" : (c + 1) % bw === 0 ? "3px solid color-mix(in oklab, currentColor 80%, transparent)" : "1px solid color-mix(in oklab, currentColor 18%, transparent)",
                   borderBottom: r === n - 1 ? "none" : (r + 1) % bh === 0 ? "3px solid color-mix(in oklab, currentColor 80%, transparent)" : "1px solid color-mix(in oklab, currentColor 18%, transparent)"
                 },
-                children: v ? /* @__PURE__ */ jsx("span", { className: fixed ? "text-foreground" : wrong ? "text-destructive" : won ? "text-success" : "text-primary", children: v }) : notes[i] ? /* @__PURE__ */ jsx(
+                children: v ? /* @__PURE__ */ jsx("span", { className: fixed ? "text-foreground" : wrong ? "text-destructive" : won && !revealed ? "text-success" : "text-primary", children: v }) : notes[i] ? /* @__PURE__ */ jsx(
                   "span",
                   {
                     className: "absolute inset-0 grid p-[6%] font-bold leading-none text-muted-foreground",
@@ -230,13 +232,9 @@ function SudokuGame() {
             "번"
           ] })
         ] }),
-        won ? /* @__PURE__ */ jsxs("div", { className: "space-y-3 rounded-2xl border-2 border-success/50 bg-success/10 p-5 text-center shadow-sm", children: [
-          /* @__PURE__ */ jsx("p", { className: "text-3xl font-black text-success", children: "완성! 🎉" }),
-          /* @__PURE__ */ jsxs("p", { className: "font-bold", children: [
-            fmtTime(elapsed),
-            " 걸렸어요",
-            hints ? ` · 힌트 ${hints}번` : " · 힌트 없이!"
-          ] }),
+        won ? /* @__PURE__ */ jsxs("div", { className: "space-y-3 rounded-2xl border-2 p-5 text-center shadow-sm " + (revealed ? "border-border bg-muted/40" : "border-success/50 bg-success/10"), children: [
+          /* @__PURE__ */ jsx("p", { className: "text-3xl font-black " + (revealed ? "text-foreground" : "text-success"), children: revealed ? "정답이에요 👀" : "완성! 🎉" }),
+          /* @__PURE__ */ jsx("p", { className: "font-bold", children: revealed ? "파란 숫자가 정답으로 채운 칸이에요. 다음엔 끝까지 도전해 봐요!" : `${fmtTime(elapsed)} 걸렸어요${hints ? ` · 힌트 ${hints}번` : " · 힌트 없이!"}` }),
           /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
             /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setPhase("setup"), className: "cursor-pointer rounded-xl border border-border bg-background px-3 py-3 font-bold shadow-sm transition-all hover:scale-[1.02] hover:shadow-lg", children: "설정 바꾸기" }),
             /* @__PURE__ */ jsx("button", { type: "button", onClick: newPuzzle, className: "cursor-pointer rounded-xl bg-primary px-3 py-3 font-extrabold text-primary-foreground shadow-sm transition-all hover:scale-[1.02] hover:shadow-lg", children: "새 문제" })
@@ -266,6 +264,18 @@ function SudokuGame() {
             /* @__PURE__ */ jsx(RotateCcw, { className: "h-4 w-4" }),
             " 처음 상태로"
           ] }),
+          /* @__PURE__ */ jsx(
+            RevealButton,
+            {
+              onReveal: () => {
+                setCells(solution.slice());
+                setNotes(Array(n * n).fill(0));
+                setRevealed(true);
+                setWon(true);
+                setSel(-1);
+              }
+            }
+          ),
           /* @__PURE__ */ jsx("p", { className: "text-center text-xs text-muted-foreground", children: "칸을 누르고 숫자를 고르세요. 메모를 켜면 작은 숫자로 적어 둘 수 있어요. (키보드: 숫자·화살표·N)" })
         ] })
       ] })
