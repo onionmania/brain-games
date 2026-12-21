@@ -28,7 +28,9 @@ const ROUTES = {
   "/apple-box": () => import("./routes/apple-box.js"),
   "/block-roll": () => import("./routes/block-roll.js"),
   "/hidden-word": () => import("./routes/hidden-word.js"),
-  "/shape-count": () => import("./routes/shape-count.js")
+  "/shape-count": () => import("./routes/shape-count.js"),
+  "/sudoku": () => import("./routes/sudoku.js"),
+  "/nonogram": () => import("./routes/nonogram.js")
 };
 const titles = {};
 const screens = {};

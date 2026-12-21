@@ -94,7 +94,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "두뇌 활동 게임" },
-      { name: "description", content: "두뇌 활동을 위한 게임 모음 — 수 연산, 논리·추론, 공간·관찰, 탐험·기억 22가지 게임." },
+      { name: "description", content: "두뇌 활동을 위한 게임 모음 — 수 연산, 논리·추론, 공간·관찰, 탐험·기억 24가지 게임." },
       { property: "og:title", content: "두뇌 활동 게임" },
       { property: "og:description", content: "수·연산, 논리·추론, 공간·관찰, 탐험·기억 게임을 즐겨보세요." },
       { property: "og:type", content: "website" },
@@ -132,6 +132,8 @@ const categories = [
       { kind: "mystery", to: "/mystery-sign", label: "미스터리 사인", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "미스터리 사인", ...props }), tone: "primary" },
       { kind: "mix-match", to: "/mix-match", label: "믹스 앤 매치", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "믹스 앤 매치", ...props }), tone: "primary" },
       { kind: "secret-code", to: "/secret-code", label: "비밀 코드", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "비밀 코드", ...props }), tone: "accent", gradient: "from-violet-400/20 via-transparent to-amber-300/20" },
+      { kind: "sudoku", to: "/sudoku", label: "스도쿠", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "스도쿠", ...props }), tone: "primary" },
+      { kind: "nonogram", to: "/nonogram", label: "노노그램", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "노노그램", ...props }), tone: "accent" },
       { kind: "hidden-word", to: "/hidden-word", label: "히든 워드", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "히든 워드", ...props }), tone: "success", gradient: "from-amber-300/20 via-transparent to-emerald-400/15", disabled: true }
     ]
   },
