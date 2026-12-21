@@ -4,7 +4,7 @@ import { Download, Moon, Sun, Youtube, VideoOff } from "../shims/lucide.js";
 import { useEffect, useRef, useState } from "../../vendor/react.js";
 import { useTheme } from "../hooks/use-theme.js";
 import { VisitorCount } from "../components/VisitorCount.js";
-import { Thumb } from "../components/GameIcons.js";
+import { Thumb, plateGradient } from "../components/GameIcons.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../components/ui/hover-card.js";
 const TV_SHOWS = {
   "cube-count": {
@@ -160,11 +160,10 @@ const categories = [
   }
 ];
 const CARD_BOX = { containerType: "inline-size" };
-const ICON_BOX = { width: "58cqw", height: "58cqw", minWidth: 44, minHeight: 44 };
-const LABEL_BOX = { fontSize: "clamp(13px, 9.5cqw, 26px)", marginTop: "8cqw" };
+const ICON_BOX = { width: "62cqw", height: "62cqw", minWidth: 44, minHeight: 44 };
+const LABEL_BOX = { fontSize: "clamp(13px, 9.5cqw, 26px)", marginTop: "2cqw" };
 function GameCard({ game }) {
   const tv = TV_SHOWS[game.kind];
-  const { Icon } = game;
   const navigate = useNavigate();
   const taps = useRef({ n: 0, t: 0 });
   const secretTap = () => {
@@ -178,9 +177,9 @@ function GameCard({ game }) {
   };
   if (game.disabled) {
     return /* @__PURE__ */ jsxs("div", { className: "relative", "aria-disabled": "true", title: "준비 중인 게임이에요", onClick: secretTap, children: [
-      /* @__PURE__ */ jsxs("div", { className: "relative flex aspect-square cursor-not-allowed select-none flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-muted/40 p-2 opacity-55 grayscale", style: CARD_BOX, children: [
-        /* @__PURE__ */ jsx("div", { className: "shrink-0", style: ICON_BOX, children: /* @__PURE__ */ jsx(Icon, { className: "h-full w-full text-foreground" }) }),
-        /* @__PURE__ */ jsx("span", { className: "break-keep text-center font-extrabold leading-tight text-foreground", style: LABEL_BOX, children: game.label })
+      /* @__PURE__ */ jsxs("div", { className: "relative flex aspect-square cursor-not-allowed select-none flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border p-2 opacity-55 grayscale", style: { ...CARD_BOX, background: plateGradient(game.label) }, children: [
+        /* @__PURE__ */ jsx("div", { className: "shrink-0", style: ICON_BOX, children: /* @__PURE__ */ jsx(Thumb, { title: game.label, bare: true, className: "h-full w-full" }) }),
+        /* @__PURE__ */ jsx("span", { className: "break-keep text-center font-extrabold leading-tight text-slate-800", style: LABEL_BOX, children: game.label })
       ] }),
       /* @__PURE__ */ jsx("span", { className: "absolute right-1.5 top-1.5 rounded-full border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm", children: "준비 중" })
     ] });
@@ -190,12 +189,11 @@ function GameCard({ game }) {
       Link,
       {
         to: game.to,
-        className: `group relative flex aspect-square cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-border bg-card p-2 transition-all duration-200 hover:scale-105 hover:shadow-xl ${TONE_HOVER[game.tone]}`,
-        style: CARD_BOX,
+        className: `group relative flex aspect-square cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-black/10 p-2 transition-all duration-200 hover:scale-105 hover:shadow-xl ${TONE_HOVER[game.tone]}`,
+        style: { ...CARD_BOX, background: plateGradient(game.label) },
         children: [
-          /* @__PURE__ */ jsx("div", { className: `absolute inset-0 bg-gradient-to-br opacity-70 transition-opacity duration-200 group-hover:opacity-100 ${game.gradient ?? TONE_GRADIENT[game.tone]}` }),
-          /* @__PURE__ */ jsx("div", { className: "relative shrink-0 transition-transform duration-200 group-hover:scale-110", style: ICON_BOX, children: /* @__PURE__ */ jsx(Icon, { className: "h-full w-full text-foreground drop-shadow-md" }) }),
-          /* @__PURE__ */ jsx("span", { className: "relative break-keep text-center font-extrabold leading-tight text-foreground", style: LABEL_BOX, children: game.label })
+          /* @__PURE__ */ jsx("div", { className: "relative shrink-0 transition-transform duration-200 group-hover:scale-110", style: ICON_BOX, children: /* @__PURE__ */ jsx(Thumb, { title: game.label, bare: true, className: "h-full w-full" }) }),
+          /* @__PURE__ */ jsx("span", { className: "relative break-keep text-center font-extrabold leading-tight text-slate-800", style: LABEL_BOX, children: game.label })
         ]
       }
     ),

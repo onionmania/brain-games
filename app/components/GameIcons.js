@@ -472,18 +472,30 @@ export function HiddenWordIcon({ className }) {
     /* @__PURE__ */ jsx("rect", { x: 14, y: 80, width: 69, height: 9, rx: 4.5, fill: "#10b981" })
   ] });
 }
-import { THUMBS } from "../lib/thumbs-data.js";
-export function Thumb({ title, className }) {
+import { THUMBS, THUMB_CAT } from "../lib/thumbs-data.js";
+export const PLATE = {
+  math: ["#dbeafe", "#a9ccfb"],
+  logic: ["#ede9fe", "#cdbffa"],
+  space: ["#ffedd5", "#fdc78f"],
+  explore: ["#d1fae5", "#92e8bd"]
+};
+export function plateGradient(title) {
+  const [a, b] = PLATE[THUMB_CAT[title] ?? "math"];
+  return `linear-gradient(135deg, ${a}, ${b})`;
+}
+export function Thumb({ title, className, bare }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const art = THUMBS[title];
   if (!art) return null;
+  const [a, b] = PLATE[THUMB_CAT[title] ?? "math"];
+  const plate = bare ? "" : `<defs><linearGradient id="pl${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="1.5" y="1.5" width="97" height="97" rx="22" fill="url(#pl${uid})" stroke="#243049" stroke-opacity="0.18" stroke-width="2"/>`;
   return /* @__PURE__ */ jsx(
     "svg",
     {
       viewBox: "0 0 100 100",
       className,
       "aria-hidden": "true",
-      dangerouslySetInnerHTML: { __html: art.split("__U__").join(uid) }
+      dangerouslySetInnerHTML: { __html: plate + art.split("__U__").join(uid) }
     }
   );
 }
