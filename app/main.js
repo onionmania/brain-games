@@ -30,7 +30,8 @@ const ROUTES = {
   "/hidden-word": () => import("./routes/hidden-word.js"),
   "/shape-count": () => import("./routes/shape-count.js"),
   "/sudoku": () => import("./routes/sudoku.js"),
-  "/nonogram": () => import("./routes/nonogram.js")
+  "/nonogram": () => import("./routes/nonogram.js"),
+  "/parking": () => import("./routes/parking.js")
 };
 const titles = {};
 const screens = {};
