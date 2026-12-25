@@ -94,7 +94,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "두뇌 활동 게임" },
-      { name: "description", content: "두뇌 활동을 위한 게임 모음 — 수 연산, 논리·추론, 공간·관찰, 탐험·기억 25가지 게임." },
+      { name: "description", content: "두뇌 활동을 위한 게임 모음 — 수 연산, 논리·추론, 공간·관찰, 탐험·기억 26가지 게임." },
       { property: "og:title", content: "두뇌 활동 게임" },
       { property: "og:description", content: "수·연산, 논리·추론, 공간·관찰, 탐험·기억 게임을 즐겨보세요." },
       { property: "og:type", content: "website" },
@@ -148,7 +148,8 @@ const categories = [
       { kind: "cube-count", to: "/cube-count", label: "큐브 세기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "큐브 세기", ...props }), tone: "primary" },
       { kind: "block-roll", to: "/block-roll", label: "블록 굴리기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "블록 굴리기", ...props }), tone: "success", gradient: "from-orange-500/20 via-transparent to-slate-400/20" },
       { kind: "shape-count", to: "/shape-count", label: "도형 세기", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "도형 세기", ...props }), tone: "primary", gradient: "from-amber-400/20 via-transparent to-rose-400/15" },
-      { kind: "parking", to: "/parking", label: "주차장 탈출", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "주차장 탈출", ...props }), tone: "primary" }
+      { kind: "parking", to: "/parking", label: "주차장 탈출", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "주차장 탈출", ...props }), tone: "primary" },
+      { kind: "color-plate", to: "/color-plate", label: "숨은 숫자", Icon: (props) => /* @__PURE__ */ jsx(Thumb, { title: "숨은 숫자", ...props }), tone: "accent" }
     ]
   },
   {

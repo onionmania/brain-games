@@ -31,7 +31,8 @@ const ROUTES = {
   "/shape-count": () => import("./routes/shape-count.js"),
   "/sudoku": () => import("./routes/sudoku.js"),
   "/nonogram": () => import("./routes/nonogram.js"),
-  "/parking": () => import("./routes/parking.js")
+  "/parking": () => import("./routes/parking.js"),
+  "/color-plate": () => import("./routes/color-plate.js")
 };
 const titles = {};
 const screens = {};
