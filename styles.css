@@ -3507,6 +3507,27 @@
   .disabled\:cursor-not-allowed:disabled {
     cursor: not-allowed;
   }
+  .disabled\:border-destructive\/30:disabled {
+    border-color: var(--destructive);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--destructive) 30%, transparent);
+    }
+  }
+  .disabled\:bg-destructive\/10:disabled {
+    background-color: var(--destructive);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--destructive) 10%, transparent);
+    }
+  }
+  .disabled\:text-destructive\/40:disabled {
+    color: var(--destructive);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--destructive) 40%, transparent);
+    }
+  }
+  .disabled\:line-through:disabled {
+    text-decoration-line: line-through;
+  }
   .disabled\:opacity-30:disabled {
     opacity: 30%;
   }

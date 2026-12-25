@@ -41,7 +41,12 @@ function makeMask(text) {
     return data[(py * S + px) * 4 + 3] > 110;
   };
 }
-function PlateCanvas({ plate, boost }) {
+const hexMix = (a, b, t) => {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(",")})`;
+};
+function PlateCanvas({ plate, reveal }) {
   const ref = useRef(null);
   useEffect(() => {
     const cv = ref.current;
@@ -52,15 +57,46 @@ function PlateCanvas({ plate, boost }) {
     cv.height = size * dpr;
     const g = cv.getContext("2d");
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, size, size);
     const R = size / 2;
-    plate.dots.forEach((d, i) => {
-      g.beginPath();
-      g.arc(R + d.x * R, R + d.y * R, d.r * R, 0, Math.PI * 2);
-      g.fillStyle = plate.colorOf(d, i, boost);
-      g.fill();
-    });
-  }, [plate, boost]);
+    const base = plate.dots.map((d, i) => plate.colorOf(d, i));
+    const pale = document.documentElement.classList.contains("dark") ? "#3a4150" : "#eceff3";
+    const draw = (p) => {
+      g.clearRect(0, 0, size, size);
+      for (const inside of [false, true]) {
+        plate.dots.forEach((d, i) => {
+          if (d.inside !== inside) return;
+          const k = inside ? 1 + 0.16 * p : 1 - 0.12 * p;
+          const cx = R + d.x * R;
+          const cy = R + d.y * R - (inside ? 3 * p : 0);
+          g.beginPath();
+          g.arc(cx, cy, d.r * R * k, 0, Math.PI * 2);
+          if (inside && p > 0) {
+            g.shadowColor = `rgba(0,0,0,${0.35 * p})`;
+            g.shadowBlur = 6 * p;
+            g.shadowOffsetY = 3 * p;
+          } else {
+            g.shadowColor = "transparent";
+          }
+          g.fillStyle = inside ? base[i] : p > 0 ? hexMix(base[i], pale, 0.88 * p) : base[i];
+          g.fill();
+        });
+      }
+      g.shadowColor = "transparent";
+    };
+    if (!reveal) {
+      draw(0);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / 800);
+      draw(1 - (1 - t) ** 3);
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [plate, reveal]);
   return /* @__PURE__ */ jsx("canvas", { ref, className: "block aspect-square w-full", "aria-label": "점으로 된 동그라미 그림" });
 }
 function ColorPlateGame() {
@@ -73,11 +109,14 @@ function ColorPlateGame() {
   const [choices, setChoices] = useState([]);
   const [fb, setFb] = useState(null);
   const [cleared, setCleared] = useState(false);
+  const [onWrong, setOnWrong] = useState("retry");
+  const [wrongPicks, setWrongPicks] = useState([]);
   const load = useCallback((lv) => {
     const ans = makeAnswer(lv, Math.random);
     setPlate(makePlate(lv, ans, makeMask(ans)));
     setChoices(makeChoices(ans));
     setFb(null);
+    setWrongPicks([]);
   }, []);
   const start = () => {
     setLevel(startLevel);
@@ -90,6 +129,12 @@ function ColorPlateGame() {
   const pick = (v) => {
     if (!plate || fb) return;
     const ok = v === plate.answer;
+    if (!ok && v !== null && onWrong === "retry" && lives > 1) {
+      playWrong();
+      setLives((l) => l - 1);
+      setWrongPicks((w) => [...w, v]);
+      return;
+    }
     setFb({ ok, picked: v });
     if (ok) {
       setBest((b) => Math.max(b, level));
@@ -113,7 +158,7 @@ function ColorPlateGame() {
   };
   useEffect(() => {
     if (!fb?.ok || cleared) return;
-    const id = window.setTimeout(next, 1100);
+    const id = window.setTimeout(next, 2300);
     return () => window.clearTimeout(id);
   });
   if (phase === "setup") {
@@ -132,6 +177,20 @@ function ColorPlateGame() {
             "단계",
             /* @__PURE__ */ jsx("span", { className: "mt-0.5 block text-[11px] font-medium text-muted-foreground", children: s === 1 ? "아주 쉬움" : s === 5 ? "쉬움" : s === 10 ? "어려움" : "아주 어려움" })
           ] }, s)) })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
+          /* @__PURE__ */ jsx("p", { className: sectionLabelClass, children: "틀렸을 때" }),
+          /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
+            /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setOnWrong("retry"), className: optionClass(onWrong === "retry"), children: [
+              "다시 도전",
+              /* @__PURE__ */ jsx("span", { className: "mt-0.5 block text-[11px] font-medium text-muted-foreground", children: "같은 그림에서 다시 찾기" })
+            ] }),
+            /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setOnWrong("reveal"), className: optionClass(onWrong === "reveal"), children: [
+              "바로 정답 보기",
+              /* @__PURE__ */ jsx("span", { className: "mt-0.5 block text-[11px] font-medium text-muted-foreground", children: "정답을 보여 주고 새 그림" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "어느 쪽이든 틀리면 하트가 하나 줄어요." })
         ] }),
         /* @__PURE__ */ jsx("p", { className: "rounded-xl bg-muted/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground", children: "색 구분 놀이예요. 병원에서 하는 색각 검사가 아니에요. 화면 밝기나 기기에 따라 색이 다르게 보일 수 있어요." }),
         /* @__PURE__ */ jsx(StartButton, { onClick: start })
@@ -157,7 +216,7 @@ function ColorPlateGame() {
   return /* @__PURE__ */ jsx("div", { className: "min-h-screen bg-background text-foreground", children: /* @__PURE__ */ jsxs("div", { className: "mx-auto max-w-6xl px-4 py-6", children: [
     /* @__PURE__ */ jsx("div", { className: "mb-5", children: /* @__PURE__ */ jsx(GameTopBar, { title: "숨은 숫자", onBack: () => setPhase("setup"), onEnd: () => setPhase("result") }) }),
     /* @__PURE__ */ jsxs("div", { className: "grid items-center gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]", children: [
-      /* @__PURE__ */ jsx("div", { className: "mx-auto w-full max-w-[560px]", children: /* @__PURE__ */ jsx(PlateCanvas, { plate, boost: !!fb && !fb.ok }) }),
+      /* @__PURE__ */ jsx("div", { className: "mx-auto w-full max-w-[560px]", children: /* @__PURE__ */ jsx(PlateCanvas, { plate, reveal: !!fb }) }),
       /* @__PURE__ */ jsxs("div", { className: "mx-auto w-full max-w-[520px] space-y-4", children: [
         /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
           /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between", children: [
@@ -174,13 +233,14 @@ function ColorPlateGame() {
           /* @__PURE__ */ jsx("div", { className: "mt-3 h-3 overflow-hidden rounded-full bg-muted", children: /* @__PURE__ */ jsx("div", { className: "h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all", style: { width: `${pct}%` } }) })
         ] }),
         !fb ? /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsx("p", { className: "text-center text-lg font-extrabold", children: "어떤 숫자가 보이나요?" }),
+          /* @__PURE__ */ jsx("p", { className: "text-center text-lg font-extrabold " + (wrongPicks.length ? "text-destructive" : ""), children: wrongPicks.length ? "아니에요! 다시 잘 찾아보세요 🔍" : "어떤 숫자가 보이나요?" }),
           /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-3", children: choices.map((c) => /* @__PURE__ */ jsx(
             "button",
             {
               type: "button",
               onClick: () => pick(c),
-              className: "cursor-pointer rounded-2xl border-2 border-primary/40 bg-primary/10 py-6 text-5xl font-black tabular-nums shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary/20 hover:shadow-lg active:scale-95 sm:py-8",
+              disabled: wrongPicks.includes(c),
+              className: "cursor-pointer rounded-2xl border-2 border-primary/40 bg-primary/10 py-6 text-5xl font-black tabular-nums shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary/20 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:border-destructive/30 disabled:bg-destructive/10 disabled:text-destructive/40 disabled:line-through disabled:hover:translate-y-0 sm:py-8",
               children: c
             },
             c
@@ -193,7 +253,7 @@ function ColorPlateGame() {
               className: "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-3 font-bold text-muted-foreground shadow-sm transition-all hover:scale-[1.01] hover:shadow-md",
               children: [
                 /* @__PURE__ */ jsx(EyeOff, { className: "h-5 w-5" }),
-                " 잘 안 보여요"
+                " 잘 안 보여요 (정답 보기)"
               ]
             }
           )
@@ -203,7 +263,12 @@ function ColorPlateGame() {
             "숨은 숫자는 ",
             /* @__PURE__ */ jsx("span", { className: "text-4xl tabular-nums", children: plate.answer })
           ] }),
-          !fb.ok && /* @__PURE__ */ jsx("p", { className: "text-sm font-bold text-muted-foreground", children: "그림에서 숫자를 진하게 보여 줄게요." }),
+          /* @__PURE__ */ jsx("p", { className: "text-sm font-bold text-muted-foreground", children: "바탕을 흐리게 했어요. 그림 속 숫자를 확인해 보세요!" }),
+          fb.ok && !cleared && /* @__PURE__ */ jsxs("button", { type: "button", onClick: next, className: "w-full cursor-pointer rounded-xl bg-primary px-3 py-3 text-lg font-extrabold text-primary-foreground shadow-sm transition-all hover:scale-[1.02] hover:shadow-lg", children: [
+            "다음 단계 (",
+            level + 1,
+            "단계) →"
+          ] }),
           (!fb.ok || cleared) && /* @__PURE__ */ jsx("button", { type: "button", onClick: next, className: "w-full cursor-pointer rounded-xl bg-primary px-3 py-3 text-lg font-extrabold text-primary-foreground shadow-sm transition-all hover:scale-[1.02] hover:shadow-lg", children: cleared || lives <= 0 ? "결과 보기" : "같은 단계 다시 (새 그림)" })
         ] })
       ] })
