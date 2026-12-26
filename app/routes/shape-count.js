@@ -14,6 +14,7 @@ import {
   makeChoices,
   makeQuestion
 } from "../lib/shape-count.js";
+import { NumberDisplay, NumberPad } from "../components/NumberPad.js";
 export const Route = createFileRoute("/shape-count")({
   head: () => ({
     meta: [
@@ -267,11 +268,11 @@ function ShapeCountGame() {
           ] }),
           mode === "quick" && !done && /* @__PURE__ */ jsx(TimerRing, { left, total: seconds })
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "rounded-3xl border border-border bg-card p-3 shadow-sm sm:p-5", children: /* @__PURE__ */ jsx(FigureSvg, { q, fills, className: "mx-auto block aspect-square w-full max-w-[520px] text-foreground" }) }),
-        /* @__PURE__ */ jsx("p", { className: "mt-3 rounded-2xl border border-amber-400/50 bg-amber-100/60 px-4 py-2.5 text-center text-sm font-extrabold text-amber-900 dark:bg-amber-400/10 dark:text-amber-200 sm:text-base", children: "👀 작은 것만 세면 함정에 빠져요!" })
+        /* @__PURE__ */ jsx("div", { className: "rounded-3xl border border-border bg-card p-3 shadow-sm sm:p-5", children: /* @__PURE__ */ jsx(FigureSvg, { q, fills, className: "mx-auto block aspect-square w-full max-w-[min(520px,40vh)] text-foreground lg:max-w-[520px]" }) }),
+        /* @__PURE__ */ jsx("p", { className: (mode === "typed" ? "hidden lg:block " : "") + "mt-3 rounded-2xl border border-amber-400/50 bg-amber-100/60 px-4 py-2.5 text-center text-sm font-extrabold text-amber-900 dark:bg-amber-400/10 dark:text-amber-200 sm:text-base", children: "👀 작은 것만 세면 함정에 빠져요!" })
       ] }),
-      /* @__PURE__ */ jsxs("div", { className: "space-y-4", children: [
-        /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-4", children: [
+        /* @__PURE__ */ jsxs("div", { className: "order-last rounded-2xl border border-border bg-card p-4 shadow-sm lg:order-none", children: [
           /* @__PURE__ */ jsx(
             Scoreboard,
             {
@@ -301,35 +302,12 @@ function ShapeCountGame() {
           c
         )) }),
         !done && mode === "typed" && /* @__PURE__ */ jsxs("div", { className: "rounded-2xl border border-border bg-card p-4 shadow-sm", children: [
-          /* @__PURE__ */ jsxs("label", { className: "mb-2 block text-sm font-bold", htmlFor: "shape-answer", children: [
+          /* @__PURE__ */ jsxs("p", { className: "mb-2 text-sm font-bold", children: [
             word,
             "은 모두 몇 개일까요?"
           ] }),
-          /* @__PURE__ */ jsxs("div", { className: "flex gap-2", children: [
-            /* @__PURE__ */ jsx(
-              "input",
-              {
-                id: "shape-answer",
-                value: input,
-                onChange: (e) => setInput(e.target.value.replace(/[^0-9]/g, "").slice(0, 3)),
-                onKeyDown: (e) => e.key === "Enter" && submitTyped(),
-                inputMode: "numeric",
-                autoComplete: "off",
-                placeholder: "개수",
-                className: "min-w-0 flex-1 rounded-xl border-2 border-border bg-background/60 px-4 py-3 text-center text-3xl font-black tabular-nums outline-none transition-colors focus:border-primary/60"
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              "button",
-              {
-                type: "button",
-                onClick: submitTyped,
-                disabled: input === "",
-                className: "cursor-pointer rounded-xl bg-primary px-6 text-lg font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50",
-                children: "확인"
-              }
-            )
-          ] })
+          /* @__PURE__ */ jsx(NumberDisplay, { value: input, placeholder: "아래 숫자를 눌러요" }),
+          /* @__PURE__ */ jsx(NumberPad, { value: input, onChange: setInput, onSubmit: submitTyped, maxLength: 3 })
         ] }),
         !done && /* @__PURE__ */ jsxs(
           "button",

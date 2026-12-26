@@ -1,6 +1,7 @@
 import { jsx, jsxs } from "../../vendor/react.js";
-import { useEffect, useState } from "../../vendor/react.js";
+import { useState } from "../../vendor/react.js";
 import { HelpCircle, Play } from "../shims/lucide.js";
+import { NumberPopup } from "./NumberPad.js";
 export const optionClass = (active) => "cursor-pointer break-keep rounded-xl border-2 px-2 py-3 text-sm font-bold transition-all hover:-translate-y-0.5 hover:shadow-md sm:px-3 " + (active ? "border-primary bg-primary/10 ring-2 ring-primary/40" : "border-border bg-background/40");
 export const sectionLabelClass = "mb-2 block text-sm font-semibold";
 export const PLAYER_HINT = "참가자는 최대 8명까지 참여 가능합니다.";
@@ -65,56 +66,36 @@ export function CountPicker({
   min = 1,
   presets = COUNT_PRESETS,
   showInfinite = true,
-  presetLabel,
-  customStart = 15
+  presetLabel
 }) {
   const isPreset = (v) => presets.includes(v) || showInfinite && v === infinite;
   const [custom, setCustom] = useState(() => !isPreset(value));
-  const [text, setText] = useState(() => isPreset(value) ? "" : String(value));
-  useEffect(() => {
-    if (custom && String(value) !== text && value !== infinite) setText(String(value));
-  }, [value]);
+  const [padOpen, setPadOpen] = useState(false);
   const choosePreset = (v) => {
     setCustom(false);
     onChange(v);
   };
-  const chooseCustom = () => {
-    const start = !isPreset(value) ? value : customStart;
+  const chooseCustom = (raw) => {
+    setPadOpen(false);
     setCustom(true);
-    setText(String(start));
-    onChange(start);
-  };
-  const typeCustom = (raw) => {
-    const digits = raw.replace(/\D/g, "").slice(0, String(max).length);
-    setText(digits);
-    const n = Number(digits);
-    if (digits && n >= min) onChange(Math.min(max, n));
+    onChange(Math.min(max, Math.max(min, Number(raw))));
   };
   return /* @__PURE__ */ jsxs("div", { children: [
     label !== null && /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: label }),
     /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-4 gap-2", role: "group", "aria-label": label ?? "시간 제한", children: [
       presets.map((v) => /* @__PURE__ */ jsx("button", { type: "button", "aria-pressed": !custom && value === v, onClick: () => choosePreset(v), className: optionClass(!custom && value === v), children: presetLabel ? presetLabel(v) : `${v}${unit}` }, v)),
       showInfinite && /* @__PURE__ */ jsx("button", { type: "button", "aria-pressed": !custom && value === infinite, onClick: () => choosePreset(infinite), className: optionClass(!custom && value === infinite), children: "무한대" }),
-      custom ? /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-center gap-1 rounded-xl border-2 border-primary bg-primary/10 px-2 py-3 ring-2 ring-primary/40", children: [
-        /* @__PURE__ */ jsx(
-          "input",
-          {
-            type: "text",
-            inputMode: "numeric",
-            autoFocus: true,
-            onFocus: (e) => e.target.select(),
-            "aria-label": `${label ?? "시간 제한"} 직접 입력`,
-            placeholder: `${min}~${max}`,
-            value: text,
-            onChange: (e) => typeCustom(e.target.value),
-            onBlur: () => {
-              if (!text || Number(text) < min) setText(String(value));
-            },
-            className: "w-12 min-w-0 bg-transparent text-center text-sm font-extrabold tabular-nums outline-none placeholder:font-semibold placeholder:text-muted-foreground"
-          }
-        ),
-        /* @__PURE__ */ jsx("span", { className: "shrink-0 text-xs font-bold", children: unit })
-      ] }) : /* @__PURE__ */ jsx("button", { type: "button", "aria-pressed": false, onClick: chooseCustom, className: optionClass(false), children: "직접 입력" })
+      /* @__PURE__ */ jsx("button", { type: "button", "aria-pressed": custom, onClick: () => setPadOpen(true), className: optionClass(custom), children: custom ? `${value}${unit}` : "직접 입력" }),
+      padOpen && /* @__PURE__ */ jsx(
+        NumberPopup,
+        {
+          title: `${label ?? "시간 제한"} 직접 입력`,
+          placeholder: `${min}~${max}`,
+          maxLength: String(max).length,
+          onClose: () => setPadOpen(false),
+          onDone: chooseCustom
+        }
+      )
     ] })
   ] });
 }
@@ -130,8 +111,7 @@ export function TimeLimitPicker({ value, onChange }) {
       showInfinite: false,
       presetLabel: (v) => `${v}초`,
       min: 3,
-      max: 600,
-      customStart: 20
+      max: 600
     }
   ) });
 }

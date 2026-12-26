@@ -24,6 +24,7 @@ import {
   illionName,
   powerName
 } from "../lib/number-names.js";
+import { NumberField } from "../components/NumberPad.js";
 export const Route = createFileRoute("/number-names")({
   head: () => ({
     meta: [
@@ -367,7 +368,6 @@ function Timeline({ exp, onChange, onStep, stepSize, onStepSize }) {
   const drag = useRef(null);
   const positionRef = useRef(exp);
   const [position, setPosition] = useState(exp);
-  const [draft, setDraft] = useState(String(exp));
   const animation = useRef(null);
   const immediate = useRef(false);
   const cancelAnimation = () => {
@@ -375,7 +375,6 @@ function Timeline({ exp, onChange, onStep, stepSize, onStepSize }) {
     animation.current = null;
   };
   useEffect(() => {
-    setDraft(String(exp));
     if (drag.current) return;
     const from = positionRef.current;
     if (immediate.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -395,16 +394,13 @@ function Timeline({ exp, onChange, onStep, stepSize, onStepSize }) {
     animation.current = requestAnimationFrame(animate);
     return cancelAnimation;
   }, [exp]);
-  const commit = () => {
-    const value = Number(draft);
-    if (draft.trim() && Number.isFinite(value)) {
-      cancelAnimation();
-      const next = selectExponent(value);
-      immediate.current = next !== exp;
-      positionRef.current = next;
-      setPosition(next);
-      onChange(next);
-    } else setDraft(String(exp));
+  const commit = (raw) => {
+    cancelAnimation();
+    const next = selectExponent(Number(raw));
+    immediate.current = next !== exp;
+    positionRef.current = next;
+    setPosition(next);
+    onChange(next);
   };
   const finishDrag = () => {
     if (!drag.current) return;
@@ -419,15 +415,14 @@ function Timeline({ exp, onChange, onStep, stepSize, onStepSize }) {
       /* @__PURE__ */ jsx("label", { className: "shrink-0 text-xs font-bold text-muted-foreground", htmlFor: "exp-input", children: "지수로 이동" }),
       /* @__PURE__ */ jsx(Button, { variant: "outline", size: "icon", onClick: () => onChange(selectExponent(exp - 1)), disabled: exp <= MIN_EXP, "aria-label": "지수 1 줄이기", className: "h-8 w-8 shrink-0 rounded-lg", children: /* @__PURE__ */ jsx(Minus, { className: "h-4 w-4" }) }),
       /* @__PURE__ */ jsx(
-        "input",
+        NumberField,
         {
           id: "exp-input",
-          type: "text",
-          inputMode: "numeric",
-          value: draft,
-          onChange: (e) => setDraft(e.target.value.replace(/[^0-9]/g, "")),
-          onBlur: commit,
-          onKeyDown: (e) => e.key === "Enter" && commit(),
+          title: "지수로 이동",
+          value: String(exp),
+          onChange: commit,
+          placeholder: "지수",
+          maxLength: 4,
           className: "min-w-0 w-full rounded-lg border border-border bg-background px-1 py-1 text-center font-bold"
         }
       ),

@@ -9,6 +9,7 @@ import { StartButton, ToggleRow, optionClass, sectionLabelClass } from "../compo
 import { DIFFS, judge, makePuzzle, planFall, roll, solve, startState } from "../lib/block-roll.js";
 import { drawScene } from "../lib/block-render.js";
 import { playBreak, playFall, playHit, playPreview, playWin, setSoundOn, warmUp } from "../lib/block-sfx.js";
+import { NumberField } from "../components/NumberPad.js";
 export const Route = createFileRoute("/block-roll")({
   head: () => ({
     meta: [
@@ -427,14 +428,17 @@ function BlockRollGame() {
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: sectionLabelClass, htmlFor: "block-seed", children: "문제 번호 (선택)" }),
           /* @__PURE__ */ jsx(
-            "input",
+            NumberField,
             {
               id: "block-seed",
-              inputMode: "numeric",
+              title: "문제 번호",
               value: seedText,
-              onChange: (e) => setSeedText(e.target.value.replace(/\D/g, "").slice(0, 6)),
+              onChange: setSeedText,
               placeholder: "비워 두면 무작위",
-              className: "w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm"
+              maxLength: 6,
+              keepValue: true,
+              allowEmpty: true,
+              className: "w-full rounded-xl border border-border bg-background px-3 py-2.5 text-left text-sm"
             }
           ),
           /* @__PURE__ */ jsx("p", { className: "mt-1.5 text-xs text-muted-foreground", children: "같은 난이도에서 같은 번호를 넣으면 누구나 똑같은 문제가 나와요. 모둠이 같은 문제로 겨룰 때 쓰세요." })

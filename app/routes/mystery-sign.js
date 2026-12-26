@@ -12,6 +12,7 @@ import { GameTopBar, progressLabel } from "../components/GameTopBar.js";
 import { HowToPlay } from "../components/HowToPlay.js";
 import { mysterySignDemo } from "../components/demos/mystery-sign.js";
 import { generateProblem, explainSteps } from "../lib/mystery-sign.js";
+import { NumberField } from "../components/NumberPad.js";
 export const Route = createFileRoute("/mystery-sign")({
   head: () => ({
     meta: [
@@ -343,9 +344,9 @@ function MysterySign() {
           /* @__PURE__ */ jsxs("div", { className: "rounded-3xl border border-border bg-card p-4 shadow-[var(--shadow-card)] md:p-5", children: [
             /* @__PURE__ */ jsx("div", { className: "mb-3 flex items-center gap-1.5 text-sm font-bold text-foreground", children: "힌트 탐색기" }),
             /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-center gap-2 text-2xl font-black", children: [
-              /* @__PURE__ */ jsx("input", { type: "number", value: hintA, onChange: (e) => setHintA(e.target.value), placeholder: "A", className: "w-20 rounded-xl border-2 border-border bg-card px-2 py-2 text-center font-black tabular-nums outline-none focus:border-primary" }),
+              /* @__PURE__ */ jsx(NumberField, { title: "힌트 숫자 A", value: hintA, onChange: setHintA, placeholder: "A", maxLength: 4, className: "w-20 min-h-14 rounded-xl border-2 border-border bg-card px-2 py-2 text-center font-black tabular-nums outline-none focus:border-primary" }),
               /* @__PURE__ */ jsx("span", { className: "rounded-lg border-2 border-dashed border-accent bg-accent/10 px-3 py-1 text-accent", children: "?" }),
-              /* @__PURE__ */ jsx("input", { type: "number", value: hintB, onChange: (e) => setHintB(e.target.value), placeholder: "B", className: "w-20 rounded-xl border-2 border-border bg-card px-2 py-2 text-center font-black tabular-nums outline-none focus:border-primary" }),
+              /* @__PURE__ */ jsx(NumberField, { title: "힌트 숫자 B", value: hintB, onChange: setHintB, placeholder: "B", maxLength: 4, className: "w-20 min-h-14 rounded-xl border-2 border-border bg-card px-2 py-2 text-center font-black tabular-nums outline-none focus:border-primary" }),
               /* @__PURE__ */ jsx("button", { onClick: addHint, disabled: hintA === "" || hintB === "", className: "cursor-pointer rounded-xl bg-accent px-4 py-2 text-sm font-extrabold text-accent-foreground transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40", children: "힌트 확인" })
             ] })
           ] }),
@@ -358,9 +359,7 @@ function MysterySign() {
               ] })
             ] }),
             /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
-              /* @__PURE__ */ jsx("input", { type: "number", value: answer, onChange: (e) => setAnswer(e.target.value), onKeyDown: (e) => {
-                if (e.key === "Enter") submitAnswer();
-              }, disabled: solved, placeholder: "정답", className: "flex-1 min-w-[6rem] rounded-xl border-2 border-border bg-card px-4 py-2.5 text-lg font-black tabular-nums outline-none focus:border-primary disabled:opacity-60" }),
+              /* @__PURE__ */ jsx(NumberField, { title: "최종 정답", value: answer, onChange: setAnswer, placeholder: "정답", maxLength: 4, keepValue: true, disabled: solved, className: "min-h-12 flex-1 min-w-[6rem] rounded-xl border-2 border-border bg-card px-4 py-2.5 text-left text-lg font-black tabular-nums outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-60" }),
               /* @__PURE__ */ jsxs("button", { onClick: submitAnswer, disabled: solved || answer === "", className: "cursor-pointer rounded-xl bg-primary px-4 py-2.5 font-extrabold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40", children: [
                 /* @__PURE__ */ jsx(Check, { className: "mr-1 inline h-4 w-4" }),
                 " 제출"

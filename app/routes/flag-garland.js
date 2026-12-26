@@ -213,7 +213,7 @@ ${sign}점`, "bad");
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(CountPicker, { label: "라운드 수", unit: "라운드", value: rounds, onChange: setRounds, presets: [3, 5, 10], showInfinite: false, max: 30, customStart: 4 }) }),
+        /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(CountPicker, { label: "라운드 수", unit: "라운드", value: rounds, onChange: setRounds, presets: [3, 5, 10], showInfinite: false, max: 30 }) }),
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("label", { className: sectionLabelClass, children: "국기 범위" }),
           /* @__PURE__ */ jsx("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-3", children: FLAG_REGIONS.map((r) => /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setRegion(r.id), className: optionClass(region === r.id), children: [

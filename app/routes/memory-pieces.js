@@ -255,8 +255,7 @@ function MemoryPiecesGame() {
               presetLabel: (v) => `${v / 60}분`,
               showInfinite: false,
               min: 10,
-              max: 600,
-              customStart: 90
+              max: 600
             }
           ),
           /* @__PURE__ */ jsx("p", { className: "mt-2 text-xs text-muted-foreground", children: "직접 입력은 초 단위예요 (10~600초)." })

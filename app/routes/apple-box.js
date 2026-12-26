@@ -229,8 +229,7 @@ function AppleBoxGame() {
                 showInfinite: false,
                 presetLabel: (v) => `${v}초`,
                 min: 10,
-                max: 900,
-                customStart: 90
+                max: 900
               }
             )
           ] })
